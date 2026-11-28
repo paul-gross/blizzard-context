@@ -379,28 +379,31 @@ The hub's hosted lifetimes and the runner host:
   `hub/scopes/tenants.py`), never from the unscoped process (`bzh:tenant-scoped-store`,
   [./system-shape/tenancy.md](./system-shape/tenancy.md)). A typed tenant accessor (above) may also be built by its
   entrypoint, with `build_flow_driver` as the reference.
-- The runner host graph in `blizzard/src/blizzard/runner/composition.py`: `build_host_process` builds the host — its
-  `HostStores`, telemetry receiver and records reconcile, once per host — and no runner, and `compose_runner` composes
-  one `RunnerProcess` over it. Each `RunnerProcess` references that host graph and holds runner-bound collaborators, its
-  attempt handle and one host-kind write seam for external-usage attempts. That seam uses runner-bound connections to
-  write an unregistered host's sampled attempt and its runner-scoped outbound report in one transaction. Each runner's
-  periodic loop is wired in `blizzard/src/blizzard/runner/loop_wiring.py`.
+- The runner host graph in `blizzard/src/blizzard/runner/composition.py` assembles the host and no runner after host
+  infrastructure has been activated through its owning areas, and `compose_runner` composes one `RunnerProcess` over it.
+  Each `RunnerProcess` references that host graph and holds runner-bound collaborators, its attempt handle and one
+  host-kind write seam for external-usage attempts. That seam uses runner-bound connections to write an unregistered
+  host's sampled attempt and its runner-scoped outbound report in one transaction. Each runner's periodic loop is wired
+  in `blizzard/src/blizzard/runner/loop_wiring.py`.
 - `blizzard/src/blizzard/runner/host_root.py` is the host's composition root, and the running host serves from it.
-  `register_host` declares the borrowed `HostProcess`, the `HostConfig` and `RunnerCompose` options a runner child is
-  composed from, `HostRunnerSet`, each runner child's one context value `BuiltRunner`, the named legacy leaves, and each
-  adopted area's `register` call. `HostRoot.serving` opens it: `build_hosted_app_over_process` in
-  `blizzard/src/blizzard/runner/app.py` opens it over the host `runner host` built, and `open_standalone` and
-  `build_runner_process` open it over a host of one for the standalone verbs, the self-built loop tick and
-  `runner tick`, whose caller owns and closes what it opened; `build_hosted_app` serves such an opened host. A stand-in
-  root reuses `register_host`, adds an area, and hands its registry to `open_host` before the build.
+  `register_host_infrastructure` composes the host infrastructure, adopted areas and named legacy runner leaves.
+  `HostRoot.serving` attaches the host and the `HostConfig` and `RunnerCompose` options its runner children use; each
+  runner child supplies its own `BuiltRunner`. `open_standalone` and `build_runner_process` open a host of one for the
+  standalone verbs, the self-built loop tick and `runner tick`, whose caller owns and closes what it opened. A stand-in
+  adds an area when opening the infrastructure, before the host is assembled.
 - `HostRunnerSet` in `runner/composition.py` alone opens and closes runner children, one new child for every start
-  attempt, and a runner's graph closes before its child on drain, abandon and host stop. The served app closes the root
-  — its runner children, then its process scope — before `runner host` closes the borrowed host.
+  attempt, and a runner's graph closes before its child on drain, abandon and host stop. The served app closes its
+  runner children; an owned root then closes its process scope, while a root over a borrowed host leaves that scope to
+  its owner. The host root closes resources it acquired, including its engine; borrowed resources remain with their
+  owners.
 - Until each area's slice adopts it, what the host and each runner are still built by is reached through named legacy
-  leaves that only the root declares, through `LegacyRegistry`: a runner child holds its `RunnerProcess` as a
-  runner-lifetime leaf, built as the child opens so a bad entry fails the child's opening, and the host's usage-limit
-  store and clock are process-lifetime leaves over the borrowed host. An adopted area depends on a leaf only by the
-  `Ref` the root hands it, or by its type.
+  leaves composed by the root through `LegacyRegistry`: a runner child holds its `RunnerProcess` as a runner-lifetime
+  leaf, built as the child opens so a bad entry fails the child's opening. Host clocks and usage-limit stores come from
+  registered infrastructure, not legacy leaves over an aggregate. Settings, workspaces, records reconcile, and report
+  registration remain legacy or deferred. An adopted area depends on a leaf only by the `Ref` the root hands it, or by
+  its type.
+- `HostTickInForce` is a stable host-lifetime registered holder. A host pass reads its current tick; records reconcile
+  can replace the tick and served subscriptions it holds. The rebuilt ticks themselves are not registered.
 - A new host or runner service is born in its area's `wiring.py`, which imports only the registry interface and its own
   package: `runner/throttle/wiring.py` aliases the floor-clear write onto the usage-limit `Ref` the root hands it and
   registers `SubscriptionFloorClearService` at the process lifetime, and declares it absent through `register_absent`.
