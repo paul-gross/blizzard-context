@@ -239,9 +239,9 @@ singleton read directly. `tests/guards/test_layering.py` fails the unit tier on 
   `runner/store/`.
 - A hub store acquisition inside a registered factory or resource, or inside any wiring module; a class the hub registry
   owns constructed again in a hub root file.
-- An offline hub verb or tool, such as a local verb or `tools.invariants`, taking its capability from anything but a
-  registered provider. A local verb gets it from the root's container; the invariant tool gets it from the store
-  wiring's registered factory over its borrowed engine.
+- An offline hub or runner verb or tool, such as a local verb or `tools.invariants`, taking its capability from anything
+  but a registered provider. A hub local verb gets it from the root's container; each invariant checker comes from its
+  store wiring's bounded registered factory over borrowed connections.
 - `config import-legacy`, `config check-forges` or `secret rotate-key` acquiring the hub store anywhere but
   `hub/cli/local_root.py`. `host`, `init` and `migrate` acquire it themselves, for the hosted start and the store move.
 - An engine opened under `runner/cli/` or in `runner/runtime.py` at a site the gate's shrink-only allowlist does not
