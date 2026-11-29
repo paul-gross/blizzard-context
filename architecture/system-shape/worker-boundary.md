@@ -15,7 +15,7 @@ worker, judge, or resume child takes the worker profile, which adds the per-spaw
 carry into every child, where a still-untrusted harness prompt, transcript, or check command can leak them. An allowlist
 makes a credential's absence structural rather than something a filter must remember to strip.
 
-**Exception.** Takeover's foreground child (`src/blizzard/runner/cli/control.py`): it runs in the operator's terminal,
+**Exception.** Takeover's foreground child (`src/blizzard/runner/cli/takeover.py`): it runs in the operator's terminal,
 so its base is the operator's shell layered with the takeover env.
 
 **Scope.** Governs child-environment construction for every child the runner launches, on the runner side of the harness
