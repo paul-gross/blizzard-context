@@ -24,6 +24,14 @@ tree.
 
 `uv run ruff check .` from the repo root.
 
+### blizzard:import-boundaries
+
+`mise run import-boundaries` from the repo root runs Ruff's banned-api rule, under its own config
+(`blizzard/contracts/import-boundaries/work-sources.toml`), over `src/blizzard/hub/work_sources`. It fails any static
+import of `blizzard.hub.forge` there (`bzh:forge-rate-budget`,
+[`../../../architecture/system-shape/forge-access.md`](../../../architecture/system-shape/forge-access.md)). It cannot
+see a dynamic `importlib` import. `mise run lint`, `blizzard:gate` and `gate.yml` run it.
+
 ### blizzard:typecheck
 
 `uv run pyright` — strict over repository-owned Python, excluding dependency, cache, dot-directory, and generated build

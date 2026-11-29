@@ -61,6 +61,7 @@ Each finishes in about a minute or less, so a node runs it whole. Detail:
 | `blizzard:build`             | `uv sync`                                |
 | `blizzard:format`            | `uv run ruff format --check .`           |
 | `blizzard:lint`              | `uv run ruff check .`                    |
+| `blizzard:import-boundaries` | `mise run import-boundaries`             |
 | `blizzard:typecheck`         | `uv run pyright`                         |
 | `blizzard:markdown-format`   | `mise x dprint@0.55.2 -- dprint check`   |
 | `blizzard:process-ref-lint`  | `mise run process-ref-lint`              |
