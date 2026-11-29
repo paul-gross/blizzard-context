@@ -434,9 +434,10 @@ The hub's hosted lifetimes and the runner host:
   running host's source of a store-hosted runner, the reconcile of live runners against hosted ones, the running host's
   runner service, and the host pass stepper over the records reconcile and the runner reconcile. The reconcile is absent
   unless the host starts runners from its store, and the app binds its runner start into it once; the service is absent
-  without a host hub client. The seeder and source live in the edge module `runner/host_seeding.py`. The runner
-  settings-store factory is a named legacy leaf. The stopped-host runner service and the CLI seed loop reach theirs
-  through bounded compatibility entrypoints in `runner/composition.py`.
+  without a host hub client. The seeder and source live in the edge module `runner/host_seeding.py` and register in
+  `runner/wiring.py`, the start failures in `runner/hosting/wiring.py`, and the rest in `runner/host_legacy.py`. The
+  runner settings-store factory is a named legacy leaf. The stopped-host runner service and the CLI seed loop reach
+  theirs through bounded compatibility entrypoints in `runner/composition.py`.
 - A new host or runner service is born in its area's `wiring.py`, which imports only the registry interface and its own
   package: `runner/throttle/wiring.py` aliases the floor-clear write onto the usage-limit `Ref` the root hands it and
   registers `SubscriptionFloorClearService` at the process lifetime, and declares it absent through `register_absent`.
