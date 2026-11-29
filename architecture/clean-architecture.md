@@ -392,10 +392,10 @@ The hub's hosted lifetimes and the runner host:
   standalone verbs, the self-built loop tick and `runner tick`, whose caller owns and closes what it opened. A stand-in
   adds an area when opening the infrastructure, before the host is assembled.
 - `HostRunnerSet` in `runner/composition.py` alone opens and closes runner children, one new child for every start
-  attempt, and a runner's graph closes before its child on drain, abandon and host stop. The served app closes its
-  runner children; an owned root then closes its process scope, while a root over a borrowed host leaves that scope to
-  its owner. The host root closes resources it acquired, including its engine; borrowed resources remain with their
-  owners.
+  attempt, and a runner's graph closes before its child on drain, abandon and host stop. A root over a borrowed host
+  closes its own runner set and leaves the process scope to its owner. Before closing that scope, its owner closes the
+  runner sets of all roots attached to it. The host root closes resources it acquired, including its engine; borrowed
+  resources remain with their owners.
 - Until each area's slice adopts it, what the host and each runner are still built by is reached through named legacy
   leaves composed by the root through `LegacyRegistry`: a runner child holds its `RunnerProcess` as a runner-lifetime
   leaf, built as the child opens so a bad entry fails the child's opening. Host clocks and usage-limit stores come from
