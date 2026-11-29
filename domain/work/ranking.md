@@ -25,6 +25,27 @@ one just promoted by two incomparable clocks, an ordering with no meaning to an 
 
 A reorder of one list never repositions a chunk that belongs to the other.
 
+## Placing a chunk within its list
+
+An operator moves one chunk to a new place in the list it rests in by naming that place relative to other chunks of the
+same list. The place is judged against the list as it stands with the moving chunk set aside, and the move is decided at
+once against that list or not at all. Five placements are named:
+
+- **front** — first in the list.
+- **after** a chunk — right after it.
+- **before** a chunk — right before it.
+- **between** two chunks — somewhere after the first and before the second. The two need not be neighbours: chunks
+  ranked between them, including chunks an operator's view hides, stay between them, and the moved chunk lands among
+  them.
+- **gap** between two neighbours — exactly between them. Either edge may be the list's head or its tail instead of a
+  chunk, so a gap can name the very front or the very end.
+
+A placement naming a chunk outside the list, the moving chunk as its own anchor, or one chunk as both bounds is refused.
+So is a **between** whose second bound ranks ahead of its first, and a **gap** whose edges are no longer neighbours — a
+place chosen from a view of the list that has since changed. A refused placement moves nothing.
+
+Placing a chunk changes only that chunk's rank: every other chunk in the list keeps its order relative to the rest.
+
 ## Promotion and demotion after rank
 
 Promotion lands a chunk at the tail of the `ready` queue — after every chunk the queue already ranks, however the queue
