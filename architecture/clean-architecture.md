@@ -240,9 +240,10 @@ singleton read directly. `tests/guards/test_layering.py` fails the unit tier on 
 - A hub store acquisition inside a registered factory or resource, or inside any wiring module; a class the hub registry
   owns constructed again in a hub root file.
 - An offline hub verb or tool, such as a local verb or `tools.invariants`, taking its capability from anything but a
-  registered provider, or a local verb acquiring the hub store anywhere but `hub/cli/local_root.py`. A local verb gets
-  its capability from the root's container; the invariant tool gets it from the store wiring's registered factory over
-  its borrowed engine.
+  registered provider. A local verb gets it from the root's container; the invariant tool gets it from the store
+  wiring's registered factory over its borrowed engine.
+- `config import-legacy`, `config check-forges` or `secret rotate-key` acquiring the hub store anywhere but
+  `hub/cli/local_root.py`. `host`, `init` and `migrate` acquire it themselves, for the hosted start and the store move.
 - An engine opened under `runner/cli/` or in `runner/runtime.py` at a site the gate's shrink-only allowlist does not
   list, or a listed site that no longer opens one — the stopped-host verbs read the store through the composition's
   readers.
@@ -281,16 +282,16 @@ violation it fails:
   service missing from its area's `register_absent` fails the gate rather than answering `500`.
 - Its legacy leaves are inventoried, not refused, while the runner children hold them.
 
-Migrated commands are held by four more modules. `tests/guards/test_command_graph.py` walks the `hub` tree: it fails a
-verb that is neither a client verb, a local verb, nor the hosted start; a client verb's graph that does not build on the
-`COMMAND` lifetime, or a local verb's selected graph that does not build on the hub's lifetimes or breaks a registration
-rule; and a declared collaborator nothing registers. Over the `hub status` registry it also fails a missing dependency,
-a second owner, another lifetime, an alias onto a doubled owner, two roles over one key, a defaulted constructor, a
-parameter taking a generic resolver or process handle, and a legacy declaration.
-`tests/unit/hub/cli/test_client_verb_imports.py` runs one verb of each client group in a fresh interpreter: it loads no
-daemon app or store stack, no other group's module and no other area's wiring, beyond the shrink-only exceptions that
-module records. `tests/unit/hub/cli/test_local_verb_imports.py` does the same for the local verbs: none loads another
-group's module or a client area's wiring, and `check-forges` loads neither the hosted app nor the hub's process root.
+Migrated commands have their own guards. `tests/guards/test_command_graph.py` walks the `hub` tree: it fails a verb that
+is neither a client verb, a local verb, nor the hosted start; a client verb's graph that does not build on the `COMMAND`
+lifetime, or a local verb's selected graph that does not build on the hub's lifetimes or breaks a registration rule; and
+a declared collaborator nothing registers. Over the `hub status` registry it also fails a missing dependency, a second
+owner, another lifetime, an alias onto a doubled owner, two roles over one key, a defaulted constructor, a parameter
+taking a generic resolver or process handle, and a legacy declaration. `tests/unit/hub/cli/test_client_verb_imports.py`
+runs one verb of each client group in a fresh interpreter: it loads no daemon app or store stack, no other group's
+module and no other area's wiring, beyond the shrink-only exceptions that module records.
+`tests/unit/hub/cli/test_local_verb_imports.py` does the same for the local verbs: none loads another group's module or
+a client area's wiring, and `check-forges` loads neither the hosted app nor the hub's process root.
 `tests/unit/hub/cli/test_status_imports.py` pins the exact CLI modules `hub status` loads.
 
 `tests/guards/test_worker_command_graph.py` holds worker and daemon-client graphs to the same registration boundaries
