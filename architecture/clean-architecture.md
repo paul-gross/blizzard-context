@@ -387,11 +387,11 @@ The hub's hosted lifetimes and the runner host:
   in `blizzard/src/blizzard/runner/loop_wiring.py`.
 - `blizzard/src/blizzard/runner/host_root.py` is the host's composition root, and the running host serves from it.
   `register_host_infrastructure` composes the host infrastructure, adopted areas and named legacy runner leaves.
-  `HostConfig` is a borrowed host-scope value supplied when infrastructure opens, and `HostRoot.serving` refuses any
-  other. It attaches the host and the `RunnerCompose` options its runner children use; each runner child supplies its
-  own `BuiltRunner`. `open_standalone` and `build_runner_process` open a host of one for the standalone verbs, the
-  self-built loop tick and `runner tick`, whose caller owns and closes what it opened. A stand-in adds an area when
-  opening the infrastructure, before the host is assembled.
+  `HostConfig` is a borrowed host-scope value supplied when infrastructure opens, and attaching a root to that scope
+  with any other is refused. `HostRoot.serving` attaches the host and the `RunnerCompose` options its runner children
+  use; each runner child supplies its own `BuiltRunner`. `open_standalone` and `build_runner_process` open a host of one
+  for the standalone verbs, the self-built loop tick and `runner tick`, whose caller owns and closes what it opened. A
+  stand-in adds an area when opening the infrastructure, before the host is assembled.
 - `HostRunnerSet` in `runner/composition.py` alone opens and closes runner children, one new child for every start
   attempt, and a runner's graph closes before its child on drain, abandon and host stop. A root over a borrowed host
   closes its own runner set and leaves the process scope to its owner. Before closing that scope, its owner closes the
@@ -402,9 +402,9 @@ The hub's hosted lifetimes and the runner host:
   leaf, built as the child opens so a bad entry fails the child's opening. Host clocks and usage-limit stores come from
   registered infrastructure, not legacy leaves over an aggregate. Workspaces, records reconcile, and report registration
   remain legacy or deferred. An adopted area depends on a leaf only by the `Ref` the root hands it, or by its type.
-- Host settings are registered by their owning wiring: every host graph holds the settings reader and the wake signals;
-  only a host that runs a host tick and serves settings holds the settings in force and their authoring, and any other
-  graph declares both absent.
+- Host settings are registered by their owning wiring. The host infrastructure graph holds the settings reader and the
+  wake signals; opened with `settings_in_force`, it also holds the settings in force and their authoring, and otherwise
+  declares both absent.
 - `HostTickInForce` is a stable host-lifetime registered holder. A host pass reads its current tick; records reconcile
   can replace the tick and served subscriptions it holds. The rebuilt ticks themselves are not registered.
 - A new host or runner service is born in its area's `wiring.py`, which imports only the registry interface and its own
