@@ -253,6 +253,8 @@ singleton read directly. `tests/guards/test_layering.py` fails the unit tier on 
   from its store wiring's bounded registered factory over borrowed connections.
 - `config import-legacy`, `config check-forges` or `secret rotate-key` acquiring the hub store anywhere but
   `hub/cli/local_root.py`. `host`, `init` and `migrate` acquire it themselves, for the hosted start and the store move.
+- A module under `runner/hosting/`, or `runner/host_seeding.py`, importing `click` or `blizzard.runner.cli`, in any
+  form.
 - An engine opened under `runner/cli/` or in `runner/runtime.py` at a site the gate's shrink-only allowlist does not
   list, or a listed site that no longer opens one — the stopped-host verbs read the store through the composition's
   readers.
@@ -428,6 +430,13 @@ The hub's hosted lifetimes and the runner host:
   compatibility entrypoint.
 - `HostTickInForce` is a stable host-lifetime registered holder. A host pass reads its current tick; records reconcile
   can replace the tick and served subscriptions it holds. The rebuilt ticks themselves are not registered.
+- Every host graph registers its hosted runners at the process lifetime: the runner start failures, the seeder and the
+  running host's source of a store-hosted runner, the reconcile of live runners against hosted ones, the running host's
+  runner service, and the host pass stepper over the records reconcile and the runner reconcile. The reconcile is absent
+  unless the host starts runners from its store, and the app binds its runner start into it once; the service is absent
+  without a host hub client. The seeder and source live in the edge module `runner/host_seeding.py`. The runner
+  settings-store factory is a named legacy leaf. The stopped-host runner service and the CLI seed loop reach theirs
+  through bounded compatibility entrypoints in `runner/composition.py`.
 - A new host or runner service is born in its area's `wiring.py`, which imports only the registry interface and its own
   package: `runner/throttle/wiring.py` aliases the floor-clear write onto the usage-limit `Ref` the root hands it and
   registers `SubscriptionFloorClearService` at the process lifetime, and declares it absent through `register_absent`.
