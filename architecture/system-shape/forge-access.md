@@ -71,7 +71,7 @@ budget that spoke HTTP would carry one forge's dialect into arithmetic every for
 **Detect.** A priority argument or attribute on a forge adapter rather than on its handle; an import of any module of
 the forge package (`hub/forge/`) from the work-source family (`hub/work_sources/`); an HTTP library imported in
 `hub/forge/budget.py`; a forge's answer turned into a reading anywhere but in its forge kind's dialect.
-`blizzard:import-boundaries` enforces the import clause.
+`blizzard:import-boundaries` enforces the `hub/work_sources/` → `hub/forge/` import clause alone.
 
 **Do.** The `land` action takes a `landing` handle and the garden's commit check a `sweeping` one, both over the one
 adapter the registry built for the repository; a work source is built with its `sweeping` rate gate
