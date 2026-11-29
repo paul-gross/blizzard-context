@@ -14,7 +14,10 @@ wire type; every other file — a domain file, form, service, model, component, 
 — works in domain types. Generated client functions are called only from data-access files. Within the boundary:
 
 - A wire vocabulary becomes a closed domain union with an explicit unknown member, and the translator is the one place
-  an unforeseen wire value is handled (`bzh:frontend-open-vocabulary`).
+  an unforeseen wire value is handled (`bzh:frontend-open-vocabulary`). A scalar vocabulary's domain type — a known word
+  or an unknown raw one, with nothing else beside it — is `fleet/core`'s `Open<K>`, built with `openUnknown` and read
+  with `openWord` (`fleet/src/lib/core/open-vocabulary.domain.ts`). A payload-bearing union, such as a transcript turn
+  or an event frame, keeps its own discriminated shape and is not folded into `Open`.
 - A judgment the wire already carries, such as a chunk's `terminal` or a member's `revocable`, is translated from its
   field, never re-derived from raw values.
 - A judgment the frontend makes from what it holds is a pure function in a `*.domain.ts`, pinned by its spec.
@@ -77,7 +80,7 @@ the frontend holds, are review questions.
 - `garden/core/cadence.translate.ts` exports `fromCadenceView(wire: CadenceView): Cadence`, and the cadences query's
   `select` maps the cached wire response through it, so its consumers read `Cadence`.
 - `fleet/src/lib/core/chunk-lanes.translate.ts` maps the wire's `ChunkStatus` into `LaneStatus`, retaining an unlisted
-  value as `{ kind: 'unknown', raw }`.
+  value as `openUnknown(raw)` in an `Open<KnownLaneStatus>`.
 - `if (chunk.terminal)` — the translator carried `ChunkDetail.terminal` into the domain type.
 - A container injects a query hook from `garden/core/finding.query.ts`, which alone imports
   `listFindingsApiFindingsGet`.
@@ -99,17 +102,18 @@ backend change to the wire may do to a running runner.
 
 **Rule.** Every branch on, and every lookup of, a vocabulary a hub or runner response carries handles a value the
 generated client does not list. A translator is where a wire vocabulary is read, so it is where an unforeseen value is
-handled: it maps one onto its domain union's explicit unknown (`bzh:frontend-domain-boundary`). A lookup table keyed by
-a generated vocabulary is built through `fleet`'s `openLookup` (`fleet/src/lib/core/open-lookup.ts`): its table stays a
-full `Record` over the vocabulary, so a value the client learns fails to compile until it is placed, and a raw value
-outside it resolves through the table's fallback instead of to `undefined`. A TypeScript `switch` carries a `default`,
-and a template `@switch` an `@default`. A `switch` that gives every declared value its own `case` hands its `default` to
-`fleet`'s `unlisted`, whose `never` parameter keeps a value the client learns a compile error there while a raw value
-still reaches it at run time. An unknown value renders raw, in the `idle` tone (`fleet/src/lib/kit/tone.ts`), or is
-skipped where it names nothing the surface can show. The board seats a chunk whose status it does not know in its own
-lane, declared beside `LANES` in `fleet/src/lib/core/chunk-lanes.ts` as `unknownLane`: shown only while such a chunk is
-on the board, headed with the raw status, and given no titlebar stat cell, since `ChunkCountsView` carries no count for
-a status the board cannot name.
+handled: it maps one onto its domain union's explicit unknown (`bzh:frontend-domain-boundary`) — `openUnknown(raw)` for
+a scalar vocabulary, whose readers take the word back through `openWord`. A lookup table keyed by a generated vocabulary
+is built through `fleet`'s `openLookup` (`fleet/src/lib/core/open-lookup.ts`): its table stays a full `Record` over the
+vocabulary, so a value the client learns fails to compile until it is placed, and a raw value outside it resolves
+through the table's fallback instead of to `undefined`. A TypeScript `switch` carries a `default`, and a template
+`@switch` an `@default`. A `switch` that gives every declared value its own `case` hands its `default` to `fleet`'s
+`unlisted`, whose `never` parameter keeps a value the client learns a compile error there while a raw value still
+reaches it at run time. An unknown value renders raw, in the `idle` tone (`fleet/src/lib/kit/tone.ts`), or is skipped
+where it names nothing the surface can show. The board seats a chunk whose status it does not know in its own lane,
+declared beside `LANES` in `fleet/src/lib/core/chunk-lanes.ts` as `unknownLane`: shown only while such a chunk is on the
+board, headed with the raw status, and given no titlebar stat cell, since `ChunkCountsView` carries no count for a
+status the board cannot name.
 
 **Why.** The board and the runner panel read whatever server they are pointed at, and a server newer than the build adds
 values to its vocabularies (`bzh:open-response-vocabulary`,
