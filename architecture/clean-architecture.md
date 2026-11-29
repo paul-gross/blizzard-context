@@ -176,6 +176,15 @@ any container and open the root only to record the move. `host` builds no comman
 and settings, lends them to the hosted app, whose root the app owns, and disposes them after the server stops. The local
 verbs read their environment, flag registry, strict mode and clock from the carrier in `hub/cli/local_collaborators.py`.
 
+The developer invariant command, `dev check-invariants`, picks client or offline mode before it imports anything of
+either. Client mode resolves its collaborators from one `COMMAND` container over the shared area and the named daemons'
+client areas. Offline mode loads every named store's config, then opens one root per store on the owning process's
+translation, importing only that store's half, and closes the roots in reverse order, on success and on failure.
+`hub/cli/invariants.py` opens the hub local root on its area alone; `runner/cli/invariants.py` opens
+`runner/cli/local_root.py`, which holds one stopped store's engine and checker on the host's `PROCESS` lifetime and
+loads neither the host root nor the host composition. A further runner command-local service arrives as an area passed
+to that root, never as an edit to it.
+
 A migrated worker command likewise opens a graph for the selected command alone, not for the worker group or its
 siblings. It borrows the `WorkerSession` the runner group already owns; the command closes its own resources on success
 and failure, never the session. Providers are registered in the owning area's wiring, while the command root composes
@@ -229,7 +238,7 @@ singleton read directly. `tests/guards/test_layering.py` fails the unit tier on 
   with no per-name exemption; the module is a wiring root, not a seam a collaborator reaches into.
 - A `hub/` or `runner/` module — outside its own connections seam — acquiring `self._engine` directly instead of taking
   the injected `HubStoreConnections` / `RunnerStoreConnections` collaborator (`bzh:dependency-inversion`'s exemplar).
-- Duplicate construction or engine acquisition in the hosted hub graph across its app, composition, runtime, and tool
+- Duplicate construction or engine acquisition in the hosted hub graph across its app, composition, runtime, and local
   roots — a second copy of a process-scoped collaborator. Independent short-lived roots remain separate.
 - `build_stores`, `build_production_harnesses`, or `HarnessHealthCache` called anywhere under `blizzard/src/blizzard/`
   other than the host's composition modules (`runner/composition.py`, `runner/host_root.py`) and a runner area's
@@ -239,9 +248,9 @@ singleton read directly. `tests/guards/test_layering.py` fails the unit tier on 
   `runner/store/`.
 - A hub store acquisition inside a registered factory or resource, or inside any wiring module; a class the hub registry
   owns constructed again in a hub root file.
-- An offline hub or runner verb or tool, such as a local verb or `tools.invariants`, taking its capability from anything
-  but a registered provider. A hub local verb gets it from the root's container; each invariant checker comes from its
-  store wiring's bounded registered factory over borrowed connections.
+- An offline hub or runner verb or tool, such as a local verb or an offline invariant half, taking its capability from
+  anything but a registered provider. A hub local verb gets it from the root's container; each invariant checker comes
+  from its store wiring's bounded registered factory over borrowed connections.
 - `config import-legacy`, `config check-forges` or `secret rotate-key` acquiring the hub store anywhere but
   `hub/cli/local_root.py`. `host`, `init` and `migrate` acquire it themselves, for the hosted start and the store move.
 - An engine opened under `runner/cli/` or in `runner/runtime.py` at a site the gate's shrink-only allowlist does not
@@ -260,9 +269,10 @@ the checks in `tests/support/container_guards.py`; each check carries a planted 
 - No module under `blizzard/src/blizzard/` names a services bag (`BAG_NAMES`) in an import, a definition, a name, or an
   attribute.
 - No hub root — `hub/process_root.py`, `hub/app.py`, `hub/composition.py` — and no CLI root — `cli/command_root.py`,
-  `hub/cli/command.py`, `hub/cli/local_command.py`, `hub/cli/local_root.py`, `runner/cli/command_base.py`,
-  `runner/cli/container_command.py`, `runner/cli/daemon_command.py` — calls a registration verb; each composes areas and
-  orchestrates lifecycles, and the areas' wiring registers.
+  `cli/dev.py`, `hub/cli/command.py`, `hub/cli/local_command.py`, `hub/cli/local_root.py`, `hub/cli/invariants.py`,
+  `runner/cli/local_root.py`, `runner/cli/command_base.py`, `runner/cli/container_command.py`,
+  `runner/cli/daemon_command.py` — calls a registration verb; each composes areas and orchestrates lifecycles, and the
+  areas' wiring registers.
 - A wiring module imports no other area's wiring and no adapter, other than an adapter package's own `wiring.py` naming
   its `internal/`; a runner area's `wiring.py` or `*_wiring.py` imports only the registry interface and its own package,
   except runner process command wiring, which also takes the foundation clock role. The process roots and CLI roots
@@ -281,6 +291,9 @@ violation it fails:
 - The host-free graph (`open_host_free`) refuses every host-root route's `FromDishka` dependency as absent, so a host
   service missing from its area's `register_absent` fails the gate rather than answering `500`.
 - Its legacy leaves are inventoried, not refused, while the runner children hold them.
+
+`tests/guards/test_dev_command_graph.py` holds the developer invariant command's three graphs, and
+`tests/unit/cli/test_dev_check_invariants_imports.py` what each of its modes may load.
 
 Migrated commands have their own guards. `tests/guards/test_command_graph.py` walks the `hub` tree: it fails a verb that
 is neither a client verb, a local verb, nor the hosted start; a client verb's graph that does not build on the `COMMAND`
