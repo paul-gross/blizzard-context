@@ -405,6 +405,9 @@ The hub's hosted lifetimes and the runner host:
 - Host settings are registered by their owning wiring. The host infrastructure graph holds the settings reader and the
   wake signals; opened with `settings_in_force`, it also holds the settings in force and their authoring, and otherwise
   declares both absent.
+- The host registers its sealed hub tokens at the host lifetime, over key resolution that never mints on a read and
+  mints on the first seal; the stopped-host `token set` and seeding reach the same constructors through a bounded
+  compatibility entrypoint.
 - `HostTickInForce` is a stable host-lifetime registered holder. A host pass reads its current tick; records reconcile
   can replace the tick and served subscriptions it holds. The rebuilt ticks themselves are not registered.
 - A new host or runner service is born in its area's `wiring.py`, which imports only the registry interface and its own
