@@ -42,11 +42,11 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   strip carries an outsized `flex-shrink` (`board-header.css`'s `.stats` rule), and why the swept widths straddle that
   breakpoint. The specs are proven able to fail by reverting `BoardHeader`'s `.trailing` shrink fix
   (`flex: 0 1 auto; min-width: 0`, `board-header.css`), which reproduces the off-screen-menu symptom.
-  `app-header.shell-sweep.spec.ts` additionally sweeps the connection cell's `degraded` state — one state that cell
-  renders — over the same width range with a fixed username, asserting the cell reads `degraded`, the profile menu stays
-  on-viewport, and the header itself carries no horizontal overflow. It also sweeps a failed logout — the header's own
-  alert beside the profile menu — over the same widths, asserting the alert renders, the menu stays on-viewport, and the
-  header carries no horizontal overflow.
+  `app-header.shell-sweep.spec.ts` additionally sweeps the connection cell's longest labels, `unauthorized` and
+  `reconnecting…`, over the same width range with a fixed username, asserting the cell reads each, the profile menu
+  stays on-viewport, and the header itself carries no horizontal overflow. It also sweeps a failed logout — the header's
+  own alert beside the profile menu — over the same widths, asserting the alert renders, the menu stays on-viewport, and
+  the header carries no horizontal overflow.
 - `app-nav.shell-sweep.spec.ts` covers the runner's top tab strip (`AppNav`) with its Runner and Project filters. Its
   `KitTabStrip`/`KitTab` chrome is unclamped flex, so from a wide monitor down to 320px the Board, Events, Host and
   Settings tabs stay on-screen and the filters over a host's worth of long-named, braked runners and several projects
