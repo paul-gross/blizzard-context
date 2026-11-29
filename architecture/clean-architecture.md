@@ -413,8 +413,13 @@ The hub's hosted lifetimes and the runner host:
 - Until each area's slice adopts it, what the host and each runner are still built by is reached through named legacy
   leaves composed by the root through `LegacyRegistry`: a runner child holds its `RunnerProcess` as a runner-lifetime
   leaf, built as the child opens so a bad entry fails the child's opening. Host clocks and usage-limit stores come from
-  registered infrastructure, not legacy leaves over an aggregate. Workspaces, records reconcile, and report registration
-  remain legacy or deferred. An adopted area depends on a leaf only by the `Ref` the root hands it, or by its type.
+  registered infrastructure, not legacy leaves over an aggregate. An adopted area depends on a leaf only by the `Ref`
+  the root hands it, or by its type.
+- Every host graph registers the host's workspaces, record services and report source at the process lifetime. The
+  records reconcile is registered with `settings_in_force` and declared absent without it, so a host of one keeps no
+  records. The reconcile and the pass builders live in the edge module `runner/host_records_live.py`, and reach the
+  providers' samplers and renewers through the `subscriptions` area's bindings port. The host's runner roster is a
+  borrowed host-scope value.
 - Host settings are registered by their owning wiring. The host infrastructure graph holds the settings reader and the
   wake signals; opened with `settings_in_force`, it also holds the settings in force and their authoring, and otherwise
   declares both absent.
