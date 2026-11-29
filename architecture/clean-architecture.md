@@ -153,23 +153,34 @@ composition graph: process-scoped collaborators are built once and injected into
 Short-lived CLI commands have their own roots.
 
 CLI wiring is in transition, and a command is wired one of two ways. An unmigrated command — the hub's local verbs
-(`init`, `migrate`, `host`, `config import-legacy`, `config check-forges`, `secret rotate-key`) and the runner CLI —
-keeps its body under a `*/cli/` directory as such a root: it wires collaborators once, inline, at the top, without
-joining the hosted process graph. The `OperatorGroup` and `_RunnerGroup` `invoke` methods are roots of the same kind. A
-migrated command — every hub client verb — declares its collaborators by type and takes only those instances, from a
-validated `COMMAND`-lifetime container that `blizzard/src/blizzard/cli/command_root.py` builds per invocation over the
-shared (`cli/wiring.py`) and hub client (`hub/cli/wiring.py`) areas, composed by `hub/cli/command.py`. The carrier's
-values, the operator trace and the connection options enter that container as borrowed contexts it never closes; what
-the command owns is closed as it ends, on success and on failure. A verb declaring no `collaborators` takes the
-`CliContext` alone. A new collaborator is born in its area's `wiring.py` and named at its verb. The container composes
-only the shared and hub client areas on its own: a verb whose collaborator lives in any other area also passes that
-area's `register` as `area=` to its command class. An unmigrated command keeps inline wiring until its own migration
-moves it.
+(`init`, `migrate`, `host`, `config import-legacy`, `config check-forges`, `secret rotate-key`) and the runner CLI's
+dual-mode and local verbs — keeps its body under a `*/cli/` directory as such a root: it wires collaborators once,
+inline, at the top, without joining the hosted process graph. The `OperatorGroup` and `_RunnerGroup` `invoke` methods
+are roots of the same kind. A migrated command — every hub client verb — declares its collaborators by type and takes
+only those instances, from a validated `COMMAND`-lifetime container that `blizzard/src/blizzard/cli/command_root.py`
+builds per invocation over the shared (`cli/wiring.py`) and hub client (`hub/cli/wiring.py`) areas, composed by
+`hub/cli/command.py`. The carrier's values, the operator trace and the connection options enter that container as
+borrowed contexts it never closes; what the command owns is closed as it ends, on success and on failure. A verb
+declaring no `collaborators` takes the `CliContext` alone. A new collaborator is born in its area's `wiring.py` and
+named at its verb. The container composes only the shared and hub client areas on its own: a verb whose collaborator
+lives in any other area also passes that area's `register` as `area=` to its command class. An unmigrated command keeps
+inline wiring until its own migration moves it.
 
 A migrated worker command likewise opens a graph for the selected command alone, not for the worker group or its
 siblings. It borrows the `WorkerSession` the runner group already owns; the command closes its own resources on success
 and failure, never the session. Providers are registered in the owning area's wiring, while the command root composes
 those areas and resolves only the selected verb's collaborators.
+
+A migrated daemon-client command — a runner verb that reaches a running host only through `RunnerDaemon` — opens its
+graph through `runner/cli/daemon_command.py` over the shared area and the daemon-client area
+`runner/cli/daemon_wiring.py`. It borrows the carrier's client factory and clocks, the operator trace, and the target
+its `--dir`, `--runner-url` and `--runner` name. The verb takes the `DaemonDoor` collaborator and calls it with its verb
+label to open a `RunnerDaemon` for one `with` block; the container never holds the daemon.
+`blizzard/tests/guards/test_worker_command_graph.py` lists the migrated verbs. Both command families subclass the base
+in `runner/cli/command_base.py`, which imports neither family's area. The monotonic clock is one context of the shared
+area, which every command needing it borrows. `takeover` also composes process wiring, whose launcher is the runner
+carrier's when one is supplied and the production one over the borrowed monotonic clock otherwise. A group's local verbs
+load only when selected, as `transcript reship` and `backfill` do.
 
 The CLI edge resolves what a test may swap from `ctx.find_object(<carrier>)`, and defaults to the production one when
 the invoker handed none; a test hands its own through `CliRunner.invoke(obj=...)`. A migrated command's callback takes
@@ -237,11 +248,12 @@ the checks in `tests/support/container_guards.py`; each check carries a planted 
 - No module under `blizzard/src/blizzard/` names a services bag (`BAG_NAMES`) in an import, a definition, a name, or an
   attribute.
 - No hub root — `hub/process_root.py`, `hub/app.py`, `hub/composition.py` — and no CLI root — `cli/command_root.py`,
-  `hub/cli/command.py`, `runner/cli/container_command.py` — calls a registration verb; each composes areas and
-  orchestrates lifecycles, and the areas' wiring registers.
+  `hub/cli/command.py`, `runner/cli/command_base.py`, `runner/cli/container_command.py`, `runner/cli/daemon_command.py`
+  — calls a registration verb; each composes areas and orchestrates lifecycles, and the areas' wiring registers.
 - A wiring module imports no other area's wiring and no adapter, other than an adapter package's own `wiring.py` naming
-  its `internal/`; a runner area's `wiring.py` imports only the registry interface and its own package, except runner
-  process command wiring, which also takes the foundation clock role. The process roots and CLI roots compose them all.
+  its `internal/`; a runner area's `wiring.py` or `*_wiring.py` imports only the registry interface and its own package,
+  except runner process command wiring, which also takes the foundation clock role. The process roots and CLI roots
+  compose them all.
 - dishka is imported only under `foundation/registry/internal/`, and from `dishka.integrations.fastapi` under the route
   edges `hub/api/` and `runner/api/`.
 - A child scope opens only through the registry's own opener.
@@ -266,9 +278,11 @@ constructor, a parameter taking a generic resolver or process handle, and a lega
 daemon app or store stack, no other group's module and no other area's wiring, beyond the shrink-only exceptions that
 module records. `tests/unit/hub/cli/test_status_imports.py` pins the exact CLI modules `hub status` loads.
 
-`tests/guards/test_worker_command_graph.py` holds worker graphs to the same registration boundaries;
-`tests/component/runner/cli/test_worker_command_scope.py` exercises borrowed-session ownership, and
-`tests/unit/runner/cli/test_worker_container_imports.py` checks import isolation.
+`tests/guards/test_worker_command_graph.py` holds worker and daemon-client graphs to the same registration boundaries
+and fails a container-wired runner command it does not list. `tests/component/runner/cli/test_worker_command_scope.py`
+exercises borrowed-session ownership and `tests/component/runner/cli/test_daemon_command_scope.py` the daemon client's
+borrowed seams; `tests/unit/runner/cli/test_worker_container_imports.py` and
+`tests/unit/runner/cli/test_daemon_client_imports.py` check import isolation.
 
 Four ast-grep rules in `blizzard/contracts/ast-grep/rules/` hold the CLI's HTTP seam (`blizzard:structural-gate`):
 
@@ -277,8 +291,8 @@ Four ast-grep rules in `blizzard/contracts/ast-grep/rules/` hold the CLI's HTTP 
 - `cli-patch-not-seam` matches test calls of the form `patcher.setattr(...)` whose first argument is a string matching
   its `blizzard.` CLI-path regex; it does not cover builtin `setattr` calls.
 - `cli-refusal-body-confined` catches specific `detail` reads from a JSON response, status reads in a function that
-  passes the same response to `refusal_of` (except inside a `RunnerDaemon.reach` with block), and raw JSON reads inside
-  an `if` whose condition calls `refusal_of` on that response. It applies outside
+  passes the same response to `refusal_of` (except inside a with block over `RunnerDaemon.reach` or the daemon-client
+  `door`), and raw JSON reads inside an `if` whose condition calls `refusal_of` on that response. It applies outside
   `blizzard/src/blizzard/cli/refusal.py`; it is not an exhaustive detector of refusal-body reads
   ([`bzh:clients-read-problem-types`](./system-shape/fleet-wire.md)).
 - `hub-cli-answer-decoded` fails any `.json()` call under `blizzard/src/blizzard/hub/cli/`: a hub answer is read through
@@ -389,7 +403,8 @@ Helpers a CLI root calls into rather than repeating:
 
 - `blizzard/src/blizzard/runner/cli/daemon.py`'s `Door.uds_client` builds the local UDS client, through the carrier's
   factory, that both `RunnerDaemon.reach` and `daemon_holding` need, shared rather than duplicated; each caller passes
-  the `Door` its command resolved from the context, so no call site reads a trace source or a factory ambiently.
+  the `Door` its command resolved from the context, or its `DaemonDoor` builds from borrowed collaborators, so no call
+  site reads a trace source or a factory ambiently.
 - `blizzard/src/blizzard/runner/cli/runtime.py`'s `read_host_stores` builds a host-scoped read-only store bundle and
   disposes the engine on exit, so `runner/cli/prompt.py`'s `_effective_prompt_lane` calls into it instead of repeating
   the construction outside a composition root.

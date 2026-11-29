@@ -61,14 +61,14 @@ client — maps the DTOs it receives to domain models the same way.
 The packages where the app meets the outside. Each holds DTOs and the code that maps them; no domain model or adapter
 model lives here.
 
-| Package                             | Edge                                                                   |
-| ----------------------------------- | ---------------------------------------------------------------------- |
-| `blizzard/src/blizzard/wire/`       | The hub↔runner contract and the hub's HTTP responses — pydantic models |
-| `blizzard/src/blizzard/hub/api/`    | The hub's HTTP routes                                                  |
-| `blizzard/src/blizzard/hub/cli/`    | The hub's operator commands — their arguments and rendered output      |
-| `blizzard/src/blizzard/runner/api/` | The runner's HTTP surface: the board, worker hooks, telemetry intake   |
-| `blizzard/src/blizzard/runner/cli/` | The runner's operator commands                                         |
-| `blizzard/src/blizzard/cli/`        | The top-level `blizzard` command                                       |
+| Package                             | Edge                                                                                                                 |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `blizzard/src/blizzard/wire/`       | The hub↔runner contract, the hub's HTTP responses, and the runner local-API bodies its CLI decodes — pydantic models |
+| `blizzard/src/blizzard/hub/api/`    | The hub's HTTP routes                                                                                                |
+| `blizzard/src/blizzard/hub/cli/`    | The hub's operator commands — their arguments and rendered output                                                    |
+| `blizzard/src/blizzard/runner/api/` | The runner's HTTP surface: the board, worker hooks, telemetry intake                                                 |
+| `blizzard/src/blizzard/runner/cli/` | The runner's operator commands                                                                                       |
+| `blizzard/src/blizzard/cli/`        | The top-level `blizzard` command                                                                                     |
 
 A DTO is named only inside the boundary, by a composition root (`bzh:dependency-injection`), and by the adapters that
 send or receive the `wire/` contract itself:
