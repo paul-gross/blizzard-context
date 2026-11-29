@@ -10,9 +10,9 @@ Read [`../../blizzard.md`](../../blizzard.md) first for the short command and th
 ### blizzard:gate
 
 `mise run gate` (`./scripts/ci-gate.sh`) reproduces CI's shared `gate` job locally, the one the `pr` and `push`
-workflows both call: ruff format --check, ruff check, pyright, the ast-grep structural gate
-(`blizzard:structural-gate`), the repo-path pointer check (`blizzard:pointer-check`), the one-home census
-(`blizzard:restatement-sweep`), pytest, the OpenAPI spec-drift check, the contract-document drift check
+workflows both call: ruff format --check, ruff check, the import boundaries (`blizzard:import-boundaries`), pyright, the
+ast-grep structural gate (`blizzard:structural-gate`), the repo-path pointer check (`blizzard:pointer-check`), the
+one-home census (`blizzard:restatement-sweep`), pytest, the OpenAPI spec-drift check, the contract-document drift check
 (`blizzard-export-contracts` and a `git diff` over `contracts/`), compatibility against the supported releases
 (`blizzard:compat`), the change-note check (`mise run change-notes`, which runs
 `uv run blizzard-change-notes check && uv run blizzard-change-notes owed --against origin/master`), then eslint, vitest,

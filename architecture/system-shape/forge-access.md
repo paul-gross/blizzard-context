@@ -26,18 +26,19 @@ check's outcome word one refusal one way.
 | Scope         | Asked by                                                                                                              |
 | ------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `landing`     | The forge registry, building a repository's adapter bundle                                                            |
-| `work-source` | The work-source family, through its own `IWorkSourceAuthorizations`, seated at the composition root                   |
+| `work-source` | The work-source family, through its own `IWorkSourceAuthorizations`, seated in the forge area's wiring                |
 | `check`       | The credential check (`blizzard/src/blizzard/hub/forge/readiness.py`), whose client is held to reads by its transport |
 
 The work-source family declares that narrow Protocol itself so it imports nothing of `hub/forge/`
-(`bzh:forge-rate-budget` below); the composition root seats the one boundary behind it, fixed to its scope. The
-authorization carries the `auth` its client authenticates each request with, the authority the calls go out as — which
-keys the rate budget every caller acting as it shares, and the write lane its landing writes go out under — and the
-capabilities it offers, narrowing its forge kind's set — so what the registry offers a repository is that narrowed set.
-`ForgeAuthorizations` (`blizzard/src/blizzard/hub/forge/internal/authorizations.py`) builds one by the credential's
-binding, and a binding that mints access mints it there, narrowed to the scope. `AuthRefusal` and `ForgeDiagnostic` sit
-in the kernel because the landing seam, the work-source family, and the forge-status pass all name them and the
-work-source family may not import the forge package. What an operator does with a refusal is
+(`bzh:forge-rate-budget` below); the forge area's wiring (`blizzard/src/blizzard/hub/forge/wiring.py`) seats the one
+boundary behind it, fixed to its scope. The authorization carries the `auth` its client authenticates each request with,
+the authority the calls go out as — which keys the rate budget every caller acting as it shares, and the write lane its
+landing writes go out under — and the capabilities it offers, narrowing its forge kind's set — so what the registry
+offers a repository is that narrowed set. `ForgeAuthorizations`
+(`blizzard/src/blizzard/hub/forge/internal/authorizations.py`) builds one by the credential's binding, and a binding
+that mints access mints it there, narrowed to the scope. `AuthRefusal` and `ForgeDiagnostic` sit in the kernel because
+the landing seam, the work-source family, and the forge-status pass all name them and the work-source family may not
+import the forge package. What an operator does with a refusal is
 [../../domain/humans/escalation.md](../../domain/humans/escalation.md#a-refused-credential)'s.
 
 **Detect.** A secret revealed in forge or work-source code anywhere but behind the boundary; a landing adapter, a
@@ -70,6 +71,7 @@ budget that spoke HTTP would carry one forge's dialect into arithmetic every for
 **Detect.** A priority argument or attribute on a forge adapter rather than on its handle; an import of any module of
 the forge package (`hub/forge/`) from the work-source family (`hub/work_sources/`); an HTTP library imported in
 `hub/forge/budget.py`; a forge's answer turned into a reading anywhere but in its forge kind's dialect.
+`blizzard:import-boundaries` enforces the import clause.
 
 **Do.** The `land` action takes a `landing` handle and the garden's commit check a `sweeping` one, both over the one
 adapter the registry built for the repository; a work source is built with its `sweeping` rate gate
