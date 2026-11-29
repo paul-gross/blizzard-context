@@ -59,3 +59,14 @@ keeps the budget. The landing seam's role handles and the work-source family sha
 `bzh:forge-rate-budget` ([./forge-access.md](./forge-access.md)) states.
 [../../verification/blizzard/tier-rules.md](../../verification/blizzard/tier-rules.md) owns how tests bind the mock
 forge for the land action's path.
+
+## Configured work-item reads are held
+
+Each tenant holds its configured sources' successful work-item reads in memory, in
+`blizzard/src/blizzard/hub/work_sources/held_reads.py`, whose docstrings own what is held and when it is dropped. Like
+the rate budget it stands beside the registry and outside its adapter cache, so a write through any generation of a
+source's adapter drops the pointer. The hold is a decorator on the binding the registry hands out, so every read and
+every forge write passes it; the built-in hub source is seated apart and never wrapped. A configured source's adapter
+must therefore carry the batch read, annotator and closer capabilities together, and every miss is filled through the
+batch read. It answers only for its own process ([./exclusive-writes.md](./exclusive-writes.md) §What stays
+single-process).

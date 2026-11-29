@@ -48,5 +48,5 @@ The validated kinds, and what each check covers:
 Every other asset, a worker node's included, is stored as submitted. A graph's `artifacts:` declaration is authored
 definition text, the same class as an inlined `prompt:`, and always the asset kind. Hub-command output is recorded as
 produced. A hub-owned work item's title and body are held at the hub because the hub is that item's source
-([chunk](../work/chunk.md) §Work refs); what never-code bars is a foreign source's item contents copied to the hub
-instead of read through it.
+([chunk](../work/chunk.md) §Work refs); what never-code bars is a foreign source's item contents persisted at the hub
+instead of read from that source.
