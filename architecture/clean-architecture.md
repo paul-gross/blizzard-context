@@ -171,16 +171,16 @@ siblings. It borrows the `WorkerSession` the runner group already owns; the comm
 and failure, never the session. Providers are registered in the owning area's wiring, while the command root composes
 those areas and resolves only the selected verb's collaborators.
 
-A migrated daemon-client command — a runner verb that reaches a running host only through `RunnerDaemon` (`status`,
-`pause`, `start`, `clear-floor`, `takeover`, `requeue`, `selftest`, the `settings` verbs, `traces status` and `replay`,
-`transcript list` and `get`) — opens its graph through `runner/cli/daemon_command.py` over the shared area and the
-daemon-client area `runner/cli/daemon_wiring.py`. It borrows the carrier's client factory and clocks, the operator
-trace, and the target its `--dir`, `--runner-url` and `--runner` name. The verb takes the `DaemonDoor` collaborator and
-calls it with its verb label to open a `RunnerDaemon` for one `with` block; the container never holds the daemon. Both
-command families subclass the base in `runner/cli/command_base.py`, which imports neither family's area. The monotonic
-clock is one context of the shared area, which every command needing it borrows. `takeover` also composes process
-wiring, whose launcher is the runner carrier's when one is supplied and the production one over the borrowed monotonic
-clock otherwise. A group's local verbs load only when selected, as `transcript reship` and `backfill` do.
+A migrated daemon-client command — a runner verb that reaches a running host only through `RunnerDaemon` — opens its
+graph through `runner/cli/daemon_command.py` over the shared area and the daemon-client area
+`runner/cli/daemon_wiring.py`. It borrows the carrier's client factory and clocks, the operator trace, and the target
+its `--dir`, `--runner-url` and `--runner` name. The verb takes the `DaemonDoor` collaborator and calls it with its verb
+label to open a `RunnerDaemon` for one `with` block; the container never holds the daemon.
+`blizzard/tests/guards/test_worker_command_graph.py` lists the migrated verbs. Both command families subclass the base
+in `runner/cli/command_base.py`, which imports neither family's area. The monotonic clock is one context of the shared
+area, which every command needing it borrows. `takeover` also composes process wiring, whose launcher is the runner
+carrier's when one is supplied and the production one over the borrowed monotonic clock otherwise. A group's local verbs
+load only when selected, as `transcript reship` and `backfill` do.
 
 The CLI edge resolves what a test may swap from `ctx.find_object(<carrier>)`, and defaults to the production one when
 the invoker handed none; a test hands its own through `CliRunner.invoke(obj=...)`. A migrated command's callback takes
