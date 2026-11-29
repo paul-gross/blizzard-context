@@ -15,12 +15,15 @@ instead, is owned by [../projects.md](../projects.md) §Which project an ingest 
 
 ## Work refs
 
-A chunk never stores item contents: it holds work refs, and reads pass through to the backing work source. That source
+A chunk never stores item contents: it holds work refs, and reads are answered from the backing work source. That source
 is the hub itself for an item authored at the hub — the hub owns such an item outright and holds its title and body as
-its own authored record — and is foreign for an item the hub ingested from elsewhere, whose contents it never holds. The
-work item is the durable referent and the chunk is ephemeral — an unacquired chunk may be grouped away or deleted, and
-re-ingesting the same item mints a fresh chunk. An item already wrapped by a live chunk cannot be ingested again, and an
-ingest naming one item twice wraps it once, in first-seen order.
+its own authored record — and is foreign for an item the hub ingested from elsewhere, whose contents it never persists.
+A read of a foreign item may be answered from a recent successful read rather than a fresh one: for up to five minutes,
+until the hub itself writes to the item or the source's configuration changes. A failed read is never reused, and a
+hub-authored item is always read as it stands. The work item is the durable referent and the chunk is ephemeral — an
+unacquired chunk may be grouped away or deleted, and re-ingesting the same item mints a fresh chunk. An item already
+wrapped by a live chunk cannot be ingested again, and an ingest naming one item twice wraps it once, in first-seen
+order.
 
 A chunk's work refs are closed at their own source through its binding once the chunk lands, reaches the reserved `done`
 terminal, or an operator marks it done by hand. Close intents commit atomically with the triggering fact; source closure

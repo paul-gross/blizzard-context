@@ -285,6 +285,9 @@ The hub runs as one process per store. These facts are that premise, stated so a
     and services, held in memory (`hub/open_tenants.py`, and the scope cache of `TenantContainers` in
     `hub/scopes/tenants.py`). A tenant another process created is read on the first lookup that misses it, but a rename
     refreshes only the process that made it.
+  - **The held work-item reads** — each tenant's in-memory hold of its configured sources' reads. A hub write drops the
+    entry in the process that made it only; another process would answer the older read until it expired
+    ([./seam-positions.md](./seam-positions.md) §Configured work-item reads are held).
   - **The boot recovery of open turns** — startup treats an open turn as belonging to a dead process and attempts to end
     it `interrupted` before serving; a failed tenant recovery does not block startup
     ([../crash-correctness/hub.md](../crash-correctness/hub.md) §The boot recovery of open turns).
