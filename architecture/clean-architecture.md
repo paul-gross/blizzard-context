@@ -152,19 +152,29 @@ area's `permits/wiring.py` aliasing the ports onto it; read it when building a r
 composition graph: process-scoped collaborators are built once and injected into both its served app and its driver.
 Short-lived CLI commands have their own roots.
 
-CLI wiring is in transition, and a command is wired one of two ways. An unmigrated command — the hub's local verbs
-(`init`, `migrate`, `host`, `config import-legacy`, `config check-forges`, `secret rotate-key`) and the runner CLI's
-dual-mode and local verbs — keeps its body under a `*/cli/` directory as such a root: it wires collaborators once,
-inline, at the top, without joining the hosted process graph. The `OperatorGroup` and `_RunnerGroup` `invoke` methods
-are roots of the same kind. A migrated command — every hub client verb — declares its collaborators by type and takes
-only those instances, from a validated `COMMAND`-lifetime container that `blizzard/src/blizzard/cli/command_root.py`
-builds per invocation over the shared (`cli/wiring.py`) and hub client (`hub/cli/wiring.py`) areas, composed by
-`hub/cli/command.py`. The carrier's values, the operator trace and the connection options enter that container as
-borrowed contexts it never closes; what the command owns is closed as it ends, on success and on failure. A verb
-declaring no `collaborators` takes the `CliContext` alone. A new collaborator is born in its area's `wiring.py` and
-named at its verb. The container composes only the shared and hub client areas on its own: a verb whose collaborator
-lives in any other area also passes that area's `register` as `area=` to its command class. An unmigrated command keeps
-inline wiring until its own migration moves it.
+CLI wiring is in transition: every hub verb is migrated, and the runner CLI's dual-mode and local verbs are not. An
+unmigrated command keeps its body under `runner/cli/` as such a root: it wires collaborators once, inline, at the top,
+without joining the hosted process graph, and keeps that wiring until its own migration moves it. The `OperatorGroup`
+and `_RunnerGroup` `invoke` methods are roots of the same kind.
+
+A hub client verb declares its collaborators by type and takes only those instances, from a validated `COMMAND`-lifetime
+container that `blizzard/src/blizzard/cli/command_root.py` builds per invocation over the shared (`cli/wiring.py`) and
+hub client (`hub/cli/wiring.py`) areas, composed by `hub/cli/command.py`. The carrier's values, the operator trace and
+the connection options enter that container as borrowed contexts it never closes; what the command owns is closed as it
+ends, on success and on failure. A verb declaring no `collaborators` takes the `CliContext` alone. A new collaborator is
+born in its area's `wiring.py` and named at its verb. The container composes only the shared and hub client areas on its
+own: a verb whose collaborator lives in any other area also passes that area's `register` as `area=` to its command
+class.
+
+A hub verb acting on local state builds at most one container, on the hub's `PROCESS`/`TENANT` translation, through
+`hub/cli/local_root.py`, which opens the command's store once and lends it, then closes the container before disposing
+the engine. The verb picks the graph it builds: the store-backed hub graph beside its own areas, or its areas alone. Its
+command-local services register at `PROCESS` in `hub/cli/local_wiring.py`, never at `COMMAND`, and it reaches a tenant
+only through typed accessors the root binds. `hub/cli/local_command.py` holds the command classes; what a verb names of
+the daemon it names lazily, so the client verbs beside it load none of it. `init` and `migrate` move the store outside
+any container and open the root only to record the move. `host` builds no command container: it opens the store, tracing
+and settings, lends them to the hosted app, whose root the app owns, and disposes them after the server stops. The local
+verbs read their environment, flag registry, strict mode and clock from the carrier in `hub/cli/local_collaborators.py`.
 
 A migrated worker command likewise opens a graph for the selected command alone, not for the worker group or its
 siblings. It borrows the `WorkerSession` the runner group already owns; the command closes its own resources on success
@@ -229,9 +239,10 @@ singleton read directly. `tests/guards/test_layering.py` fails the unit tier on 
   `runner/store/`.
 - A hub store acquisition inside a registered factory or resource, or inside any wiring module; a class the hub registry
   owns constructed again in a hub root file.
-- An offline hub verb or tool, such as the event-log opener or `tools.invariants`, taking its capability from anything
-  but a registered provider. The opener gets it through `open_store_backed`; the invariant tool gets it from the store
-  wiring's registered factory over its borrowed engine.
+- An offline hub verb or tool, such as a local verb or `tools.invariants`, taking its capability from anything but a
+  registered provider, or a local verb acquiring the hub store anywhere but `hub/cli/local_root.py`. A local verb gets
+  its capability from the root's container; the invariant tool gets it from the store wiring's registered factory over
+  its borrowed engine.
 - An engine opened under `runner/cli/` or in `runner/runtime.py` at a site the gate's shrink-only allowlist does not
   list, or a listed site that no longer opens one — the stopped-host verbs read the store through the composition's
   readers.
@@ -248,8 +259,9 @@ the checks in `tests/support/container_guards.py`; each check carries a planted 
 - No module under `blizzard/src/blizzard/` names a services bag (`BAG_NAMES`) in an import, a definition, a name, or an
   attribute.
 - No hub root — `hub/process_root.py`, `hub/app.py`, `hub/composition.py` — and no CLI root — `cli/command_root.py`,
-  `hub/cli/command.py`, `runner/cli/command_base.py`, `runner/cli/container_command.py`, `runner/cli/daemon_command.py`
-  — calls a registration verb; each composes areas and orchestrates lifecycles, and the areas' wiring registers.
+  `hub/cli/command.py`, `hub/cli/local_command.py`, `hub/cli/local_root.py`, `runner/cli/command_base.py`,
+  `runner/cli/container_command.py`, `runner/cli/daemon_command.py` — calls a registration verb; each composes areas and
+  orchestrates lifecycles, and the areas' wiring registers.
 - A wiring module imports no other area's wiring and no adapter, other than an adapter package's own `wiring.py` naming
   its `internal/`; a runner area's `wiring.py` or `*_wiring.py` imports only the registry interface and its own package,
   except runner process command wiring, which also takes the foundation clock role. The process roots and CLI roots
@@ -269,14 +281,17 @@ violation it fails:
   service missing from its area's `register_absent` fails the gate rather than answering `500`.
 - Its legacy leaves are inventoried, not refused, while the runner children hold them.
 
-Migrated commands are held by three more modules. `tests/guards/test_command_graph.py` walks the `hub` tree: it fails a
-verb that is neither a `HubCommand` nor one of the named local verbs, a client verb's graph that does not build on the
-`COMMAND` lifetime, and a declared collaborator nothing registers; over the `hub status` registry it also fails a
-missing dependency, a second owner, another lifetime, an alias onto a doubled owner, two roles over one key, a defaulted
-constructor, a parameter taking a generic resolver or process handle, and a legacy declaration.
+Migrated commands are held by four more modules. `tests/guards/test_command_graph.py` walks the `hub` tree: it fails a
+verb that is neither a client verb, a local verb, nor the hosted start; a client verb's graph that does not build on the
+`COMMAND` lifetime, or a local verb's selected graph that does not build on the hub's lifetimes or breaks a registration
+rule; and a declared collaborator nothing registers. Over the `hub status` registry it also fails a missing dependency,
+a second owner, another lifetime, an alias onto a doubled owner, two roles over one key, a defaulted constructor, a
+parameter taking a generic resolver or process handle, and a legacy declaration.
 `tests/unit/hub/cli/test_client_verb_imports.py` runs one verb of each client group in a fresh interpreter: it loads no
 daemon app or store stack, no other group's module and no other area's wiring, beyond the shrink-only exceptions that
-module records. `tests/unit/hub/cli/test_status_imports.py` pins the exact CLI modules `hub status` loads.
+module records. `tests/unit/hub/cli/test_local_verb_imports.py` does the same for the local verbs: none loads another
+group's module or a client area's wiring, and `check-forges` loads neither the hosted app nor the hub's process root.
+`tests/unit/hub/cli/test_status_imports.py` pins the exact CLI modules `hub status` loads.
 
 `tests/guards/test_worker_command_graph.py` holds worker and daemon-client graphs to the same registration boundaries
 and fails a container-wired runner command it does not list. `tests/component/runner/cli/test_worker_command_scope.py`
