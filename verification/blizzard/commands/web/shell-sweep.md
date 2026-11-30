@@ -135,11 +135,17 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   pause glyph in `--amber` and its stop glyph in `--red`, both on the name line, and every runner's light must sit in
   one fixed-width column. At 390px and 320px a long runner name holds to one ellipsised line beside its whole seen tag,
   and, where the phone's Fleet tab offers the hub brake, each runner's pause/resume toggle spans the runner at a
-  finger-sized height. The next-claim view also wraps 200-character project names in its candidate, passed, and held
-  entries without horizontal overflow at 1280px, 390px, and 320px.
+  finger-sized height. Grouped under long-named hosts, the board rail and the phone overview keep every host heading,
+  the phone's host link, and each host's environment strip inside the panel with no horizontal overflow at 390px and
+  320px; proven able to fail by dropping `minmax(0, 1fr)` from the overview's runner grid.
 - `host-detail.shell-sweep.spec.ts` covers the host detail the phone's Fleet tab opens full-screen: at 390px and 320px
   its `@container fleet-detail` breakpoint stacks the connection facts, keeps each environment line inside its section,
   and sets each runner's facts above its held chunks, every held chunk a finger-sized link, with no horizontal overflow.
+  Connection, Subscription usage, Runners and Workspaces stack in that order inside the viewport.
+- `runner-instance-detail.shell-sweep.spec.ts` covers the runner view the phone's Fleet tab opens for a runner under a
+  host: at 390px and 320px, with a long runner name, a long host name and the Pause/Resume button, its one-line title
+  bar stays inside the viewport, the name truncates, and the button stays whole and clear of the title, for a running
+  and a hub-paused runner.
 - `fleet-page.shell-sweep.spec.ts` covers the desktop Fleet tab (`FleetView`): at 1280px the host list and the selected
   host's detail sit side by side, the title-bar host actions are on screen and hit-testable, and the detail pane has no
   horizontal overflow; at 1024px nothing overflows horizontally. A selected host-less runner's env slot bar and
@@ -167,11 +173,12 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   widths bind (`bzh:narrow-viewport-tier-rule`).
 - `cadence-panel.shell-sweep.spec.ts` covers the gardening tab's cadence panel (`FleetCadencePanel`), stood up alone
   with `canEdit` on and a chore whose routine slug and scope list are long. At 1280px and 390px the facts, the attention
-  list, and each chore must genuinely stack — distinct `top`s — with all five next moments listed, no horizontal
-  overflow of the panel, a chore, or the attention list, each errands table kept inside the panel, the Retire action on
-  screen, and no page error. It also hands the panel a chore add form, touched so its rule errors show, and an edit form
-  on the long-routine chore: neither form nor its urgency trigger may overflow the panel. Gardening sits in the hub's
-  mobile bottom tab bar, so the narrow width binds (`bzh:narrow-viewport-tier-rule`).
+  list, and each chore must genuinely stack — distinct `top`s — with its one next moment listed, no horizontal overflow
+  of the panel, a chore, or the attention list, each errands table kept inside the panel, the Retire action on screen,
+  and no page error. It also opens the chore edit dialog on the long-routine chore: neither the form nor its urgency
+  trigger may overflow the dialog, and at 390px and 320px in "chosen" scopes mode every scope checkbox, long slugs
+  included, renders inside the dialog with no overflow. Gardening sits in the hub's mobile bottom tab bar, so the narrow
+  width binds (`bzh:narrow-viewport-tier-rule`).
 - `admin-config.shell-sweep.spec.ts` covers the Admin config surfaces' two layouts, mounting the presentational
   `ConfigRecordPanel` and `ConfigMaster` directly with the inputs each layout receives. At 1280px the detail must carry
   its write controls and no CLI command, and the list must offer New. At 390px and 320px the detail must render none of
