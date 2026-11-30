@@ -240,7 +240,7 @@ singleton read directly. `tests/guards/test_layering.py` fails the unit tier on 
   the injected `HubStoreConnections` / `RunnerStoreConnections` collaborator (`bzh:dependency-inversion`'s exemplar).
 - Duplicate construction or engine acquisition in the hosted hub graph across its app, composition, runtime, and local
   roots — a second copy of a process-scoped collaborator. Independent short-lived roots remain separate.
-- `build_stores`, `bound_runner_stores`, `build_production_harnesses`, or `HarnessHealthCache` called anywhere under
+- `build_stores`, `runner_store_bundle`, `build_production_harnesses`, or `HarnessHealthCache` called anywhere under
   `blizzard/src/blizzard/` other than the host's composition modules (`runner/composition.py`, `runner/host_root.py`)
   and a runner area's `wiring.py` that imports the registry interface — a second copy of the runner's process graph.
 - A concrete runner-store adapter (a `*Store` class under `runner/store/internal/`) named anywhere under
@@ -442,9 +442,11 @@ The hub's hosted lifetimes and the runner host:
   in `runner/composition.py`.
 - Every host graph registers each runner child's bound stores at the runner lifetime: `runner/store/wiring.py` builds
   the connections, the adapters and the `RunnerStores` bundle over a bound role of their own, so an adapter never
-  resolves the host's unbound connections. A new runner store is born there, and the area owning its ports aliases them
-  onto it in that area's `register_runner_store_ports`. The stopped-host CLI factories in `runner/composition.py` build
-  through the store wiring's constructors.
+  resolves the host's unbound connections. A new runner store is born there, registered through `_register_bound` or a
+  factory over the bound connections, never `registry.service`, and the area owning its ports aliases them onto it in
+  that area's `register_runner_store_ports`. `tests/guards/test_host_graph.py` fails a runner-lifetime provider that
+  takes the unbound connections. The stopped-host CLI factories in `runner/composition.py` build through the store
+  wiring's constructors.
 - A new host or runner service is born in its area's `wiring.py`, which imports only the registry interface and its own
   package: `runner/throttle/wiring.py` aliases the floor-clear write onto the usage-limit `Ref` the root hands it and
   registers `SubscriptionFloorClearService` at the process lifetime, and declares it absent through `register_absent`.
