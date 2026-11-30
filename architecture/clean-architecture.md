@@ -402,14 +402,17 @@ The hub's hosted lifetimes and the runner host:
   that host graph and holds runner-bound collaborators, its attempt handle and one host-kind write seam for
   external-usage attempts. That seam uses runner-bound connections to write an unregistered host's sampled attempt and
   its runner-scoped outbound report in one transaction. Each runner's periodic loop is wired in
-  `blizzard/src/blizzard/runner/loop_wiring.py`.
+  `blizzard/src/blizzard/runner/loop_wiring.py`, which holds the loop's providers: each runner child registers its
+  loop-context factory and its `RunnerStepper` at the runner lifetime, from `register_runner_edges`. The factory takes
+  the runner's long-lived capabilities in its constructor and each pass's own values as arguments of
+  `LoopContextFactory.build`; the stepper is a resource of the child, which alone closes it.
 - `blizzard/src/blizzard/runner/host_root.py` is the host's composition root, and the running host serves from it.
   `register_host_infrastructure` composes the host infrastructure, adopted areas and named legacy runner leaves.
   `HostConfig` is a borrowed host-scope value supplied when infrastructure opens, and attaching a root to that scope
   with any other is refused. `HostRoot.serving` attaches the host and the `RunnerCompose` options its runner children
-  use; each runner child supplies its own `BuiltRunner`. `open_standalone` and `build_runner_process` open a host of one
-  for the standalone verbs, the self-built loop tick and `runner tick`, whose caller owns and closes what it opened. A
-  stand-in adds an area when opening the infrastructure, before the host is assembled.
+  use; each runner child supplies its own `BuiltRunner`. `open_standalone` opens a host of one for the standalone verbs,
+  `runner tick` and the transcript verbs, whose caller owns and closes what it opened. A stand-in adds an area when
+  opening the infrastructure, before the host is assembled.
 - `HostRunnerSet` in `runner/composition.py` alone opens and closes runner children, one new child for every start
   attempt. A runner owns nothing: its identity client, spawner, harness sets and trace export are resources of its
   child, torn down in reverse construction order when the child closes on drain, abandon and host stop, or when its
@@ -454,11 +457,12 @@ The hub's hosted lifetimes and the runner host:
   wiring's constructors.
 - A runner child's collaborators over its area's own types and ports are born in that area's `wiring.py`: the hub
   holders, token source and retirement watch in `runner/hub/wiring.py`, the noticed retirement in
-  `runner/hosting/wiring.py`, the lease-trace sweep and replay in `runner/tracing/wiring.py`. Those that read the
-  `BuiltRunner`, its `RunnerConfig`, the `HostConfig` or the `RunnerCompose` options, that construct a client, a thread
-  pool or the harnesses, that take a collaborator another edge provider composes, or that join two areas' types are edge
-  providers in `runner/composition.py`, registered from `runner/host_legacy.py` through the one function both the
-  production and the stand-in host graphs call.
+  `runner/hosting/wiring.py`, the lease-trace sweep and replay in `runner/tracing/wiring.py`, the environment release in
+  `runner/lifecycle/wiring.py`. Those that read the `BuiltRunner`, its `RunnerConfig`, the `HostConfig` or the
+  `RunnerCompose` options, that construct a client, a thread pool or the harnesses, that take a collaborator another
+  edge provider composes, or that join two areas' types are edge providers in `runner/composition.py`, except the
+  loop's, which take role types that module defines and so live in `runner/loop_wiring.py`. `runner/host_legacy.py`
+  registers both through the one function the production and the stand-in host graphs call.
 - A new host or runner service is born in its area's `wiring.py`, which imports only the registry interface and its own
   package: `runner/throttle/wiring.py` aliases the floor-clear write onto the usage-limit `Ref` the root hands it and
   registers `SubscriptionFloorClearService` at the process lifetime, and declares it absent through `register_absent`.
@@ -511,7 +515,9 @@ step something new to read — a probe, a config value, a store — takes three 
 1. Put the logic in a step module, never inline in a `steps.py` phase: the driver holds `LoopContext` only to hand it to
    step modules. Combining a new check's result with existing ones is step logic too: the phase makes one call into a
    step module and branches on that one result.
-2. Add the member to that module's context Protocol and to `LoopContext`.
+2. Add the member to that module's context Protocol and to `LoopContext`. A member that lives as long as the runner is
+   also a constructor seam of `LoopContextFactory` (`blizzard/src/blizzard/runner/loop_wiring.py`), which its provider
+   supplies.
 3. Keep a sentinel for that Protocol in `runner/loop/context.py`: the assignment
    `_<name>_conforms: type[<Protocol>] = LoopContext`.
 

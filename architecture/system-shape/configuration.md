@@ -488,7 +488,7 @@ settings API also reads the store, so an ongoing store error can prevent the vie
 **Detect.** A pass re-reading live entries midway through its work, an object cached without its settings inputs, a
 failed rebuild replacing only part of the context, or a running invocation switched to a new transcript root.
 
-**Do.** `RunnerSettingsReader` (`blizzard/src/blizzard/runner/settings_reader.py`) and `RunnerStepper`
+**Do.** `RunnerSettingsReader` (`blizzard/src/blizzard/runner/settings_reader.py`) and the registered `RunnerStepper`
 (`blizzard/src/blizzard/runner/loop_wiring.py`) resolve the snapshot at the pass boundary; `HostSettingsReader`'s
 snapshot carries the host's active workspace and subscription records and their revisions, read once per pass, and the
 host tick rebuilds the workspace registry and each moved subscription's sampler and renewer from it, with no restart;
