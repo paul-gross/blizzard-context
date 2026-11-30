@@ -259,10 +259,8 @@ singleton read directly. `tests/guards/test_layering.py` fails the unit tier on 
 - An engine opened under `runner/cli/` or in `runner/runtime.py` at a site the gate's shrink-only allowlist does not
   list, or a listed site that no longer opens one — the stopped-host verbs read the store through the composition's
   readers.
-- A runner API module that declares its services naming `RunnerWiring`, bar `HubProxy.of`: `fleet_summary.py`,
-  `chunk_detail.py`, `work_items.py`, `hub_proxy.py`, `federation.py`, `health.py`, `readiness.py`, `clock.py`,
-  `invariants.py`, `host.py`, `host_records.py`, `host_runners.py`, `hub_token.py`, `settings.py`, `host_settings.py`
-  and `workspace_prompt.py` under `runner/api/`.
+- A runner API module that declares its services naming `RunnerWiring` or calling the `HubProxy.of` bridge, bar that
+  bridge's own definition; `_DECLARED_SERVICE_MODULES` in `tests/guards/test_layering.py` lists the modules.
 
 The hub's container is held by `tests/guards/test_hub_graph.py` and `tests/guards/test_container_boundaries.py`, over
 the checks in `tests/support/container_guards.py`; each check carries a planted violation it fails:
@@ -476,18 +474,16 @@ The hub's hosted lifetimes and the runner host:
   keyed by the roles `runner/api/app_roles.py` defines, registered from `register_host_app` on a host root and from
   `register_borrowed_app` without one. An app built without a host root serves its host routes from the host-free graph
   `open_host_free` opens, which resolves those app services over what the app is handed, lends each host collaborator
-  the app is handed — its clock, readiness, invariant check, sealed hub tokens, host stores' reads, served workspaces
-  and declared subscriptions — and declares absent only what it is not handed; a route that reaches an absent one
-  answers `503` through the runner app's `ServiceAbsent` handler.
+  the app is handed — `open_host_free`'s parameters list them — and declares absent only what it is not handed; a route
+  that reaches an absent one answers `503` through the runner app's `ServiceAbsent` handler.
 - An app built without a host root also opens a runner child beneath its host-free graph for each runner it serves, lent
-  what that runner's seams hold as a `BorrowedRunner` — its stores, binding, settings services, stepper, own config, hub
-  proxy client, identity collaborators, identity verdict, status service and environments' reads — and closes them
-  before the graph, so such an app answers a migrated route only until its lifespan ends. A runner service a migrated
-  route declares resolves there over what is lent, or refuses with its `RunnerWiring` label when the runner has none:
-  the provider raises `ServiceAbsent`, or resolves `None` where the route declares `T | None` and refuses it itself, as
-  a route must when one of several services it declares has to be refused ahead of another. Its edge provider is
-  registered from `register_borrowed_app` and lives in `runner/composition.py`, or in `runner/loop_wiring.py` for a role
-  type that module defines.
+  what that runner's seams hold as a `BorrowedRunner`, whose fields list what is lent, and closes them before the graph,
+  so such an app answers a migrated route only until its lifespan ends. A runner service a migrated route declares
+  resolves there over what is lent, or refuses with its `RunnerWiring` label when the runner has none: the provider
+  raises `ServiceAbsent`, or resolves `None` where the route declares `T | None` and refuses it itself, as a route must
+  when one of several services it declares has to be refused ahead of another. Its edge provider is registered from
+  `register_borrowed_app` and lives in `runner/composition.py`, or in `runner/loop_wiring.py` for a role type that
+  module defines.
 - A host service that exists only on some hosts, and that a route refuses by name, is registered as `T | None` on every
   graph the app serves from: the host settings record in force, its authoring, and the document's apply and export. The
   apply and export reach each runner's settings reader and store through `ServedRunners`, so they cover the runners
@@ -505,10 +501,11 @@ The hub's hosted lifetimes and the runner host:
   child, and an unmigrated one still reads its seams. `bind_runner` (`runner/api/wiring.py`) attaches the bound runner's
   child resolver to the request; each registry entry (`ServedRunner`) carries its child, its `BuiltRunner` and its
   identity holder. A host route reporting per runner takes `ServedRunners`: `each` reads one service of each served
-  runner, and `views` each served runner's `ServedRunnerView` beside the halted runners, each from one snapshot of the
-  served set, leaving out a runner whose child is closing. `refuse_closed_runner` (`runner/api/resolution.py`) answers a
-  `ScopeClosed` runner child as the withdrawn runner's `404`. The identity-stamping middleware reads entry fields and
-  the web-surface gate the host services handed in at app build, never `get()`.
+  runner, and `views` each served runner's `ServedRunnerView` beside its id and name — never its entry — and the halted
+  runners, each from one snapshot of the served set, leaving out a runner whose child is closing. `refuse_closed_runner`
+  (`runner/api/resolution.py`) answers a `ScopeClosed` runner child as the withdrawn runner's `404`. The
+  identity-stamping middleware reads entry fields and the web-surface gate the host services handed in at app build,
+  never `get()`.
 - A hub-proxied runner route forwards through the `HubProxy` its runner's `HubProxies` names: a runner-lifetime factory
   over that runner's own config, hub proxy client and identity collaborators, registered from
   `register_runner_app_edges`. `HubProxy.of` builds through the same construction, a bridge for the routes not yet
