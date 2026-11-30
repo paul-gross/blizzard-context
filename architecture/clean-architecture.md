@@ -462,14 +462,17 @@ The hub's hosted lifetimes and the runner host:
   `runner/hosting/wiring.py`, the lease-trace sweep and replay in `runner/tracing/wiring.py`, the environment release in
   `runner/lifecycle/wiring.py`. Those that read the `BuiltRunner`, its `RunnerConfig`, the `HostConfig` or the
   `RunnerCompose` options, that construct a client, a thread pool or the harnesses, that take a collaborator another
-  edge provider composes, or that join two areas' types are edge providers in `runner/composition.py`, except the
-  loop's, which take role types that module defines and so live in `runner/loop_wiring.py`. `runner/host_legacy.py`
+  edge provider composes, or that join two areas' types are edge providers in `runner/composition.py`, except those that
+  take a role type `runner/loop_wiring.py` defines, such as its stepper, which live there. `runner/host_legacy.py`
   registers both through the one function the production and the stand-in host graphs call.
 - A new host or runner service is born in its area's `wiring.py`, which imports only the registry interface and its own
   package: `runner/throttle/wiring.py` aliases the floor-clear write onto the usage-limit `Ref` the root hands it and
   registers `SubscriptionFloorClearService` at the process lifetime, and declares it absent through `register_absent`.
-  An app built without a host root serves its host routes from the host-free graph `open_host_free` opens, each host
-  service declared absent; a route that reaches one answers `503` through the runner app's `ServiceAbsent` handler.
+- The runner app's own services, over its config, hub client and sign-in, are edge providers in `runner/composition.py`
+  keyed by the roles `runner/api/app_roles.py` defines, registered from `register_host_app` on a host root and from
+  `register_borrowed_app` without one. An app built without a host root serves its host routes from the host-free graph
+  `open_host_free` opens, which resolves those app services over what the app is handed and declares each host service
+  absent; a route that reaches an absent one answers `503` through the runner app's `ServiceAbsent` handler.
 - An app built without a host root also opens a runner child beneath its host-free graph for each runner it serves, lent
   that runner's stores and binding as a `BorrowedRunner`, and closes them before the graph. A runner service a migrated
   route declares resolves there over those stores, or raises `ServiceAbsent` with its `RunnerWiring` label when the
@@ -481,12 +484,10 @@ The hub's hosted lifetimes and the runner host:
 - A migrated `/runners/{id}` route takes its services through `FromDishka[...]` under `@inject_sync` from its runner's
   child, and an unmigrated one still reads its seams. `bind_runner` (`runner/api/wiring.py`) attaches the bound runner's
   child resolver to the request; each registry entry (`ServedRunner`) carries its child, its `BuiltRunner` and its
-  identity holder. The chunk usage read (`runner/api/invocation_usage.py`) takes its usage port and optional binding so.
-  A host route reporting per runner takes `ServedRunners`, which reads the served set once and leaves out a runner whose
-  child is closing. `refuse_absent_service` answers `ServiceAbsent` as its label's `503`, and `refuse_closed_runner`
-  answers a `ScopeClosed` runner child as the withdrawn runner's `404` (`runner/api/resolution.py`). The
-  identity-stamping middleware reads entry fields and the web-surface gate the host services handed in at app build,
-  never `get()`.
+  identity holder. A host route reporting per runner takes `ServedRunners`, which reads the served set once and leaves
+  out a runner whose child is closing. `refuse_closed_runner` (`runner/api/resolution.py`) answers a `ScopeClosed`
+  runner child as the withdrawn runner's `404`. The identity-stamping middleware reads entry fields and the web-surface
+  gate the host services handed in at app build, never `get()`.
 - `HostRunnerSet` is the one exception to a registered service taking no `OwnedChild`: the host root hands it the
   process scope through `bind` once it is built, and it opens runner children beneath that scope and resolves nothing
   through it.
