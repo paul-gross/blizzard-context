@@ -196,16 +196,21 @@ planted table cycle; must-pass a declared edge, a kernel import, and a spec or a
 the sweep is trusted.
 
 The same script also runs the containers-compose sweep (`web/scripts/containers-compose-sweep.js`, over the TypeScript
-compiler API;
+and Angular template compilers;
 [`../../../../architecture/frontend-structure/containers.md`](../../../../architecture/frontend-structure/containers.md)
-`bzh:frontend-containers-compose`, whose Scope and Detect own what the sweep treats as a container and what it flags
-inside a `computed()` callback; a story is out of scope, as a spec is), with no exemption list. Each site prints one
-line — file, line, the `computed()` field, and the deriving kinds — under
-`deriving computed() callbacks in containers (bzh:frontend-containers-compose)`. Its self-test,
-`assertContainersComposeDetectorWorks` — must-catch each deriving node kind, a ternary reached through a same-class
-helper, and a component injecting only through a project-local wrapper; must-pass `??` and comparison composition, an
-event-handler ternary, a presentational component, a non-component helper, a story, and a local `computed` not imported
-from Angular — runs before the sweep is trusted.
+`bzh:frontend-containers-compose`, whose Scope and Detect own what the sweep treats as a container, which roots it
+reads, and what each may hold; a story is out of scope, as a spec is), with no exemption list. Each site prints one line
+— file, line, the root kind (`computed`, `effect`, `template`, or `query-option`) with its field, member, or helper, and
+the deriving kinds — under `deriving code in containers (bzh:frontend-containers-compose)`. Its self-test,
+`assertContainersComposeDetectorWorks`, runs before the sweep is trusted:
+
+- must-catch each deriving node kind in a `computed()`; a ternary and a transform reached through a same-class member; a
+  component injecting only through a project-local wrapper; an aliased `effect` and each `afterRenderEffect` phase; a
+  member named by an inline template, a `templateUrl` template, or a two-way binding; an `if` in a member named from a
+  value position and an event binding both; and a function passed to a query-bearing helper;
+- must-pass `??` and comparison composition, a bare-`return` guard, an `if` or `switch` in an effect or an event-only
+  member, a member no template names, a presentational component, a non-component class, a spec, a story, a generated
+  client, and a local or foreign `computed`.
 
 The same script also runs the two open-vocabulary sweeps (`web/scripts/open-vocabulary-sweep.js`;
 [`../../../../architecture/frontend-structure/wire.md`](../../../../architecture/frontend-structure/wire.md)

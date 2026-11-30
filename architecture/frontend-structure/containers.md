@@ -33,36 +33,53 @@ then needs a stubbed client even when only row markup changed.
 
 ## Containers compose; models derive (`bzh:frontend-containers-compose`)
 
-**Rule.** Keep every `computed()` in a container to composition — read signals and query results, combine them with
-`&&`, `||`, `??`, `?.`, and comparisons, and call imported functions. Branching, loops, and collection transforms live
-in a pure `*.model.ts` beside the feature: it takes plain values (a `now: number`, never a clock), imports no Angular,
-query, or `inject`, and is pinned by a sibling `*.model.spec.ts` that needs no `TestBed`. A structural query-handle
-interface the model declares or imports, such as `AsyncStateQuery` or `WorkItemsQuery`, counts as a plain value: the
-container passes its live query, and the spec passes a literal. For domain judgments, follow
-`bzh:frontend-domain-boundary` ([wire.md](./wire.md)).
+**Rule.** Keep a container's code to composition — read signals and query results, combine them with `&&`, `||`, `??`,
+`?.`, and comparisons, and call imported functions — in every `computed()`, `effect()`, and `afterRenderEffect()`
+callback, every member its template names, and every function it hands a query-bearing helper. Branching, loops, and
+collection transforms live in a pure `*.model.ts` beside the feature: it takes plain values (a `now: number`, never a
+clock), imports no Angular, query, or `inject`, and is pinned by a sibling `*.model.spec.ts` that needs no `TestBed`. A
+structural query-handle interface the model declares or imports, such as `AsyncStateQuery` or `WorkItemsQuery`, counts
+as a plain value: the container passes its live query, and the spec passes a literal. An effect or an event handler
+still decides whether to act: its `if` and `switch` statements are control flow, and what they choose between is not.
+For domain judgments, follow `bzh:frontend-domain-boundary` ([wire.md](./wire.md)).
 
-**Why.** A branch inside a container's `computed()` is reachable only through a component fixture with stubbed queries,
-so it goes untested or gets tested through markup; a pure function over plain values is tested case by case, and a
-restated backend judgment shows up there as a function with no frontend reason to exist.
+**Why.** A branch inside a container is reachable only through a component fixture with stubbed queries, so it goes
+untested or gets tested through markup; a pure function over plain values is tested case by case, and a restated backend
+judgment shows up there as a function with no frontend reason to exist.
 
 **Scope.** A container is a `@Component` class calling a query-bearing inject helper — a TanStack `inject*` function, or
-any `inject*` function whose body calls one, transitively — header-slot mini-containers included. The rule binds each
-`computed()` imported from `@angular/core` in such a class, together with any same-class method, getter, or
-function-valued property the callback calls. Presentational components and non-component `inject*` helpers are outside
-it, and so is an `@Injectable` class that holds a query, even one a container provides and reads: the rule binds only
-the container's own class.
+any `inject*` function whose body calls one, transitively — header-slot mini-containers included. In such a class the
+rule binds four roots:
+
+- each `computed()` callback;
+- each `effect()` and `afterRenderEffect()` callback, every phase of the latter's object form included;
+- each method, getter, or function-valued property its template names, in a binding or an event handler;
+- each function passed as an argument to a query-bearing helper.
+
+Each root carries with it every same-class method, getter, or function-valued property it reaches through `this`.
+Presentational components and non-component `inject*` helpers are outside the rule, and so is an `@Injectable` class
+that holds a query, even one a container provides and reads: the rule binds only the container's own class.
+
+Two allowances apply, neither of them to `computed()`:
+
+- An `if` with no `else` whose consequent is only a bare `return` passes in the other three roots.
+- Every `if` and `switch` passes in an effect, and in a member the template names only from event bindings. A member a
+  value position also names keeps only the bare-`return` guard, and every root that reaches a member judges it under
+  that root's own allowances.
 
 **Detect.** Tooled by `web:structural-gate`'s containers-compose sweep, proven first by
 `assertContainersComposeDetectorWorks`: an `if`, `switch`, `?:`, loop, or collection-transform call (`.filter`, `.map`,
 `.reduce`, `.sort`, `.slice`, `.find`, `.some`, and their kin, plus `Array.from` and `Object.entries`, `.keys`,
-`.values`, and `.fromEntries`) anywhere in a container's `computed()` callback, nested arrows and followed
-`this.<member>()` calls included. The sweep has no exemption list. The fix keeps the `computed()` field, its name, and
-its type, and replaces only its body with a call into the model, so specs keep reaching the same field. `web:lint`'s
-`no-restricted-imports` rule refuses any `*.model.ts` import from `@angular/*` or `@tanstack/*`, a type-only import
-included, proven by `web/scripts/model-imports-lint-probe.js`. Outside the sweep, review asks:
+`.values`, and `.fromEntries`) anywhere in a root, nested arrows and followed `this.<member>` reaches included, less the
+allowances Scope states. It reads templates with the Angular compiler, `template` and `templateUrl` alike, and
+`computed`, `effect`, and `afterRenderEffect` only as imported from `@angular/core`. The sweep has no exemption list.
+The fix keeps the member, its name, and its type, and replaces its deriving code with a call into the model, so specs
+keep reaching the same member. `web:lint`'s `no-restricted-imports` rule refuses any `*.model.ts` import from
+`@angular/*` or `@tanstack/*`, a type-only import included, proven by `web/scripts/model-imports-lint-probe.js`. Outside
+the sweep, review asks:
 
-- Does an event-handler method no `computed()` reaches derive what a model should own?
-- Does a query-option lambda (`injectFooQuery(() => x()?.id ?? null)`) carry more than a null guard?
+- Does a `host` binding, a `@HostListener` method, or a subscription callback derive what a model should own?
+- Does an `if` or `switch` the sweep passes in an effect or event handler compute a value a model should return?
 - Does a moved derivation compute a domain judgment that belongs in a `*.domain.ts`, or re-derive one the wire already
   carries (`bzh:frontend-domain-boundary` Rule)?
 
