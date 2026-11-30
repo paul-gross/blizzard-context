@@ -70,9 +70,11 @@ together.
 `blizzard/src/blizzard/hub/domain/kernel/transactions.py`. The identity unit has its own seam in
 `blizzard/src/blizzard/hub/auth/identity_transaction.py`; its tenant participation is described in
 [./crash-correctness/hub.md](./crash-correctness/hub.md). A single repository's self-contained write need not open a
-domain unit. The domain service opens the unit, never the edge; an entity the edge resolved enters its decision only
+domain unit. The domain service opens a write unit, never the edge; an entity the edge resolved enters its decision only
 through a version-conditioned write or a re-read under the unit's token (`bzh:write-reestablishes-read`,
-[./system-shape/exclusive-writes.md](./system-shape/exclusive-writes.md)).
+[./system-shape/exclusive-writes.md](./system-shape/exclusive-writes.md)). A read-only unit makes no write, so no
+decision derived inside it commits; it is the cross-repository snapshot `bzh:pass-reads-one-snapshot` names, and a
+read-only request's loader may open it at the edge.
 
 **Detect.** A multi-repository atomic operation hidden in one adapter, or a domain service carrying a SQLAlchemy
 connection. Review the transaction boundary and each participant; no general mechanical gate enforces this rule.
@@ -90,7 +92,9 @@ with the resulting token.
 **Rule.** A repository participating in a unit of work uses the supplied transaction for every participating read and
 write, without opening or committing an independent transaction. A method that may join a unit takes
 `transaction: Transaction | None = None`, joining when one is supplied and opening its own short scoped write when not;
-a method correct only inside a unit takes it required, with no default.
+a method correct only inside a unit takes it required, with no default. A read that a read-only unit joins types it
+`ReadTransaction | None = None` — the read token's Protocol, which `Transaction` extends — so it joins a write unit or a
+read-only one alike, while a write method's `Transaction` keeps a read-only token from reaching it.
 
 **Why.** A separate connection can miss earlier writes or commit even when the unit rolls back, and a token its store
 validates keeps its authority confined to that store, tenant, and lifetime. One parameter keeps the standalone and the
@@ -189,11 +193,11 @@ withdrawal rolls the delete back after subscribers have already dropped the chun
 
 **See also.** `bzh:unit-of-work`, `bzh:short-locked-unit`.
 
-## Take a pass's deciding reads from one snapshot (`bzh:pass-reads-one-snapshot`)
+## Take a pass's or a request's deciding reads from one snapshot (`bzh:pass-reads-one-snapshot`)
 
-**Rule.** When a pass derives exported or decided state from several reads, let the domain open one read snapshot and
-take every read the decision relies on inside it or before it opens; never take one after the snapshot opens and outside
-it.
+**Rule.** When a pass or a read-only request derives exported or decided state from several reads, open one read
+snapshot — the domain for a pass, the request's loader for a request — and take every read the decision relies on inside
+it or before it opens; never take one after the snapshot opens and outside it.
 
 **Why.** Outside a read transaction each statement sees the store at its own moment — pysqlite issues no `BEGIN` before
 a `SELECT`, and Postgres under `READ COMMITTED` takes a snapshot per statement — so two reads can straddle one commit
@@ -204,8 +208,11 @@ decision never saw.
 **Scope.** The form is per Protocol: `IReadTraceSteps.snapshot` and `IReadStepCorpus.snapshot`
 (`blizzard/src/blizzard/hub/domain/observability/tracing/repository.py`) yield the same reads pinned to one
 `HubStoreConnections.read_transaction` (`blizzard/src/blizzard/hub/store/errors.py`), and a snapshot of a snapshot is
-the same transaction. It cannot span repositories: a read through another seam runs on its own connection even inside
-the block, so the pass orders that read before the snapshot opens. A read that only labels or looks up what the
+the same transaction. That per-Protocol form cannot span repositories: a read through another seam runs on its own
+connection even inside the block, so the pass orders that read before the snapshot opens. The cross-repository form is a
+read-only unit, `IHubReadUnits.read` (`blizzard/src/blizzard/hub/domain/kernel/transactions.py`), whose token each
+repository's read joins through `transaction=` (`bzh:transaction-participation`), which `ChunkDetailLoader`
+(`blizzard/src/blizzard/hub/api/chunk_detail.py`) opens for a request. A read that only labels or looks up what the
 snapshot's rows already decide — graphs, runner names, project and work-source labels, a tenant's name — may sit outside
 it. A single-statement read is already one moment, and a write decision is governed by `bzh:write-reestablishes-read`
 ([./system-shape/exclusive-writes.md](./system-shape/exclusive-writes.md)), not here.
