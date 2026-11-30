@@ -70,7 +70,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   vitals strip and above its one list of cards — attention and work in flight, READY over the divider over BACKLOG, then
   completed work — which stays ordered vertically; a card's work ref and short id share its head line at opposite ends,
   its long title is at most two line-heights tall, its node and runner hold one meta line without running into its cost
-  or past its edge, and the board has no horizontal overflow or page error.
+  or past its edge, and the board has no horizontal overflow or page error. A failed work line stays inside its card at
+  both widths.
 - `chunk-page-layout.shell-sweep.spec.ts` covers the hub chunk detail page's General and Transcripts tabs, both mounted
   standalone for layout cases, and the routed page under a height-capped stand-in for the app `.layout` for
   composed-chain cases. Its cases:
@@ -314,7 +315,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   (`bzh:narrow-viewport-tier-rule`): title, blocked marking, PR links, cost row, and step row stack inside the card; the
   project's color tints the card without a swatch, the step stays left-aligned with the title, and the id stays in the
   step row, clear of the step and flush right with the cost; a multi-prerequisite count stays unclipped at 320px; and
-  `elementFromPoint` reaches the PR link and the fold. The project tint is checked at 800px and 390px.
+  `elementFromPoint` reaches the PR link and the fold. The project tint is checked at 800px and 390px. A failed work
+  line stays inside the card at 390px and 320px.
 - `chunk-card-tone.shell-sweep.spec.ts` covers the fleet `ChunkCard`'s and `ChunkListRow`'s status colour with the
   design tokens loaded: in every `Tone`, the left edge resolves to `toneColor`, card ids stay gold, list-row ids retain
   their tone, and a selected card's or row's edge resolves to the selection cyan.
@@ -393,7 +395,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   It asserts the drawer's repository and history columns split above 900px and stack at 900px and below; the full-page
   composition stacks at every swept width. It checks horizontal bounds, the drawer's bounded height, independent column
   scroll ownership when split, and drawer-owned scrolling when stacked. After scrolling the owning pane, the final
-  history entry must be fully visible inside it and the shell, with a non-zero height and a hit-testable center.
+  history entry must be fully visible inside it and the shell, with a non-zero height and a hit-testable center. A
+  failed work line stays inside its phone card and its row at 390px and 320px.
 - `machine-detail-header.shell-sweep.spec.ts` covers the machine detail dock's header: clicking Pause opens a
   confirmation dialog, and the identity and action clusters stay inside the header with a long chunk id and runner name
   at 390px, 320px, and a `LocalPanelLayout` desktop width. At 1024px and 390px the status label renders as a kit badge
