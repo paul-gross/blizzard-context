@@ -54,6 +54,7 @@ Under `blizzard/exemplars/python/exemplar/`.
 | `runner/disk/wiring.py`  | Registering a new host or runner service in its area's wiring                                     |
 | `runner/host_root.py`    | Composing a runner area into the host root, or reusing the host's registration in a stand-in root |
 | `runner/api/disk.py`     | Adding a host-root route that resolves its service from the host's process scope                  |
+| `runner/api/brakes.py`   | Adding a `/runners/{id}` route that resolves its service from its runner's child                  |
 | `runner/cli/`            | Adding a container-wired worker command or daemon-client command with its borrowed collaborators  |
 | `runner/cli/offline.py`  | Reading a stopped host store from a command, passing a new area to the runner's local root        |
 
