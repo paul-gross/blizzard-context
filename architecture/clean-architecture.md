@@ -474,9 +474,16 @@ The hub's hosted lifetimes and the runner host:
   `open_host_free` opens, which resolves those app services over what the app is handed and declares each host service
   absent; a route that reaches an absent one answers `503` through the runner app's `ServiceAbsent` handler.
 - An app built without a host root also opens a runner child beneath its host-free graph for each runner it serves, lent
-  that runner's stores and binding as a `BorrowedRunner`, and closes them before the graph. A runner service a migrated
-  route declares resolves there over those stores, or raises `ServiceAbsent` with its `RunnerWiring` label when the
-  runner has none; its edge provider lives in `runner/composition.py`, registered from `register_borrowed_app`.
+  that runner's collaborators as a `BorrowedRunner`, and closes them before the graph, so such an app answers a migrated
+  route only until its lifespan ends. A runner service a migrated route declares resolves there over what is lent, or
+  refuses with its `RunnerWiring` label when the runner has none: the provider raises `ServiceAbsent`, or resolves
+  `None` where the route declares `T | None` and refuses it itself, as a route must when one of several services it
+  declares has to be refused ahead of another. Its edge provider is registered from `register_borrowed_app` and lives in
+  `runner/composition.py`, or in `runner/loop_wiring.py` for a role type that module defines.
+- A host service that exists only on some hosts, and that a route refuses by name, is registered as `T | None` on every
+  graph the app serves from: the host settings record in force, its authoring, and the document's apply and export. The
+  apply and export reach each runner's settings reader and store through `ServedRunners`, so they cover the runners
+  served when they run.
 - A host-root route serving an adopted host service takes it through `FromDishka[...]` under `@inject_sync`, resolved
   through the host's process scope: `host_request` (`runner/api/resolution.py`) attaches that resolver on the host-root
   lanes, never on a `/runners/{id}` lane, and never closes it. The floor clear takes `SubscriptionFloorClearService` so;
