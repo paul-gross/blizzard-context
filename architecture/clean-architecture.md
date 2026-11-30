@@ -240,12 +240,13 @@ singleton read directly. `tests/guards/test_layering.py` fails the unit tier on 
   the injected `HubStoreConnections` / `RunnerStoreConnections` collaborator (`bzh:dependency-inversion`'s exemplar).
 - Duplicate construction or engine acquisition in the hosted hub graph across its app, composition, runtime, and local
   roots — a second copy of a process-scoped collaborator. Independent short-lived roots remain separate.
-- `build_stores`, `build_production_harnesses`, or `HarnessHealthCache` called anywhere under `blizzard/src/blizzard/`
-  other than the host's composition modules (`runner/composition.py`, `runner/host_root.py`) and a runner area's
-  `wiring.py` that imports the registry interface — a second copy of the runner's process graph.
+- `build_stores`, `runner_store_bundle`, `build_production_harnesses`, or `HarnessHealthCache` called anywhere under
+  `blizzard/src/blizzard/` other than the host's composition modules (`runner/composition.py`, `runner/host_root.py`)
+  and a runner area's `wiring.py` that imports the registry interface — a second copy of the runner's process graph.
 - A concrete runner-store adapter (a `*Store` class under `runner/store/internal/`) named anywhere under
-  `blizzard/src/blizzard/` other than the host's composition modules and a `wiring.py` of the adapter package's own in
-  `runner/store/`.
+  `blizzard/src/blizzard/` other than `runner/host_root.py` and a `wiring.py` of the adapter package's own in
+  `runner/store/`. `runner/composition.py` may name only the adapters the gate's shrink-only allowlist lists, and a
+  listed adapter it no longer imports fails.
 - A hub store acquisition inside a registered factory or resource, or inside any wiring module; a class the hub registry
   owns constructed again in a hub root file.
 - An offline hub or runner verb or tool, such as a local verb or an offline invariant half, taking its capability from
@@ -436,8 +437,16 @@ The hub's hosted lifetimes and the runner host:
   unless the host starts runners from its store, and the app binds its runner start into it once; the service is absent
   without a host hub client. The seeder and source live in the edge module `runner/host_seeding.py` and register in
   `runner/wiring.py`, the start failures in `runner/hosting/wiring.py`, and the rest in `runner/host_legacy.py`. The
-  runner settings-store factory is a named legacy leaf. The stopped-host runner service and the CLI seed loop reach
-  theirs through bounded compatibility entrypoints in `runner/composition.py`.
+  seeder's runner settings-store factory registers in `runner/wiring.py` over the store wiring's per-runner settings
+  adapters. The stopped-host runner service and the CLI seed loop reach theirs through bounded compatibility entrypoints
+  in `runner/composition.py`.
+- Every host graph registers each runner child's bound stores at the runner lifetime: `runner/store/wiring.py` builds
+  the connections, the adapters and the `RunnerStores` bundle over a bound role of their own, so an adapter never
+  resolves the host's unbound connections. A new runner store is born there, registered through `_register_bound` or a
+  factory over the bound connections, never `registry.service`, and the area owning its ports aliases them onto it in
+  that area's `register_runner_store_ports`. `tests/guards/test_host_graph.py` fails a runner-lifetime provider that
+  takes the unbound connections. The stopped-host CLI factories in `runner/composition.py` build through the store
+  wiring's constructors.
 - A new host or runner service is born in its area's `wiring.py`, which imports only the registry interface and its own
   package: `runner/throttle/wiring.py` aliases the floor-clear write onto the usage-limit `Ref` the root hands it and
   registers `SubscriptionFloorClearService` at the process lifetime, and declares it absent through `register_absent`.
@@ -505,18 +514,18 @@ fails any caller that supplies less and any member the collaborator starts readi
 **Scope.** The bundles are the runner's store bundles — `RunnerStores`, `RunnerReadStores`, and the `IReadRunnerStore` /
 `IWriteRunnerStore` Protocols they satisfy, all in `blizzard/src/blizzard/runner/stores.py` — and the loop's
 `LoopContext`. The composition roots are those `bzh:dependency-injection` names; a host-root route taking `FromDishka`
-names each service it calls, never a bundle. The loop driver is `runner/loop/context.py`, `runner/loop/tick.py`, and
-`runner/loop/steps.py`; the edges are everything under `runner/api/` and `runner/cli/`. On the hub, every module is in
-scope, with no roster: each takes every service through the container and holds no bag. Tests are out of scope: they act
-as their own roots.
+names each service it calls, never a bundle. `runner/store/wiring.py` assembles `RunnerStores` from the adapters it
+registers. The loop driver is `runner/loop/context.py`, `runner/loop/tick.py`, and `runner/loop/steps.py`; the edges are
+everything under `runner/api/` and `runner/cli/`. On the hub, every module is in scope, with no roster: each takes every
+service through the container and holds no bag. Tests are out of scope: they act as their own roots.
 
 **Detect.** A step or domain service typed by a bundle while its body reads a handful of the bundle's members.
 `tests/guards/test_layering.py` fails the unit tier on each of these, and plants a temporary tree to prove each check
 fires:
 
 - `LoopContext` named, in any form, under `blizzard/src/blizzard/` outside the loop driver and the composition roots.
-- A store-bundle name under `runner/` outside `stores.py`, the loop driver, the composition roots, `runner/api/`, and
-  `runner/cli/`.
+- A store-bundle name under `runner/` outside `stores.py`, `store/wiring.py`, which assembles the bundle, the loop
+  driver, the composition roots, `runner/api/`, and `runner/cli/`.
 - A composition root placed under `runner/loop/`, or a `runner/loop/` module importing `blizzard.runner.composition`.
 - A `ctx` parameter or `ctx:` field under `runner/`, outside the driver, roots, and edges, not typed by a `Protocol` its
   own module declares; or a parameter or field of any other name typed — bare, module-qualified, or wrapped in a union —
