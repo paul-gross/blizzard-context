@@ -453,9 +453,10 @@ The hub's hosted lifetimes and the runner host:
   takes the unbound connections. The stopped-host CLI factories in `runner/composition.py` build through the store
   wiring's constructors.
 - A runner child's collaborators over its area's own types and ports are born in that area's `wiring.py`: the hub
-  holders and retirement watch in `runner/hub/wiring.py`, the noticed retirement in `runner/hosting/wiring.py`, the
-  lease-trace sweep and replay in `runner/tracing/wiring.py`. Those that read the `BuiltRunner`, its `RunnerConfig`, the
-  `HostConfig` or the `RunnerCompose` options, or that construct a client, a thread pool or the harnesses, are edge
+  holders, token source and retirement watch in `runner/hub/wiring.py`, the noticed retirement in
+  `runner/hosting/wiring.py`, the lease-trace sweep and replay in `runner/tracing/wiring.py`. Those that read the
+  `BuiltRunner`, its `RunnerConfig`, the `HostConfig` or the `RunnerCompose` options, that construct a client, a thread
+  pool or the harnesses, that take a collaborator another edge provider composes, or that join two areas' types are edge
   providers in `runner/composition.py`, registered from `runner/host_legacy.py` through the one function both the
   production and the stand-in host graphs call.
 - A new host or runner service is born in its area's `wiring.py`, which imports only the registry interface and its own
