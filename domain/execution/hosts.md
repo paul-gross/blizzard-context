@@ -128,3 +128,8 @@ naming the runners spending it, by the same rules a runner's entry follows
 ([./responsibilities.md](./responsibilities.md)); a runner's own entry shows the usage of the subscription it spends,
 and nothing for a runner spending none. An exhausted subscription holds back every runner spending it and no other —
 `bzh:subscription-floor-reach`, owned by [./throttling.md](./throttling.md).
+
+The host identifies the account behind each subscription it samples, without revealing it. The hub recognises
+subscriptions on different hosts as one plan when that identity matches, and does so for display alone: an exhausted
+plan still holds back only the runners of a host whose own sample shows it. A subscription that is unsampled, or whose
+account could not be identified, is never taken to be the same plan as another.

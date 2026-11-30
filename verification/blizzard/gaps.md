@@ -615,6 +615,13 @@ disposable database in the assigned environment's Postgres service. The colocate
 directions on SQLite. No CI tier repeats the populated Postgres exercise, so a later change to the migration needs a
 fresh run there.
 
+## Subscription fingerprint columns under Postgres
+
+The revision adding the nullable `fingerprint` columns to `host_external_usage` and `runner_external_usage` has passed a
+hand run under `blizzard:manual-postgres-migrations` on a disposable Postgres 16 database: head, base, head, then down
+to its parent, one row seeded in each table, and up, down, and up again, the rows surviving and the column reading null.
+No CI tier repeats the populated Postgres exercise, so a later change to the revision needs a fresh run there.
+
 ## Landing policies' columns under Postgres
 
 Every tier runs the revision adding landing policies on SQLite only. It adds `repositories.landing_policy` and
