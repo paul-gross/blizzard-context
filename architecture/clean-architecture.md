@@ -404,16 +404,15 @@ The hub's hosted lifetimes and the runner host:
   its runner-scoped outbound report in one transaction. Each runner's periodic loop is wired in
   `blizzard/src/blizzard/runner/loop_wiring.py`, which holds the loop's providers: each runner child registers its
   loop-context factory and its `RunnerStepper` at the runner lifetime, from `register_runner_edges`. The factory takes
-  the runner's long-lived capabilities in its constructor and each pass's config, hub client, tracer and harness set in
-  its build; the stepper is a resource of the child, which alone closes it.
+  the runner's long-lived capabilities in its constructor and each pass's own values as arguments of
+  `LoopContextFactory.build`; the stepper is a resource of the child, which alone closes it.
 - `blizzard/src/blizzard/runner/host_root.py` is the host's composition root, and the running host serves from it.
   `register_host_infrastructure` composes the host infrastructure, adopted areas and named legacy runner leaves.
   `HostConfig` is a borrowed host-scope value supplied when infrastructure opens, and attaching a root to that scope
   with any other is refused. `HostRoot.serving` attaches the host and the `RunnerCompose` options its runner children
   use; each runner child supplies its own `BuiltRunner`. `open_standalone` opens a host of one for the standalone verbs,
-  `runner tick` and the transcript verbs, whose caller owns and closes what it opened; `build_runner_process` wraps it
-  for a caller that wants the runner alone. A stand-in adds an area when opening the infrastructure, before the host is
-  assembled.
+  `runner tick` and the transcript verbs, whose caller owns and closes what it opened. A stand-in adds an area when
+  opening the infrastructure, before the host is assembled.
 - `HostRunnerSet` in `runner/composition.py` alone opens and closes runner children, one new child for every start
   attempt. A runner owns nothing: its identity client, spawner, harness sets and trace export are resources of its
   child, torn down in reverse construction order when the child closes on drain, abandon and host stop, or when its
