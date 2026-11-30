@@ -48,6 +48,7 @@ Under `blizzard/exemplars/python/exemplar/`.
 | `runner/disk/model.py`   | Putting a runner decision in a pure function a step calls                                         |
 | `runner/loop/context.py` | Proving the loop's context satisfies a step's Protocol                                            |
 | `runner/loop/steps.py`   | Registering a step with the loop                                                                  |
+| `runner/loop_wiring.py`  | Giving the loop's context a new seam that lives as long as the runner                             |
 | `runner/stores.py`       | Giving a runner step a store it reads or writes                                                   |
 | `runner/disk/probe.py`   | Putting an external driver behind a pluggable runner seam                                         |
 | `runner/disk/wiring.py`  | Registering a new host or runner service in its area's wiring                                     |
@@ -80,6 +81,7 @@ Playwright service spec also follows the [service-test rulebook](../verification
 | `component/hub/store/internal/test_permit_store.py`       | Testing a hub store adapter                                      |
 | `component/hub/api/test_permits.py`                       | Testing a route's HTTP contract                                  |
 | `component/runner/disk/test_floor.py`                     | Testing a runner loop step across the moves it makes             |
+| `unit/runner/test_loop_wiring.py`                         | Proving a registration builds over borrowed values               |
 | `component/runner/api/test_disk.py`                       | Testing a host-root route through the served host app            |
 | `guards/test_injected_clock.py`                           | Writing an architectural gate as a test                          |
 

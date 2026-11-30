@@ -639,8 +639,9 @@ compares that id with the row's, before any other hub call. One function, `tick_
 runs every step, the registration alone beside the local steps, or the local steps alone. Until the verdict is
 `MATCHED`, every call through `VerifiedHubClient` (`blizzard/src/blizzard/runner/hub/verified.py`) answers a
 `HubClientError`, so an unchecked loop behaves exactly as it does during a hub outage, taking only the outage paths
-every step already owns. The transcript operator verbs, backfill and reship, build their own process graph and run the
-same check once before their first hub call (`LoopWiring` in `blizzard/src/blizzard/runner/loop_wiring.py`).
+every step already owns. The transcript operator verbs, backfill and reship, open a runner child of their own and run
+the same check once before their first hub call (`backfill_transcripts` and `reship_transcript` in
+`blizzard/src/blizzard/runner/loop_wiring.py`).
 
 The runner's hub proxy (`blizzard/src/blizzard/runner/api/hub_proxy.py`) is a first contact of its own. While the loop
 has not checked, `ProxyIdentityCheck` (`blizzard/src/blizzard/runner/lifecycle/identity_check.py`) has the proxy ask the
