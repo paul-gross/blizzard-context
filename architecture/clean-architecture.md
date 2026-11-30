@@ -396,11 +396,13 @@ The hub's hosted lifetimes and the runner host:
   [./system-shape/tenancy.md](./system-shape/tenancy.md)). A typed tenant accessor (above) may also be built by its
   entrypoint, with `build_flow_driver` as the reference.
 - The runner host graph in `blizzard/src/blizzard/runner/composition.py` assembles the host and no runner after host
-  infrastructure has been activated through its owning areas, and `compose_runner` composes one `RunnerProcess` over it.
-  Each `RunnerProcess` references that host graph and holds runner-bound collaborators, its attempt handle and one
-  host-kind write seam for external-usage attempts. That seam uses runner-bound connections to write an unregistered
-  host's sampled attempt and its runner-scoped outbound report in one transaction. Each runner's periodic loop is wired
-  in `blizzard/src/blizzard/runner/loop_wiring.py`.
+  infrastructure has been activated through its owning areas. Each runner child registers its identity, token,
+  retirement, flags, events, spawner, harness sets and key, lease tracing and settings reader and seed at the runner
+  lifetime, and its `RunnerProcess` is assembled from those registered instances alone. Each `RunnerProcess` references
+  that host graph and holds runner-bound collaborators, its attempt handle and one host-kind write seam for
+  external-usage attempts. That seam uses runner-bound connections to write an unregistered host's sampled attempt and
+  its runner-scoped outbound report in one transaction. Each runner's periodic loop is wired in
+  `blizzard/src/blizzard/runner/loop_wiring.py`.
 - `blizzard/src/blizzard/runner/host_root.py` is the host's composition root, and the running host serves from it.
   `register_host_infrastructure` composes the host infrastructure, adopted areas and named legacy runner leaves.
   `HostConfig` is a borrowed host-scope value supplied when infrastructure opens, and attaching a root to that scope
@@ -409,10 +411,13 @@ The hub's hosted lifetimes and the runner host:
   for the standalone verbs, the self-built loop tick and `runner tick`, whose caller owns and closes what it opened. A
   stand-in adds an area when opening the infrastructure, before the host is assembled.
 - `HostRunnerSet` in `runner/composition.py` alone opens and closes runner children, one new child for every start
-  attempt, and a runner's graph closes before its child on drain, abandon and host stop. A root over a borrowed host
-  closes its own runner set and leaves the process scope to its owner. Before closing that scope, its owner closes the
-  runner sets of all roots attached to it. The host root closes resources it acquired, including its engine; borrowed
-  resources remain with their owners.
+  attempt. A runner owns nothing: its identity client, spawner, harness sets and trace export are resources of its
+  child, torn down in reverse construction order when the child closes on drain, abandon and host stop, or when its
+  opening fails. A runner child builds its identity, harness sets and flags ahead of its runner, so no request builds
+  the identity on the event loop and a bad entry fails the child's opening. A root over a borrowed host closes its own
+  runner set and leaves the process scope to its owner. Before closing that scope, its owner closes the runner sets of
+  all roots attached to it. The host root closes resources it acquired, including its engine; borrowed resources remain
+  with their owners.
 - Until each area's slice adopts it, what the host and each runner are still built by is reached through named legacy
   leaves composed by the root through `LegacyRegistry`: a runner child holds its `RunnerProcess` as a runner-lifetime
   leaf, built as the child opens so a bad entry fails the child's opening. Host clocks and usage-limit stores come from
@@ -447,6 +452,13 @@ The hub's hosted lifetimes and the runner host:
   that area's `register_runner_store_ports`. `tests/guards/test_host_graph.py` fails a runner-lifetime provider that
   takes the unbound connections. The stopped-host CLI factories in `runner/composition.py` build through the store
   wiring's constructors.
+- A runner child's collaborators over its area's own types and ports are born in that area's `wiring.py`: the hub
+  holders, token source and retirement watch in `runner/hub/wiring.py`, the noticed retirement in
+  `runner/hosting/wiring.py`, the lease-trace sweep and replay in `runner/tracing/wiring.py`. Those that read the
+  `BuiltRunner`, its `RunnerConfig`, the `HostConfig` or the `RunnerCompose` options, that construct a client, a thread
+  pool or the harnesses, that take a collaborator another edge provider composes, or that join two areas' types are edge
+  providers in `runner/composition.py`, registered from `runner/host_legacy.py` through the one function both the
+  production and the stand-in host graphs call.
 - A new host or runner service is born in its area's `wiring.py`, which imports only the registry interface and its own
   package: `runner/throttle/wiring.py` aliases the floor-clear write onto the usage-limit `Ref` the root hands it and
   registers `SubscriptionFloorClearService` at the process lifetime, and declares it absent through `register_absent`.
