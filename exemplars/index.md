@@ -42,21 +42,22 @@ Under `blizzard/exemplars/python/exemplar/`.
 
 Under `blizzard/exemplars/python/exemplar/`.
 
-| Exemplar                 | Copy it when you are…                                                                             |
-| ------------------------ | ------------------------------------------------------------------------------------------------- |
-| `runner/disk/floor.py`   | Adding a runner loop step or changing what one acts on                                            |
-| `runner/disk/model.py`   | Putting a runner decision in a pure function a step calls                                         |
-| `runner/loop/context.py` | Proving the loop's context satisfies a step's Protocol                                            |
-| `runner/loop/steps.py`   | Registering a step with the loop                                                                  |
-| `runner/loop_wiring.py`  | Giving the loop's context a new seam that lives as long as the runner                             |
-| `runner/stores.py`       | Giving a runner step a store it reads or writes                                                   |
-| `runner/disk/probe.py`   | Putting an external driver behind a pluggable runner seam                                         |
-| `runner/disk/wiring.py`  | Registering a new host or runner service in its area's wiring                                     |
-| `runner/host_root.py`    | Composing a runner area into the host root, or reusing the host's registration in a stand-in root |
-| `runner/api/disk.py`     | Adding a host-root route that resolves its service from the host's process scope                  |
-| `runner/api/brakes.py`   | Adding a `/runners/{id}` route that resolves its service from its runner's child                  |
-| `runner/cli/`            | Adding a container-wired worker command or daemon-client command with its borrowed collaborators  |
-| `runner/cli/offline.py`  | Reading a stopped host store from a command, passing a new area to the runner's local root        |
+| Exemplar                                                           | Copy it when you are…                                                                                                                    |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `runner/disk/floor.py`                                             | Adding a runner loop step or changing what one acts on                                                                                   |
+| `runner/disk/model.py`                                             | Putting a runner decision in a pure function a step calls                                                                                |
+| `runner/loop/context.py`                                           | Proving the loop's context satisfies a step's Protocol                                                                                   |
+| `runner/loop/steps.py`                                             | Registering a step with the loop                                                                                                         |
+| `runner/loop_wiring.py`                                            | Giving the loop's context a new seam that lives as long as the runner                                                                    |
+| `runner/stores.py`                                                 | Giving a runner step a store it reads or writes                                                                                          |
+| `runner/disk/probe.py`                                             | Putting an external driver behind a pluggable runner seam                                                                                |
+| `runner/disk/wiring.py`                                            | Registering a new host or runner service in its area's wiring                                                                            |
+| `runner/host_root.py`                                              | Composing a runner area into the host root, or reusing the host's registration in a stand-in root                                        |
+| `runner/api/disk.py`                                               | Adding a host-root route that resolves its service from the host's process scope                                                         |
+| `runner/api/brakes.py`                                             | Adding a `/runners/{id}` route that resolves its service from its runner's child                                                         |
+| `runner/cli/`                                                      | Adding a container-wired worker command or daemon-client command with its borrowed collaborators                                         |
+| `runner/cli/offline.py`                                            | Reading a stopped host store from a command, passing a new area to the runner's local root                                               |
+| `runner/cli/runner_names.py`, `runner/cli/runner_names_stopped.py` | Adding a dual-mode verb: its client path through a running host's routes, and its stopped path passing its area to the host command root |
 
 ## Web
 

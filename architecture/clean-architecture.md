@@ -152,10 +152,10 @@ area's `permits/wiring.py` aliasing the ports onto it; read it when building a r
 composition graph: process-scoped collaborators are built once and injected into both its served app and its driver.
 Short-lived CLI commands have their own roots.
 
-CLI wiring is in transition: every hub verb is migrated, and the runner CLI's dual-mode and local verbs are not. An
-unmigrated command keeps its body under `runner/cli/` as such a root: it wires collaborators once, inline, at the top,
-without joining the hosted process graph, and keeps that wiring until its own migration moves it. The `OperatorGroup`
-and `_RunnerGroup` `invoke` methods are roots of the same kind.
+CLI wiring is in transition: every hub verb and the runner CLI's dual-mode verbs are migrated, and the runner CLI's
+local verbs are not. An unmigrated command keeps its body under `runner/cli/` as such a root: it wires collaborators
+once, inline, at the top, without joining the hosted process graph, and keeps that wiring until its own migration moves
+it. The `OperatorGroup` and `_RunnerGroup` `invoke` methods are roots of the same kind.
 
 A hub client verb declares its collaborators by type and takes only those instances, from a validated `COMMAND`-lifetime
 container that `blizzard/src/blizzard/cli/command_root.py` builds per invocation over the shared (`cli/wiring.py`) and
@@ -184,6 +184,22 @@ translation, importing only that store's half, and closes the roots in reverse o
 `runner/cli/local_root.py`, which holds one stopped store's engine and checker on the host's `PROCESS` lifetime and
 loads neither the host root nor the host composition. A further runner command-local service arrives as an area passed
 to that root, never as an edit to it.
+
+A runner dual-mode verb — `tick`, `add`, `retire`, `token set`, the `workspace` and `subscription` record verbs, and
+`prompt clear` and `install` — takes its client path while a host answers, reaching it only through its routes, and
+imports its stopped path from a sibling `*_stopped.py` module only once none does, so the client path loads no store,
+composition or guard module. The stopped path opens one container through `runner/cli/host_command_root.py` on the
+host's `PROCESS` lifetime: the store engine, the host store graph, the host's settings reader and record services, the
+seed of its records and their reads, its sealed hub tokens and their keys, the runner settings adapters and seed clock,
+the hosted-runner seeder and the host's roster reader. It borrows the host config, the carrier's wall clock, the process
+environment, disabled platform tracing and the verb's own values, such as the hub calls `add` and `retire` build from
+the init carrier. A verb's service arrives as an area passed to the root, registered at `PROCESS`, never `COMMAND`; the
+root closes on exit, failures included. The verb's writes run under `store_write_guard`, which reads the roster through
+the root's reader. `tick` drives a runner, so its one container is instead the host of one `runner/host_root.py` opens,
+holding the reconcile of the host's records: it seeds the records and hosted runners, opens the selected runner's child
+beneath it, and closes before the directory's hold is released. Both containers resolve the host's token keys at their
+first use, so a verb refuses a key the host cannot read only where it needs one, behind its refusals of the runner it
+names.
 
 A migrated worker command likewise opens a graph for the selected command alone, not for the worker group or its
 siblings. It borrows the `WorkerSession` the runner group already owns; the command closes its own resources on success
@@ -257,8 +273,8 @@ singleton read directly. `tests/guards/test_layering.py` fails the unit tier on 
 - A module under `runner/hosting/`, or `runner/host_seeding.py`, importing `click` or `blizzard.runner.cli`, in any
   form.
 - An engine opened under `runner/cli/` or in `runner/runtime.py` at a site the gate's shrink-only allowlist does not
-  list, or a listed site that no longer opens one — the stopped-host verbs read the store through the composition's
-  readers.
+  list, or a listed site that no longer opens one — a dual-mode verb's stopped path reads the store through the host
+  command root, and a local verb through the composition's readers.
 - A runner API module other than `runner/api/wiring.py` reading `app.state`: the lifecycle holders the app keeps there
   are read only through that module's read functions.
 - A module under `blizzard/src/blizzard/runner/` naming `HubProxy.of`: a route names its hub channel through its
@@ -277,9 +293,9 @@ the checks in `tests/support/container_guards.py`; each check carries a planted 
   attribute.
 - No hub root — `hub/process_root.py`, `hub/app.py`, `hub/composition.py` — and no CLI root — `cli/command_root.py`,
   `cli/dev.py`, `hub/cli/command.py`, `hub/cli/local_command.py`, `hub/cli/local_root.py`, `hub/cli/invariants.py`,
-  `runner/cli/local_root.py`, `runner/cli/command_base.py`, `runner/cli/container_command.py`,
-  `runner/cli/daemon_command.py` — calls a registration verb; each composes areas and orchestrates lifecycles, and the
-  areas' wiring registers.
+  `runner/cli/local_root.py`, `runner/cli/host_command_root.py`, `runner/cli/command_base.py`,
+  `runner/cli/container_command.py`, `runner/cli/daemon_command.py` — calls a registration verb; each composes areas and
+  orchestrates lifecycles, and the areas' wiring registers.
 - A wiring module imports no other area's wiring and no adapter, other than an adapter package's own `wiring.py` naming
   its `internal/`; a runner area's `wiring.py` or `*_wiring.py` imports only the registry interface and its own package,
   except runner process command wiring, which also takes the foundation clock role. The process roots and CLI roots
@@ -315,6 +331,10 @@ Two ast-grep rules in `blizzard/contracts/ast-grep/rules/` hold the same boundar
 
 `tests/guards/test_dev_command_graph.py` holds the developer invariant command's three graphs, and
 `tests/unit/cli/test_dev_check_invariants_imports.py` what each of its modes may load.
+
+`tests/guards/test_host_command_graph.py` holds the host command root's graphs and `tick`'s host of one to the same
+registration boundaries, and `tests/unit/runner/cli/test_dual_mode_imports.py` fails a dual-mode verb whose client path
+loads a store, composition or guard module.
 
 Migrated commands have their own guards. `tests/guards/test_command_graph.py` walks the `hub` tree: it fails a verb that
 is neither a client verb, a local verb, nor the hosted start; a client verb's graph that does not build on the `COMMAND`
@@ -429,9 +449,10 @@ The hub's hosted lifetimes and the runner host:
   `register_host_infrastructure` composes the host infrastructure and every area, over the plain `Registry`.
   `HostConfig` is a borrowed host-scope value supplied when infrastructure opens, and attaching a root to that scope
   with any other is refused. `HostRoot.serving` attaches the host and the `RunnerCompose` options its runner children
-  use; each runner child supplies its own `BuiltRunner`. `open_standalone` opens a host of one for the standalone verbs,
-  `runner tick` and the transcript verbs, whose caller owns and closes what it opened. A stand-in root adds its area
-  through the infrastructure's `extend` hook and attaches the way production does.
+  use; each runner child supplies its own `BuiltRunner`. `open_host_of_one` opens a host of one with no runner and
+  `open_standalone_runner` opens a runner's child beneath it: `runner tick` takes the two steps apart, to seed between
+  them, and the transcript verbs take both through `open_standalone`. The caller owns and closes what it opened. A
+  stand-in root adds its area through the infrastructure's `extend` hook and attaches the way production does.
 - On a host root, `HostRunnerSet` in `runner/composition.py` alone opens and closes runner children, one new child for
   every start attempt; an app built without a host root opens its own (below). A runner owns nothing: its identity
   client, spawner, harness sets and trace export are resources of its child, torn down in reverse construction order
@@ -451,15 +472,18 @@ The hub's hosted lifetimes and the runner host:
   service (`HostAttachments`). A root outside the container, a CLI root or the app root, resolves a host service from
   the infrastructure scope's resolver; code inside the container declares it.
 - Every host graph registers the host's workspaces, record services and report source at the process lifetime. The
-  records reconcile is registered with `settings_in_force` and declared absent without it, so a host of one keeps no
-  records. The reconcile and the pass builders live in the edge module `runner/host_records_live.py`, and reach the
-  providers' samplers and renewers through the `subscriptions` area's bindings port.
+  records reconcile is registered with `settings_in_force`; without it, a host of one registers it too and fills its
+  holders once, after seeding the records, and any other graph declares it absent. The record seed and reads live in the
+  edge module `runner/host_record_seed.py`. The reconcile and the pass builders live in the edge module
+  `runner/host_records_live.py`, and reach the providers' samplers and renewers through the `subscriptions` area's
+  bindings port.
 - Host settings are registered by their owning wiring. The host infrastructure graph holds the settings reader and the
   wake signals; opened with `settings_in_force`, it also holds the settings in force and their authoring, and otherwise
   declares both absent.
 - The host registers its sealed hub tokens at the host lifetime, over key resolution that never mints on a read and
-  mints on the first seal; the stopped-host `token set` and seeding reach the same constructors through a bounded
-  compatibility entrypoint.
+  mints on the first seal. The stopped-host `token set` takes them from the host command root; the `host` boot's seed
+  and the CLI's held-token reads reach the same constructors through bounded compatibility entrypoints in
+  `runner/composition.py`.
 - `HostTickInForce` is a stable host-lifetime registered holder. A host pass reads its current tick; records reconcile
   can replace the tick and served subscriptions it holds. The rebuilt ticks themselves are not registered.
 - Every host graph registers its hosted runners at the process lifetime: the runner start failures, the seeder and the
@@ -469,8 +493,11 @@ The hub's hosted lifetimes and the runner host:
   without a host hub client. The seeder and source live in the edge module `runner/host_seeding.py` and register in
   `runner/wiring.py`, the start failures in `runner/hosting/wiring.py`, and the rest in `runner/host_legacy.py`. The
   seeder's runner settings-store factory registers in `runner/wiring.py` over the store wiring's per-runner settings
-  adapters. The stopped-host runner service and the CLI seed loop reach theirs through bounded compatibility entrypoints
-  in `runner/composition.py`.
+  adapters. The stopped host's runner service is built by the edge module `runner/hosted_runner_service.py`, which the
+  running host's service shares, and registers in `runner/wiring.py` for `add` and `retire` to pass to the host command
+  root. The hosting of the host file's runners and the hosted entries live in the edge module
+  `runner/host_file_runners.py` and register there too. The `host` boot's seed loop reaches its seeder through a bounded
+  compatibility entrypoint in `runner/composition.py`.
 - Every host graph registers each runner child's bound stores at the runner lifetime: `runner/store/wiring.py` builds
   the connections, the adapters and the `RunnerStores` bundle over a bound role of their own, so an adapter never
   resolves the host's unbound connections. A new runner store is born there, registered through `_register_bound` or a
@@ -542,8 +569,8 @@ Helpers a CLI root calls into rather than repeating:
   the `Door` its command resolved from the context, or its `DaemonDoor` builds from borrowed collaborators, so no call
   site reads a trace source or a factory ambiently.
 - `blizzard/src/blizzard/runner/cli/runtime.py`'s `read_host_stores` builds a host-scoped read-only store bundle and
-  disposes the engine on exit, so `runner/cli/prompt.py`'s `_effective_prompt_lane` calls into it instead of repeating
-  the construction outside a composition root.
+  disposes the engine on exit, so `prompt diff` and `status` read their workspace records through `runtime.py`'s
+  `stored_workspaces` over it instead of repeating the construction outside a composition root.
 
 Example — a click command taking its swappable collaborators from the invoker:
 
