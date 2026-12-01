@@ -262,6 +262,8 @@ singleton read directly. `tests/guards/test_layering.py` fails the unit tier on 
 - A runner API module that declares its services naming `RunnerWiring`, or a bridge over it outside that bridge's own
   definition. In `tests/guards/test_layering.py`, `_DECLARED_SERVICE_MODULES` lists the modules and
   `_RUNNER_WIRING_EXEMPT` the bridges, each kept for a route family not yet migrated.
+- A module under `blizzard/src/blizzard/runner/` naming `HubProxy.of`: a route names its hub channel through its
+  runner's `HubProxies`.
 
 The hub's container is held by `tests/guards/test_hub_graph.py` and `tests/guards/test_container_boundaries.py`, over
 the checks in `tests/support/container_guards.py`; each check carries a planted violation it fails:
