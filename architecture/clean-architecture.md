@@ -259,8 +259,9 @@ singleton read directly. `tests/guards/test_layering.py` fails the unit tier on 
 - An engine opened under `runner/cli/` or in `runner/runtime.py` at a site the gate's shrink-only allowlist does not
   list, or a listed site that no longer opens one — the stopped-host verbs read the store through the composition's
   readers.
-- A runner API module that declares its services naming `RunnerWiring` or calling the `HubProxy.of` bridge, bar that
-  bridge's own definition; `_DECLARED_SERVICE_MODULES` in `tests/guards/test_layering.py` lists the modules.
+- A runner API module that declares its services naming `RunnerWiring` or calling the `HubProxy.of` bridge, bar the
+  bridges `_RUNNER_WIRING_EXEMPT` lists, each kept for a route family not yet migrated; `_DECLARED_SERVICE_MODULES` in
+  `tests/guards/test_layering.py` lists the modules.
 
 The hub's container is held by `tests/guards/test_hub_graph.py` and `tests/guards/test_container_boundaries.py`, over
 the checks in `tests/support/container_guards.py`; each check carries a planted violation it fails:
@@ -479,9 +480,9 @@ The hub's hosted lifetimes and the runner host:
 - An app built without a host root also opens a runner child beneath its host-free graph for each runner it serves, lent
   what that runner's seams hold as a `BorrowedRunner`, whose fields list what is lent, and closes them before the graph,
   so such an app answers a migrated route only until its lifespan ends. A runner service a migrated route declares
-  resolves there over what is lent, or refuses with its `RunnerWiring` label when the runner has none: the provider
-  raises `ServiceAbsent`, or resolves `None` where the route declares `T | None` and refuses it itself, as a route must
-  when one of several services it declares has to be refused ahead of another. Its edge provider is registered from
+  resolves there over what is lent, or refuses by name as not wired when the runner has none: the provider raises
+  `ServiceAbsent`, or resolves `None` where the route declares `T | None` and refuses it itself, as a route must when
+  one of several services it declares has to be refused ahead of another. Its edge provider is registered from
   `register_borrowed_app` and lives in `runner/composition.py`, or in `runner/loop_wiring.py` for a role type that
   module defines.
 - A host service that exists only on some hosts, and that a route refuses by name, is registered as `T | None` on every
