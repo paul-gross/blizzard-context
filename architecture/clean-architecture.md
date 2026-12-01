@@ -259,9 +259,9 @@ singleton read directly. `tests/guards/test_layering.py` fails the unit tier on 
 - An engine opened under `runner/cli/` or in `runner/runtime.py` at a site the gate's shrink-only allowlist does not
   list, or a listed site that no longer opens one — the stopped-host verbs read the store through the composition's
   readers.
-- A runner API module that declares its services naming `RunnerWiring` or calling the `HubProxy.of` bridge, bar the
-  bridges `_RUNNER_WIRING_EXEMPT` lists, each kept for a route family not yet migrated; `_DECLARED_SERVICE_MODULES` in
-  `tests/guards/test_layering.py` lists the modules.
+- A runner API module that declares its services naming `RunnerWiring`, or a bridge over it outside that bridge's own
+  definition. In `tests/guards/test_layering.py`, `_DECLARED_SERVICE_MODULES` lists the modules and
+  `_RUNNER_WIRING_EXEMPT` the bridges, each kept for a route family not yet migrated.
 
 The hub's container is held by `tests/guards/test_hub_graph.py` and `tests/guards/test_container_boundaries.py`, over
 the checks in `tests/support/container_guards.py`; each check carries a planted violation it fails:
