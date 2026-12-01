@@ -259,9 +259,10 @@ singleton read directly. `tests/guards/test_layering.py` fails the unit tier on 
 - An engine opened under `runner/cli/` or in `runner/runtime.py` at a site the gate's shrink-only allowlist does not
   list, or a listed site that no longer opens one — the stopped-host verbs read the store through the composition's
   readers.
-- A runner API module that declares its services naming `RunnerWiring`, or a bridge over it outside that bridge's own
-  definition. In `tests/guards/test_layering.py`, `_DECLARED_SERVICE_MODULES` lists the modules and
-  `_RUNNER_WIRING_EXEMPT` the bridges, each kept for a route family not yet migrated.
+- A runner API module that declares its services naming `RunnerWiring`; `_DECLARED_SERVICE_MODULES` in
+  `tests/guards/test_layering.py` lists the modules.
+- A module under `blizzard/src/blizzard/runner/` naming `HubProxy.of`: a route names its hub channel through its
+  runner's `HubProxies`.
 
 The hub's container is held by `tests/guards/test_hub_graph.py` and `tests/guards/test_container_boundaries.py`, over
 the checks in `tests/support/container_guards.py`; each check carries a planted violation it fails:
@@ -492,25 +493,22 @@ The hub's hosted lifetimes and the runner host:
 - A host-root route serving an adopted host service takes it through `FromDishka[...]` under `@inject_sync`, resolved
   through the host's process scope: `host_request` (`runner/api/resolution.py`) attaches that resolver on the host-root
   lanes, never on a `/runners/{id}` lane, and never closes it. The floor clear takes `SubscriptionFloorClearService` so,
-  and a host read takes the host store read ports its areas alias, never a store bundle. A host route no area has
-  adopted still reads `RunnerWiring`.
+  and a host read takes the host store read ports its areas alias, never a store bundle.
 - What the app holds or derives at build, outside the container's reach — the sign-in set, the start failures, host
   records and hosted runners it holds under its host config's gates, and its shutdown signal — reaches routes and gates
   only through `runner/api/wiring.py`'s read functions `sign_in_set`, `hosted_services` and `shutdown_signal`, which
   read `app.state` at each request. No gate resolves from a container.
-- A migrated `/runners/{id}` route takes its services through `FromDishka[...]` under `@inject_sync` from its runner's
-  child, and an unmigrated one still reads its seams. `bind_runner` (`runner/api/wiring.py`) attaches the bound runner's
-  child resolver to the request; each registry entry (`ServedRunner`) carries its child, its `BuiltRunner` and its
-  identity holder. A host route reporting per runner takes `ServedRunners`: `each` reads one service of each served
-  runner, and `views` each served runner's `ServedRunnerView` beside its id and name — never its entry — and the halted
-  runners, each from one snapshot of the served set, leaving out a runner whose child is closing. `refuse_closed_runner`
-  (`runner/api/resolution.py`) answers a `ScopeClosed` runner child as the withdrawn runner's `404`. The
-  identity-stamping middleware reads entry fields and the web-surface gate the host services handed in at app build,
-  never `get()`.
+- A `/runners/{id}` route takes its services through `FromDishka[...]` under `@inject_sync` from its runner's child.
+  `bind_runner` (`runner/api/wiring.py`) attaches the bound runner's child resolver to the request; each registry entry
+  (`ServedRunner`) carries its child, its `BuiltRunner` and its identity holder. A host route reporting per runner takes
+  `ServedRunners`: `each` reads one service of each served runner, and `views` each served runner's `ServedRunnerView`
+  beside its id and name — never its entry — and the halted runners, each from one snapshot of the served set, leaving
+  out a runner whose child is closing. `refuse_closed_runner` (`runner/api/resolution.py`) answers a `ScopeClosed`
+  runner child as the withdrawn runner's `404`. The identity-stamping middleware reads entry fields and the web-surface
+  gate the host services handed in at app build, never `get()`.
 - A hub-proxied runner route forwards through the `HubProxy` its runner's `HubProxies` names: a runner-lifetime factory
   over that runner's own config, hub proxy client and identity collaborators, registered from
-  `register_runner_app_edges`. `HubProxy.of` builds through the same construction, a bridge for the routes not yet
-  migrated.
+  `register_runner_app_edges`.
 - `HostRunnerSet` is the one exception to a registered service taking no `OwnedChild`: the host root hands it the
   process scope through `bind` once it is built, and it opens runner children beneath that scope and resolves nothing
   through it.
