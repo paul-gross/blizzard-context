@@ -494,10 +494,10 @@ The hub's hosted lifetimes and the runner host:
   lanes, never on a `/runners/{id}` lane, and never closes it. The floor clear takes `SubscriptionFloorClearService` so,
   and a host read takes the host store read ports its areas alias, never a store bundle. A host route no area has
   adopted still reads `RunnerWiring`.
-- What the app holds or derives at build, outside the container's reach — the sign-in set, and the start failures, host
-  records and hosted runners it holds under its host config's gates — reaches routes and gates only through
-  `runner/api/wiring.py`'s read functions `sign_in_set` and `hosted_services`, which read `app.state` at each request.
-  No gate resolves from a container.
+- What the app holds or derives at build, outside the container's reach — the sign-in set, the start failures, host
+  records and hosted runners it holds under its host config's gates, and its shutdown signal — reaches routes and gates
+  only through `runner/api/wiring.py`'s read functions `sign_in_set`, `hosted_services` and `shutdown_signal`, which
+  read `app.state` at each request. No gate resolves from a container.
 - A migrated `/runners/{id}` route takes its services through `FromDishka[...]` under `@inject_sync` from its runner's
   child, and an unmigrated one still reads its seams. `bind_runner` (`runner/api/wiring.py`) attaches the bound runner's
   child resolver to the request; each registry entry (`ServedRunner`) carries its child, its `BuiltRunner` and its
