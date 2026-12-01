@@ -152,12 +152,23 @@ area's `permits/wiring.py` aliasing the ports onto it; read it when building a r
 composition graph: process-scoped collaborators are built once and injected into both its served app and its driver.
 Short-lived CLI commands have their own roots.
 
-CLI wiring is in transition: every hub verb, the runner CLI's dual-mode verbs, and its `host`, `init` and `migrate` are
-migrated, and the runner CLI's other local verbs are not. A host start opens a seed root over its store, which judges
-the store and seeds the host's settings and records, and closes it before the hosted root composes, which then seeds the
-runners the store hosts. An unmigrated command keeps its body under `runner/cli/` as such a root: it wires collaborators
-once, inline, at the top, without joining the hosted process graph, and keeps that wiring until its own migration moves
-it. The `OperatorGroup` and `_RunnerGroup` `invoke` methods are roots of the same kind.
+CLI wiring is in transition: every hub verb, the runner CLI's dual-mode verbs, and its `host`, `init`, `migrate`,
+`store reset`, `ingest` and `transcript` verbs are migrated, and the runner CLI's other local verbs are not. A host
+start opens a seed root over its store, which judges the store and seeds the host's settings and records, and closes it
+before the hosted root composes, which then seeds the runners the store hosts. An unmigrated command keeps its body
+under `runner/cli/` as such a root: it wires collaborators once, inline, at the top, without joining the hosted process
+graph, and keeps that wiring until its own migration moves it. The `OperatorGroup` and `_RunnerGroup` `invoke` methods
+are roots of the same kind.
+
+`store reset` and `ingest` each open one `COMMAND`-lifetime `command_scope` through `cli/command_root.py`, as `init` and
+`migrate` do, over only the areas the verb selects, not `host_command_root.py`'s host store graph: both move whole store
+files and hold no engine on the host's store. The store-file area in `runner/store/wiring.py` provides `IIngestStores`
+and `IRunnerBoundStoresFactory` over a borrowed clock, building through that module's constructors. `store reset`
+composes it beside `runner/cli/runtime_wiring.py`'s registered host directories; `ingest` composes it beside the ingest
+area, which `runner/wiring.py`'s `register_runner_ingest` registers over the borrowed host config, hub client, holder
+probe, migrations, clock and process environment, and only `ingest`'s root composes. Each verb holds the directory
+through its own administration, not `store_write_guard`, since reset recovers a store that guard refuses. The carrier
+supplies the clock, the migrations and the hub client.
 
 A hub client verb declares its collaborators by type and takes only those instances, from a validated `COMMAND`-lifetime
 container that `blizzard/src/blizzard/cli/command_root.py` builds per invocation over the shared (`cli/wiring.py`) and
@@ -276,7 +287,8 @@ singleton read directly. `tests/guards/test_layering.py` fails the unit tier on 
   form.
 - An engine opened under `runner/cli/` or in `runner/runtime.py` at a site the gate's shrink-only allowlist does not
   list, or a listed site that no longer opens one — a dual-mode verb's stopped path reads the store through the host
-  command root, and a local verb through the composition's readers.
+  command root, `store reset` and `ingest` through the store-file area of their command scope, and the transcript verbs
+  through the host of one.
 - A runner API module other than `runner/api/wiring.py` reading `app.state`: the lifecycle holders the app keeps there
   are read only through that module's read functions.
 - A module under `blizzard/src/blizzard/runner/` naming `HubProxy.of`: a route names its hub channel through its
@@ -453,8 +465,9 @@ The hub's hosted lifetimes and the runner host:
   with any other is refused. `HostRoot.serving` attaches the host and the `RunnerCompose` options its runner children
   use; each runner child supplies its own `BuiltRunner`. `open_host_of_one` opens a host of one with no runner and
   `open_standalone_runner` opens a runner's child beneath it: `runner tick` takes the two steps apart, to seed between
-  them, and the transcript verbs take both through `open_standalone`. The caller owns and closes what it opened. A
-  stand-in root adds its area through the infrastructure's `extend` hook and attaches the way production does.
+  them, and so do the transcript verbs, which read the roster from the host of one and drive the selected child's
+  registered loop collaborators. The caller owns and closes what it opened. A stand-in root adds its area through the
+  infrastructure's `extend` hook and attaches the way production does.
 - On a host root, `HostRunnerSet` in `runner/composition.py` alone opens and closes runner children, one new child for
   every start attempt; an app built without a host root opens its own (below). A runner owns nothing: its identity
   client, spawner, harness sets and trace export are resources of its child, torn down in reverse construction order
