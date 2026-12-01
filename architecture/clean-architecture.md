@@ -512,9 +512,10 @@ The hub's hosted lifetimes and the runner host:
   lanes, never on a `/runners/{id}` lane, and never closes it. The floor clear takes `SubscriptionFloorClearService` so,
   and a host read takes the host store read ports its areas alias, never a store bundle.
 - A host route over the runner start failures, the host records or the hosted runners takes each service from the host's
-  process scope and refuses it by name: every hosted graph registers `HostRecordServices`, which only the host-free
-  graph declares absent, and the start failures and hosted runner service are `T | None`, following the
-  registration-time switches. No gate resolves per request.
+  process scope: every hosted graph registers `HostRecordServices`, which only the host-free graph declares absent, and
+  the start failures and hosted runner service are `T | None`, following the registration-time switches. What an absent
+  one means is each route's own: a record write refuses by name, adding or retiring a runner answers its own `409`, and
+  the runner listing and the hub-token write refuse neither, reading without it. No gate resolves per request.
 - What the app holds outside the container's reach — the sign-in set, its shutdown signal, its runner registry and the
   host resolver — reaches routes and gates only through `runner/api/wiring.py`'s read functions `sign_in_set`,
   `shutdown_signal`, `served_registry` and `host_resolver`, which read `app.state` at each request. No gate resolves
