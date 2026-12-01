@@ -259,8 +259,8 @@ singleton read directly. `tests/guards/test_layering.py` fails the unit tier on 
 - An engine opened under `runner/cli/` or in `runner/runtime.py` at a site the gate's shrink-only allowlist does not
   list, or a listed site that no longer opens one — the stopped-host verbs read the store through the composition's
   readers.
-- A runner API module that declares its services naming `RunnerWiring`; `_DECLARED_SERVICE_MODULES` in
-  `tests/guards/test_layering.py` lists the modules.
+- A runner API module other than `runner/api/wiring.py` reading `app.state`: the lifecycle holders the app keeps there
+  are read only through that module's read functions.
 - A module under `blizzard/src/blizzard/runner/` naming `HubProxy.of`: a route names its hub channel through its
   runner's `HubProxies`.
 
@@ -291,15 +291,27 @@ the checks in `tests/support/container_guards.py`; each check carries a planted 
 The runner host's container is held by `tests/guards/test_host_graph.py`, over the same checks; each carries a planted
 violation it fails:
 
-- The production host registry (`register_host`) builds, and declares no second owner, no lifetime off `HOST_LIFETIMES`,
-  no alias onto a doubled owner, no two roles over one key, and no defaulted constructor.
+- The production host registry (`register_host_infrastructure`) builds, and declares no second owner, no lifetime off
+  `HOST_LIFETIMES`, no alias onto a doubled owner, no two roles over one key, and no defaulted constructor.
 - Every host-root route's `FromDishka` dependency resolves from the host's process scope, and every `/runners/{id}`
   route's from its runner's child; an async route takes only the host services the host root builds eagerly
   (`HOST_EAGER`).
 - The host-free graph (`open_host_free`) and a store-less runner child beneath it resolve or refuse as absent every
   route's `FromDishka` dependency, so a service missing from its owner's absent declaration fails the gate rather than
   answering `500`.
-- Its legacy leaves are inventoried, not refused, while the runner children hold them.
+- No host graph shape declares a legacy leaf or bag, and no registered provider or service, at either lifetime, takes
+  the `HostProcess` or `RunnerProcess` lifecycle owners.
+
+Two ast-grep rules in `blizzard/contracts/ast-grep/rules/` hold the same boundary in source
+(`blizzard:structural-gate`):
+
+- `runner-retired-locators` fails, anywhere under `blizzard/src/blizzard/`, any naming of `RunnerWiring` or
+  `HostedServices` and any `seams` attribute read: a route or pass declares its services rather than reaching them
+  through a request-time locator or a forwarded bag.
+- `runtime-owner-params` fails a parameter or field typed by `HostProcess` or `RunnerProcess`, bare, wrapped or quoted,
+  outside the lifecycle roots `runner/composition.py`, `runner/host_root.py`, `runner/host_legacy.py`, `runner/app.py`
+  and `runner/cli/runtime.py`. Typed driver state such as `LoopContext` and the step Protocols is not an owner and
+  passes.
 
 `tests/guards/test_dev_command_graph.py` holds the developer invariant command's three graphs, and
 `tests/unit/cli/test_dev_check_invariants_imports.py` what each of its modes may load.
@@ -340,9 +352,9 @@ One Ruff rule beside them holds the OpenCode 2 service seam: `TID251` bans impor
 `runner/cli/`; the adapter area's transport wiring builds the production one. It is scoped to that one concrete adapter
 and CLI tree, not to transports or other modules in general.
 
-**Do.** The hub process composes its graph in a container; the runner host serves from a container over its host root
-and still hands its legacy-built collaborators down in frozen dataclasses. Thread-confined engines and clients can
-remain independent, but belong to the same process graph with explicit lifetimes. The hub's container is the direction
+**Do.** The hub process composes its graph in a container; the runner host serves from a container over its host root,
+and its host and runner graphs are container-only. Thread-confined engines and clients can remain independent, but
+belong to the same process graph with explicit lifetimes. The hub's container is the direction
 (`decision:adopt-di/container`): one validated graph refuses a missing dependency, a second owner, or a lifetime off its
 scope path when it is built, not when a request first reaches it. In the hub:
 
@@ -404,39 +416,44 @@ The hub's hosted lifetimes and the runner host:
 - The runner host graph in `blizzard/src/blizzard/runner/composition.py` assembles the host and no runner after host
   infrastructure has been activated through its owning areas. Each runner child registers its identity, token,
   retirement, flags, events, spawner, harness sets and key, lease tracing and settings reader and seed at the runner
-  lifetime, and its `RunnerProcess` is assembled from those registered instances alone. Each `RunnerProcess` references
-  that host graph and holds runner-bound collaborators, its attempt handle and one host-kind write seam for
-  external-usage attempts. That seam uses runner-bound connections to write an unregistered host's sampled attempt and
-  its runner-scoped outbound report in one transaction. Each runner's periodic loop is wired in
-  `blizzard/src/blizzard/runner/loop_wiring.py`, which holds the loop's providers: each runner child registers its
+  lifetime. Its `RunnerProcess` is the runner's roster entry, an ordinary runner-lifetime factory over those registered
+  holders: the runner's id and config, the hub-standing holders the host's passes read (identity, identity verdict and
+  retirement), and the attempt lane's runner-bound attempt handle and event publisher, with nothing else. The attempt
+  handle is the one host-kind write seam a runner holds: it uses runner-bound connections to write an unregistered
+  host's sampled attempt and its runner-scoped outbound report in one transaction. Each runner's periodic loop is wired
+  in `blizzard/src/blizzard/runner/loop_wiring.py`, which holds the loop's providers: each runner child registers its
   loop-context factory and its `RunnerStepper` at the runner lifetime, from `register_runner_edges`. The factory takes
   the runner's long-lived capabilities in its constructor and each pass's own values as arguments of
   `LoopContextFactory.build`; the stepper is a resource of the child, which alone closes it.
 - `blizzard/src/blizzard/runner/host_root.py` is the host's composition root, and the running host serves from it.
-  `register_host_infrastructure` composes the host infrastructure, adopted areas and named legacy runner leaves.
+  `register_host_infrastructure` composes the host infrastructure and every area, over the plain `Registry`.
   `HostConfig` is a borrowed host-scope value supplied when infrastructure opens, and attaching a root to that scope
   with any other is refused. `HostRoot.serving` attaches the host and the `RunnerCompose` options its runner children
   use; each runner child supplies its own `BuiltRunner`. `open_standalone` opens a host of one for the standalone verbs,
-  `runner tick` and the transcript verbs, whose caller owns and closes what it opened. A stand-in adds an area when
-  opening the infrastructure, before the host is assembled.
+  `runner tick` and the transcript verbs, whose caller owns and closes what it opened. A stand-in root adds its area
+  through the infrastructure's `extend` hook and attaches the way production does.
 - On a host root, `HostRunnerSet` in `runner/composition.py` alone opens and closes runner children, one new child for
   every start attempt; an app built without a host root opens its own (below). A runner owns nothing: its identity
   client, spawner, harness sets and trace export are resources of its child, torn down in reverse construction order
-  when the child closes on drain, abandon and host stop, or when its opening fails. A runner child builds its identity,
-  harness sets and flags ahead of its runner, so no request builds the identity on the event loop and a bad entry fails
-  the child's opening. A root over a borrowed host closes its own runner set and leaves the process scope to its owner.
-  Before closing that scope, its owner closes the runner sets of all roots attached to it. The host root closes
-  resources it acquired, including its engine; borrowed resources remain with their owners.
-- Until each area's slice adopts it, what the host and each runner are still built by is reached through named legacy
-  leaves composed by the root through `LegacyRegistry`: a runner child holds its `RunnerProcess` as a runner-lifetime
-  leaf, built as the child opens so a bad entry fails the child's opening. Host clocks and usage-limit stores come from
-  registered infrastructure, not legacy leaves over an aggregate. An adopted area depends on a leaf only by the `Ref`
-  the root hands it, or by its type.
+  when the child closes on drain, abandon and host stop, or when its opening fails. A runner child builds its roster
+  entry and everything it is composed from (`RUNNER_EAGER` in `runner/host_root.py`) as it opens, so no request builds
+  the identity on the event loop and a bad entry fails the child's opening. The services a served runner's routes are
+  served over are built as the runner is wired (`_SERVED` in `runner/app.py`), so a bad entry fails its start, not its
+  first request. A root over a borrowed host closes its own runner set and leaves the process scope to its owner. Before
+  closing that scope, its owner closes the runner sets of all roots attached to it. The host root closes resources it
+  acquired, including its engine; borrowed resources remain with their owners.
+- The host and runner graphs register no legacy leaf and no legacy registration. What stays outside the container is
+  lifecycle state: `HostProcess` holds only the infrastructure scope it owns, the engine it owns and closes, and its
+  close bookkeeping, and `LiveRunner` and `StartingRunner` hold a runner's roster entry, child, resume hooks, wiring and
+  drivers. The roster holder `HostRunnerRoster` — the held runners, their claims and the halted runners — is the
+  borrowed host-scope value the infrastructure opens with, registered under its own type, and the host's readiness
+  naming the halted runners is a process-lifetime factory over it; which roots are attached to the scope is a registered
+  service (`HostAttachments`). A root outside the container, a CLI root or the app root, resolves a host service from
+  the infrastructure scope's resolver; code inside the container declares it.
 - Every host graph registers the host's workspaces, record services and report source at the process lifetime. The
   records reconcile is registered with `settings_in_force` and declared absent without it, so a host of one keeps no
   records. The reconcile and the pass builders live in the edge module `runner/host_records_live.py`, and reach the
-  providers' samplers and renewers through the `subscriptions` area's bindings port. The host's runner roster is a
-  borrowed host-scope value.
+  providers' samplers and renewers through the `subscriptions` area's bindings port.
 - Host settings are registered by their owning wiring. The host infrastructure graph holds the settings reader and the
   wake signals; opened with `settings_in_force`, it also holds the settings in force and their authoring, and otherwise
   declares both absent.
@@ -479,13 +496,13 @@ The hub's hosted lifetimes and the runner host:
   the app is handed — `open_host_free`'s parameters list them — and declares absent only what it is not handed; a route
   that reaches an absent one answers `503` through the runner app's `ServiceAbsent` handler.
 - An app built without a host root also opens a runner child beneath its host-free graph for each runner it serves, lent
-  what that runner's seams hold as a `BorrowedRunner`, whose fields list what is lent, and closes them before the graph,
-  so such an app answers a migrated route only until its lifespan ends. A runner service a migrated route declares
-  resolves there over what is lent, or refuses by name as not wired when the runner has none: the provider raises
-  `ServiceAbsent`, or resolves `None` where the route declares `T | None` and refuses it itself, as a route must when
-  one of several services it declares has to be refused ahead of another. Its edge provider is registered from
-  `register_borrowed_app` and lives in `runner/composition.py`, or in `runner/loop_wiring.py` for a role type that
-  module defines.
+  the typed `BorrowedRunner` record its `ServedRunner` entry carries, whose fields list what is lent, and closes them
+  before the graph, so such an app answers a migrated route only until its lifespan ends. A runner service a migrated
+  route declares resolves there over what is lent, or refuses by name as not wired when the runner has none: the
+  provider raises `ServiceAbsent`, or resolves `None` where the route declares `T | None` and refuses it itself, as a
+  route must when one of several services it declares has to be refused ahead of another. Its edge provider is
+  registered from `register_borrowed_app` and lives in `runner/composition.py`, or in `runner/loop_wiring.py` for a role
+  type that module defines.
 - A host service that exists only on some hosts, and that a route refuses by name, is registered as `T | None` on every
   graph the app serves from: the host settings record in force, its authoring, and the document's apply and export. The
   apply and export reach each runner's settings reader and store through `ServedRunners`, so they cover the runners
@@ -494,18 +511,22 @@ The hub's hosted lifetimes and the runner host:
   through the host's process scope: `host_request` (`runner/api/resolution.py`) attaches that resolver on the host-root
   lanes, never on a `/runners/{id}` lane, and never closes it. The floor clear takes `SubscriptionFloorClearService` so,
   and a host read takes the host store read ports its areas alias, never a store bundle.
-- What the app holds or derives at build, outside the container's reach — the sign-in set, the start failures, host
-  records and hosted runners it holds under its host config's gates, and its shutdown signal — reaches routes and gates
-  only through `runner/api/wiring.py`'s read functions `sign_in_set`, `hosted_services` and `shutdown_signal`, which
-  read `app.state` at each request. No gate resolves from a container.
+- A host route over the runner start failures, the host records or the hosted runners takes each service from the host's
+  process scope and refuses it by name: every hosted graph registers `HostRecordServices`, which only the host-free
+  graph declares absent, and the start failures and hosted runner service are `T | None`, following the
+  registration-time switches. No gate resolves per request.
+- What the app holds outside the container's reach — the sign-in set, its shutdown signal, its runner registry and the
+  host resolver — reaches routes and gates only through `runner/api/wiring.py`'s read functions `sign_in_set`,
+  `shutdown_signal`, `served_registry` and `host_resolver`, which read `app.state` at each request. No gate resolves
+  from a container.
 - A `/runners/{id}` route takes its services through `FromDishka[...]` under `@inject_sync` from its runner's child.
-  `bind_runner` (`runner/api/wiring.py`) attaches the bound runner's child resolver to the request; each registry entry
-  (`ServedRunner`) carries its child, its `BuiltRunner` and its identity holder. A host route reporting per runner takes
-  `ServedRunners`: `each` reads one service of each served runner, and `views` each served runner's `ServedRunnerView`
-  beside its id and name — never its entry — and the halted runners, each from one snapshot of the served set, leaving
-  out a runner whose child is closing. `refuse_closed_runner` (`runner/api/resolution.py`) answers a `ScopeClosed`
-  runner child as the withdrawn runner's `404`. The identity-stamping middleware reads entry fields and the web-surface
-  gate the host services handed in at app build, never `get()`.
+  `bind_runner` (`runner/api/wiring.py`) attaches the bound runner's child resolver to the request; each hosted registry
+  entry (`ServedRunner`) carries its child, its `BuiltRunner` and its identity holder. A host route reporting per runner
+  takes `ServedRunners`: `each` reads one service of each served runner, and `views` each served runner's
+  `ServedRunnerView` beside its id and name — never its entry — and the halted runners, each from one snapshot of the
+  served set, leaving out a runner whose child is closing. `refuse_closed_runner` (`runner/api/resolution.py`) answers a
+  `ScopeClosed` runner child as the withdrawn runner's `404`. The identity-stamping middleware reads entry fields and
+  the web-surface gate the host services handed in at app build, never `get()`.
 - A hub-proxied runner route forwards through the `HubProxy` its runner's `HubProxies` names: a runner-lifetime factory
   over that runner's own config, hub proxy client and identity collaborators, registered from
   `register_runner_app_edges`.
