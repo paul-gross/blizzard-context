@@ -152,8 +152,10 @@ area's `permits/wiring.py` aliasing the ports onto it; read it when building a r
 composition graph: process-scoped collaborators are built once and injected into both its served app and its driver.
 Short-lived CLI commands have their own roots.
 
-CLI wiring is in transition: every hub verb and the runner CLI's dual-mode verbs are migrated, and the runner CLI's
-local verbs are not. An unmigrated command keeps its body under `runner/cli/` as such a root: it wires collaborators
+CLI wiring is in transition: every hub verb, the runner CLI's dual-mode verbs, and its `host`, `init` and `migrate` are
+migrated, and the runner CLI's other local verbs are not. A host start opens a seed root over its store, which judges
+the store and seeds the host's settings and records, and closes it before the hosted root composes, which then seeds the
+runners the store hosts. An unmigrated command keeps its body under `runner/cli/` as such a root: it wires collaborators
 once, inline, at the top, without joining the hosted process graph, and keeps that wiring until its own migration moves
 it. The `OperatorGroup` and `_RunnerGroup` `invoke` methods are roots of the same kind.
 
