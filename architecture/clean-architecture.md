@@ -197,7 +197,9 @@ the init carrier. A verb's service arrives as an area passed to the root, regist
 root closes on exit, failures included. The verb's writes run under `store_write_guard`, which reads the roster through
 the root's reader. `tick` drives a runner, so its one container is instead the host of one `runner/host_root.py` opens,
 holding the reconcile of the host's records: it seeds the records and hosted runners, opens the selected runner's child
-beneath it, and closes before the directory's hold is released.
+beneath it, and closes before the directory's hold is released. Both containers resolve the host's token keys at their
+first use, so a verb refuses a key the host cannot read only where it needs one, behind its refusals of the runner it
+names.
 
 A migrated worker command likewise opens a graph for the selected command alone, not for the worker group or its
 siblings. It borrows the `WorkerSession` the runner group already owns; the command closes its own resources on success
@@ -330,6 +332,10 @@ Two ast-grep rules in `blizzard/contracts/ast-grep/rules/` hold the same boundar
 `tests/guards/test_dev_command_graph.py` holds the developer invariant command's three graphs, and
 `tests/unit/cli/test_dev_check_invariants_imports.py` what each of its modes may load.
 
+`tests/guards/test_host_command_graph.py` holds the host command root's graphs and `tick`'s host of one to the same
+registration boundaries, and `tests/unit/runner/cli/test_dual_mode_imports.py` fails a dual-mode verb whose client path
+loads a store, composition or guard module.
+
 Migrated commands have their own guards. `tests/guards/test_command_graph.py` walks the `hub` tree: it fails a verb that
 is neither a client verb, a local verb, nor the hosted start; a client verb's graph that does not build on the `COMMAND`
 lifetime, or a local verb's selected graph that does not build on the hub's lifetimes or breaks a registration rule; and
@@ -443,9 +449,10 @@ The hub's hosted lifetimes and the runner host:
   `register_host_infrastructure` composes the host infrastructure and every area, over the plain `Registry`.
   `HostConfig` is a borrowed host-scope value supplied when infrastructure opens, and attaching a root to that scope
   with any other is refused. `HostRoot.serving` attaches the host and the `RunnerCompose` options its runner children
-  use; each runner child supplies its own `BuiltRunner`. `open_standalone` opens a host of one for the standalone verbs,
-  `runner tick` and the transcript verbs, whose caller owns and closes what it opened. A stand-in root adds its area
-  through the infrastructure's `extend` hook and attaches the way production does.
+  use; each runner child supplies its own `BuiltRunner`. `open_host_of_one` opens a host of one with no runner and
+  `open_standalone_runner` opens a runner's child beneath it: `runner tick` takes the two steps apart, to seed between
+  them, and the transcript verbs take both through `open_standalone`. The caller owns and closes what it opened. A
+  stand-in root adds its area through the infrastructure's `extend` hook and attaches the way production does.
 - On a host root, `HostRunnerSet` in `runner/composition.py` alone opens and closes runner children, one new child for
   every start attempt; an app built without a host root opens its own (below). A runner owns nothing: its identity
   client, spawner, harness sets and trace export are resources of its child, torn down in reverse construction order
@@ -465,15 +472,18 @@ The hub's hosted lifetimes and the runner host:
   service (`HostAttachments`). A root outside the container, a CLI root or the app root, resolves a host service from
   the infrastructure scope's resolver; code inside the container declares it.
 - Every host graph registers the host's workspaces, record services and report source at the process lifetime. The
-  records reconcile is registered with `settings_in_force` and declared absent without it, so a host of one keeps no
-  records. The reconcile and the pass builders live in the edge module `runner/host_records_live.py`, and reach the
-  providers' samplers and renewers through the `subscriptions` area's bindings port.
+  records reconcile is registered with `settings_in_force`; without it, a host of one registers it too and fills its
+  holders once, after seeding the records, and any other graph declares it absent. The record seed and reads live in the
+  edge module `runner/host_record_seed.py`. The reconcile and the pass builders live in the edge module
+  `runner/host_records_live.py`, and reach the providers' samplers and renewers through the `subscriptions` area's
+  bindings port.
 - Host settings are registered by their owning wiring. The host infrastructure graph holds the settings reader and the
   wake signals; opened with `settings_in_force`, it also holds the settings in force and their authoring, and otherwise
   declares both absent.
 - The host registers its sealed hub tokens at the host lifetime, over key resolution that never mints on a read and
-  mints on the first seal; the stopped-host `token set` and seeding reach the same constructors through a bounded
-  compatibility entrypoint.
+  mints on the first seal. The stopped-host `token set` takes them from the host command root; the `host` boot's seed
+  and the CLI's held-token reads reach the same constructors through bounded compatibility entrypoints in
+  `runner/composition.py`.
 - `HostTickInForce` is a stable host-lifetime registered holder. A host pass reads its current tick; records reconcile
   can replace the tick and served subscriptions it holds. The rebuilt ticks themselves are not registered.
 - Every host graph registers its hosted runners at the process lifetime: the runner start failures, the seeder and the
@@ -483,8 +493,11 @@ The hub's hosted lifetimes and the runner host:
   without a host hub client. The seeder and source live in the edge module `runner/host_seeding.py` and register in
   `runner/wiring.py`, the start failures in `runner/hosting/wiring.py`, and the rest in `runner/host_legacy.py`. The
   seeder's runner settings-store factory registers in `runner/wiring.py` over the store wiring's per-runner settings
-  adapters. The stopped-host runner service and the CLI seed loop reach theirs through bounded compatibility entrypoints
-  in `runner/composition.py`.
+  adapters. The stopped host's runner service is built by the edge module `runner/hosted_runner_service.py`, which the
+  running host's service shares, and registers in `runner/wiring.py` for `add` and `retire` to pass to the host command
+  root. The hosting of the host file's runners and the hosted entries live in the edge module
+  `runner/host_file_runners.py` and register there too. The `host` boot's seed loop reaches its seeder through a bounded
+  compatibility entrypoint in `runner/composition.py`.
 - Every host graph registers each runner child's bound stores at the runner lifetime: `runner/store/wiring.py` builds
   the connections, the adapters and the `RunnerStores` bundle over a bound role of their own, so an adapter never
   resolves the host's unbound connections. A new runner store is born there, registered through `_register_bound` or a
