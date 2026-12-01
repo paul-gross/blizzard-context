@@ -779,16 +779,17 @@ refuses; the recovery is `store reset --runner` here, then a fresh ingest.
 
 ## The seed's token import
 
-Each host start and offline `tick` runs `seed_runners` (`blizzard/src/blizzard/runner/cli/runtime.py`) after the store
-write guard. For each kept runner with an id, `import_hub_token` (`blizzard/src/blizzard/runner/hub/token_seed.py`)
-seals the token its deprecated sources hold — `BZ_HUB_TOKEN_<NAME>`, `[hub_tokens]`, then `.env` — at revision 1 in one
-transaction, insert-where-absent, so it never overwrites a row, one that does not open included. Then the runner's
-settings are seeded and it is projected over its stored token. Two windows are **real windows**, each an armed crash
-point. `seed.after-token.before-settings` falls after a runner's row is written and before its settings seed.
-`seed.after-runner.before-next-runner` falls after one runner is seeded whole and before the next one's import. A
-`kill -9` at either leaves each runner with its row or none, never a half row, and the next start completes the import:
-an imported runner keeps its row, and the deprecated source still holds the token of one not yet imported. A token row
-derives no cross-fact invariant, so it owes the invariant checker no assertion.
+Each host start and offline `tick` seeds its runners through the `HostedRunnerSeeder`
+(`blizzard/src/blizzard/runner/host_seeding.py`) it resolves from its own root, after the store write guard: a host
+start from its hosted root, an offline `tick` from its host of one. For each kept runner with an id, `import_hub_token`
+(`blizzard/src/blizzard/runner/hub/token_seed.py`) seals the token its deprecated sources hold — `BZ_HUB_TOKEN_<NAME>`,
+`[hub_tokens]`, then `.env` — at revision 1 in one transaction, insert-where-absent, so it never overwrites a row, one
+that does not open included. Then the runner's settings are seeded and it is projected over its stored token. Two
+windows are **real windows**, each an armed crash point. `seed.after-token.before-settings` falls after a runner's row
+is written and before its settings seed. `seed.after-runner.before-next-runner` falls after one runner is seeded whole
+and before the next one's import. A `kill -9` at either leaves each runner with its row or none, never a half row, and
+the next start completes the import: an imported runner keeps its row, and the deprecated source still holds the token
+of one not yet imported. A token row derives no cross-fact invariant, so it owes the invariant checker no assertion.
 
 Before that import, seed step 4 hosts every identified `[[runner]]` of the file that the store does not yet host — its
 hosted row and `added` fact — in one transaction, under the `seed` door, so a `kill -9` leaves every file runner hosted
