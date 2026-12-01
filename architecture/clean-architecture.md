@@ -509,8 +509,7 @@ The hub's hosted lifetimes and the runner host:
   never `get()`.
 - A hub-proxied runner route forwards through the `HubProxy` its runner's `HubProxies` names: a runner-lifetime factory
   over that runner's own config, hub proxy client and identity collaborators, registered from
-  `register_runner_app_edges`. `HubProxy.of` builds through the same construction, a bridge for the routes not yet
-  migrated.
+  `register_runner_app_edges`.
 - `HostRunnerSet` is the one exception to a registered service taking no `OwnedChild`: the host root hands it the
   process scope through `bind` once it is built, and it opens runner children beneath that scope and resolves nothing
   through it.
