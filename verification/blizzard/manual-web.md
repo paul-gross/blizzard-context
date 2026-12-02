@@ -134,7 +134,7 @@ the workshop and performs this method before the work is called done.
 **Surface.** Whether every kit input control in the `hub`, `runner` and `fleet` app templates is on the shared forms
 path (`[formField]` over a `*.form.ts` schema and a domain draft, inside a `KitField`), or is one of the declared kinds
 that are not forms. It also covers whether the keyboard models those surfaces lean on hold under real Chromium input:
-the members grid, the cadence and routine select lists, and the zone picker. It reads the tree and runs gates; it drives
+the members list, the cadence and routine select lists, and the zone picker. It reads the tree and runs gates; it drives
 no page.
 
 **Setup.** The `blizzard` worktree of the feature env under census, provisioned, with `web/`'s dependencies installed.
@@ -146,7 +146,7 @@ census:
 1. **Filter** — a list's filter, whose pick narrows a read and saves nothing: the events, findings and proposals
    filters.
 2. **Acts on pick** — a control whose pick is itself the whole operation, with no draft to hold: the urgencies default,
-   the routine panel's default urgency, and the members grid's role select.
+   the routine panel's default urgency, and the members list's role select.
 3. **Composite internals** — the inner control of a composite `FormValueControl` that is itself bound by its own caller:
    `config-mark-input` and `project-color-picker`.
 4. **Lifecycle argument** — the urgency retire confirmation's destination, the argument of a lifecycle verb that is kept
@@ -195,11 +195,10 @@ census:
    `grep -n 'const DOMAIN_BOUNDARY_EXEMPT' web/scripts/structural-gate.js` reads `= [];`.
 5. Confirm the superseded hand-built form inventory is gone:
    `git grep -n -E 'AcceptSubmission|AcceptMode|missingRequired|invalidNumbers' -- web/` has no hits.
-6. Run the four keyboard sweeps, each from `web/` with
-   `npx ng test <project> --browsers=ChromiumHeadless --watch=false --include=<spec>`: the members grid (`hub`,
-   `projects/hub/src/app/admin/members/members-table.shell-sweep.spec.ts`, and `fleet`,
-   `projects/fleet/src/lib/kit/kit-grid.shell-sweep.spec.ts`), the cadence and routine select lists (`fleet`,
-   `projects/fleet/src/lib/kit/kit-select-list.shell-sweep.spec.ts`), and the zone picker (`fleet`,
+6. Run the three keyboard sweeps, each from `web/` with
+   `npx ng test <project> --browsers=ChromiumHeadless --watch=false --include=<spec>`: the members list (`hub`,
+   `projects/hub/src/app/settings/members/members-list.shell-sweep.spec.ts`), the cadence and routine select lists
+   (`fleet`, `projects/fleet/src/lib/kit/kit-select-list.shell-sweep.spec.ts`), and the zone picker (`fleet`,
    `projects/fleet/src/lib/kit/kit-combobox.shell-sweep.spec.ts`).
 
 **Evidence.** Record the revision, the commands as run, one line per step-2 hit giving its path, line, control, kind,
@@ -208,4 +207,4 @@ pull request or commit that claims this method — rather than in this file.
 
 **Passes when.** Every step-2 hit classifies under one of the four kinds, every bound template composes `KitField` over
 a schema and a domain draft, the structural gate passes with no exemption, the superseded inventory has no hits, and the
-four sweeps pass.
+three sweeps pass.

@@ -271,14 +271,15 @@ everything unauthenticated until this setup is applied to it.
    person holding one membership never sees a choice. With two, a fresh tab reuses a valid remembered tenant. To
    exercise the picker, remove `blizzard.tenant` from that tab's session storage and `blizzard.tenant.last` from the hub
    origin's local storage, then reload: the tenant picker renders outside the shell. The chosen tenant's name shows in
-   the header, the profile menu's switcher moves the tab to the other, and a reload keeps the tab in its tenant. A
+   the sidebar's tenant switcher, its switcher moves the tab to the other, and a reload keeps the tab in its tenant. A
    signed-in person with no membership renders the no-access screen outside the shell — no header, no nav.
 6. Delete a tenant with `uv run blizzard hub tenant delete <tenant_id> --yes` and reload a member's tab: the deleted
    tenant is gone from the picker and the switcher.
 
 **Passes when.** An uninvited sign-in is refused with its page text and writes no session, an invited one lands in its
-tenant, two roles render visibly different UI on the same state, and with two tenants the picker, the header's tenant
-name, the switcher, and the no-access screen each behave as stated.
+tenant, two roles render visibly different UI on the same state, and with two tenants the picker, the tenant name in the
+sidebar's tenant switcher (on a phone, the current entry in the title bar menu's Switch tenant submenu), the switcher,
+and the no-access screen each behave as stated.
 
 ### `blizzard:manual-external-usage-probe`
 

@@ -14,11 +14,12 @@ module does (`bzh:frontend-weight-class-entries` below); and chrome the shell ne
 menu and the mobile titlebar, with the CDK menu stack behind them — is `@defer`-loaded.
 
 - **The hub.** Its `shell/` folder (the app root, its config and route table, and the nav chrome the root mounts outside
-  a `@defer` block) and the hub modules they reach (`core/auth/` — among them the no-access screen and the tenant picker
-  the root renders in place of the shell, and the tenant context and interceptor every hub call and the live stream read
-  — the board, spend, health, and questions reads, and `runners/runner-host-names.ts` with the `runners/hosts.query.ts`
-  read it provides from `shell/app.config.ts`, so every runner reference names its host) import through `fleet/shell`
-  (`projects/fleet/src/shell-api.ts`, a file-by-file list of named re-exports).
+  a `@defer` block — the sidebar and the mobile tab bar, while each sidebar switcher's panel is `@defer`-loaded on its
+  trigger's first interaction) and the hub modules they reach (`core/auth/` — among them the no-access screen and the
+  tenant picker the root renders in place of the shell, and the tenant context and interceptor every hub call and the
+  live stream read — the board, spend, health, and questions reads, and `runners/runner-host-names.ts` with the
+  `runners/hosts.query.ts` read it provides from `shell/app.config.ts`, so every runner reference names its host) import
+  through `fleet/shell` (`projects/fleet/src/shell-api.ts`, a file-by-file list of named re-exports).
 - **The runner.** Its `shell/` folder (the same parts) and the `core/` modules they reach (the host, lease, and status
   reads, the session and its recovery, the live stream, and the panel reads) import through `fleet/shell` for what both
   apps read and through `fleet/runner-shell` (`projects/fleet/src/runner-shell-api.ts`) for what only the runner does —
@@ -136,7 +137,7 @@ as written.
 - A lensed read whose query key omits the project — not built through `lensedKey` — so two lenses share a cache entry.
 - An absolute in-app `routerLink` in a view the scope covers that does not pass through `appLink` or `appPath`.
 
-**Do.** `admin/changes/changes.query.ts` takes the project from `injectProjectFilter()`, keys its read
+**Do.** `setup/changes/changes.query.ts` takes the project from `injectProjectFilter()`, keys its read
 `lensedKey(hubConfigChangesKey, project)` (both from the hub's `core/query-keys.ts`), and sends the project as
 `?project=`; a template links `[routerLink]="'/board' | appLink: { chunk: id }"`.
 
