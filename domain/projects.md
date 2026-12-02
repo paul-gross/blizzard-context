@@ -196,10 +196,11 @@ on All.
 
 - **Each view decides what the lens means for it.** The board and its events narrow to the project's chunks and the
   counts follow; the runner list narrows to the runners serving the project and the unassigned ones, each still showing
-  its claims across the whole tenant; administration narrows sources and repositories to the ones the project links, and
-  the change log to the project's changes and the tenant-wide ones.
-- **A view the lens does not touch says so.** The tenant's graph library, its members, and its secrets are the tenant's,
-  and their views state that the lens does not apply rather than quietly ignoring it.
+  its claims across the whole tenant; setup narrows sources and repositories to the ones the project links, and the
+  change log to the project's changes and the tenant-wide ones.
+- **A view the lens does not touch shows the whole tenant.** The tenant's graph library, its members, its secrets, its
+  forges, credentials and urgencies, and its list of projects are the tenant's; through any lens their views show all of
+  it, unchanged, and carry no note about the lens.
 - **Gardening is per project.** Through a project's lens, gardening is that project's scopes, routines, runs, findings,
   and proposals; through All, it is a doorway into each project's garden, which a tenant with exactly one project skips.
   A link to a gardening record that carries no lens opens the record through its own project's lens.

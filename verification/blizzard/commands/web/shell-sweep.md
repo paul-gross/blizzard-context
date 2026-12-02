@@ -28,25 +28,32 @@ evidence, and re-run it over the roster whenever a swept surface moves, since no
 Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is excluded from its project's default
 `ng test` run via `web/angular.json`'s per-project `test.exclude`, because jsdom cannot run it. The roster:
 
-- `app-boot.shell-sweep.spec.ts` covers the hub's initial shell at 390px and 320px: while identity is pending,
-  non-interactive navigation places the bottom bar at the same top as the settled shell, without horizontal overflow.
+- `app-boot.shell-sweep.spec.ts` covers the hub's initial shell. At 390px and 320px, while identity is pending,
+  non-interactive navigation places the bottom bar at the same top as the settled shell, without horizontal overflow. At
+  1280px, expanded and collapsed, the boot sidebar and bar open at the live shell's widths and height, so the settled
+  shell does not jump.
 
 - `app-nav-menu.shell-sweep.spec.ts` and `app-header.shell-sweep.spec.ts` cover the shared header shells — `hub`'s
-  `BoardHeader` plus `AppNavMenu`, and `runner`'s `AppHeader`. At widths 1400px down to 320px, straddling every declared
-  header breakpoint, and the one content-dependent width each header carries — on the runner, usernames from authless to
-  64 characters; on the hub, a long tenant name in `BoardHeader`'s tagline — the profile menu trigger must sit fully
-  inside the viewport, `elementFromPoint` at its center must hit inside it, with no horizontal overflow and no page
-  error. The hub fixture's spend cells each carry their own estimate line too, so the sweep's widest natural content
-  includes it. The sweep's shape follows `BoardHeader`'s geometry: a stat strip and trailing cluster sharing equal
-  flex-shrink priority squeeze the menu near the strip's 1150px breakpoint — which is why the already-clipping stat
-  strip carries an outsized `flex-shrink` (`board-header.css`'s `.stats` rule), and why the swept widths straddle that
-  breakpoint. The specs are proven able to fail by reverting `BoardHeader`'s `.trailing` shrink fix
-  (`flex: 0 1 auto; min-width: 0`, `board-header.css`), which reproduces the off-screen-menu symptom.
-  `app-header.shell-sweep.spec.ts` additionally sweeps the connection cell's longest labels, `unauthorized` and
-  `reconnecting…`, over the same width range with a fixed username, asserting the cell reads each, the profile menu
-  stays on-viewport, and the header itself carries no horizontal overflow. It also sweeps a failed logout — the header's
-  own alert beside the profile menu — over the same widths, asserting the alert renders, the menu stays on-viewport, and
-  the header carries no horizontal overflow.
+  `BoardHeader` `bar` variant plus `AppNavMenu`, mounted in a content column beside a spacer as wide as the sidebar's
+  `--side-nav-width` token, and `runner`'s `AppHeader`. Both sweep widths from 1400px down to 320px, and the runner also
+  sweeps the header's one content-dependent width — usernames from authless to 64 characters. At every width the profile
+  menu trigger must sit fully inside the viewport, `elementFromPoint` at its center must hit inside it, with no
+  horizontal overflow and no page error. The hub fixture's spend cells each carry their own estimate line too, so the
+  sweep's widest natural content includes it.
+  - On the hub, the `bar` variant has its own collapse tiers (`board-header.css`'s `.bar` container rules): it sheds
+    yesterday's spend at a content column of 866px or less, the lane stats at 758px or less, and today's spend at 221px
+    or less. The sweep adds a viewport pair straddling each tier once the sidebar's width is added, and at every width
+    asserts each of the three cells is shown exactly when the column is wider than its tier.
+  - On the runner, `AppHeader`'s default variant drops its stat strip below 1150px and its spend and brand text below
+    700px, and the swept widths straddle both. A stat strip and trailing cluster sharing equal flex-shrink priority
+    squeeze the menu near the 1150px breakpoint — which is why the already-clipping stat strip carries an outsized
+    `flex-shrink` (`board-header.css`'s `.stats` rule). The runner spec is proven able to fail by reverting
+    `BoardHeader`'s `.trailing` shrink fix (`flex: 0 1 auto; min-width: 0`, `board-header.css`), which reproduces the
+    off-screen-menu symptom. `app-header.shell-sweep.spec.ts` additionally sweeps the connection cell's longest labels,
+    `unauthorized` and `reconnecting…`, over the same width range with a fixed username, asserting the cell reads each,
+    the profile menu stays on-viewport, and the header itself carries no horizontal overflow. It also sweeps a failed
+    logout — the header's own alert beside the profile menu — over the same widths, asserting the alert renders, the
+    menu stays on-viewport, and the header carries no horizontal overflow.
 - `app-nav.shell-sweep.spec.ts` covers the runner's top tab strip (`AppNav`) with its Runner and Project filters. Its
   `KitTabStrip`/`KitTab` chrome is unclamped flex, so from a wide monitor down to 320px the Board, Events, Host and
   Settings tabs stay on-screen and the filters over a host's worth of long-named, braked runners and several projects
@@ -179,7 +186,7 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   trigger may overflow the dialog, and at 390px and 320px in "chosen" scopes mode every scope checkbox, long slugs
   included, renders inside the dialog with no overflow. Gardening sits in the hub's mobile bottom tab bar, so the narrow
   width binds (`bzh:narrow-viewport-tier-rule`).
-- `admin-config.shell-sweep.spec.ts` covers the Admin config surfaces' two layouts, mounting the presentational
+- `setup-config.shell-sweep.spec.ts` covers the Setup config surfaces' two layouts, mounting the presentational
   `ConfigRecordPanel` and `ConfigMaster` directly with the inputs each layout receives. At 1280px the detail must carry
   its write controls and no CLI command, and the list must offer New. At 390px and 320px the detail must render none of
   Edit, Replace, Retire, or Enable and must show the `blizzard hub …` command, and the list must not offer New. At every
@@ -192,21 +199,22 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   guidance without write controls, and long names and commands do not cause horizontal overflow.
 - `project-link-panel.shell-sweep.spec.ts` checks project link names, details, branch overrides, badges, and actions at
   390px and 1280px, including wrapping and overflow of long values.
-- `admin-shell.shell-sweep.spec.ts` covers Admin → Projects: the admin shell's strip is the shorter, cyan-active sub
+- `setup-shell.shell-sweep.spec.ts` covers Setup → Projects: the Setup shell's strip is the shorter, cyan-active sub
   strip with its counts in `--snow` — Changes counted by the change log's `total` — and the projects list and the opened
   project sit in two panels with a 6px gap. On All at 1280px the first project opens beside the list; at 390px the page
   stays on the list in its own panel.
 - `project-link-panel.shell-sweep.spec.ts` mounts `ProjectLinkPanel` at 390px and 1280px: link text stays readable
   without horizontal overflow, stacks on the phone and shares a row with actions on desktop, and a long branch override
   wraps while its badge remains readable and within the row.
-- `members-table.shell-sweep.spec.ts` covers the members page's table (`MembersTable`), mounted directly with a member
-  whose name and email are one long unbroken string. At 360px, 768px, and 1280px the page never scrolls sideways and the
-  panel stays inside the viewport; at 360px the table is wider than the phone, so it scrolls inside its own panel, and
-  the revoke control can still be scrolled into view there — with no page error at any width. The same file covers the
-  table's keyboard model in real Chromium, mounted with a self row (static role text, no revoke), an assignable row, and
-  a pending row: the table is one Tab stop; the arrow keys reach the role select and the revoke button and pass over the
-  pending row's disabled controls and every empty revoke cell; choosing a role by keyboard emits `changeRole` once with
-  the chosen role; and Enter or Space on revoke emits `revoke` once.
+- `members-list.shell-sweep.spec.ts` covers the members page's card list (`MembersList`), mounted directly with a member
+  whose name and email are one long unbroken string. At 1280px, 768px, 390px, 360px, and 320px neither the page nor the
+  list scrolls sideways, the list stays inside the viewport, and each card's role select and revoke button stay on
+  screen — with no page error at any width. The same file covers the list's keyboard model in real Chromium, mounted
+  with a self card, an assignable card, and a pending card: Tab walks each card's role select and revoke button in order
+  and passes over the pending card's disabled controls; choosing a role by keyboard emits `changeRole` once with the
+  chosen role; and Enter or Space on revoke emits `revoke` once. It also mounts the routed members page with more
+  members than fit a short desktop viewport: the last member scrolls into view, the scroll lands in the members list
+  itself, and no clipping (`overflow: hidden`) ancestor is the one that scrolled.
 - `gardening-routines-page.shell-sweep.spec.ts` covers the container's `.gr-layout` list-beside-panel split — its
   `fleet-kit-master-detail` host — which `routine-panel.shell-sweep.spec.ts` never mounts since it stands
   `FleetRoutinePanel` up alone. At 1280px the list and panel must sit side by side; at 740px, 700px, 390px, and 320px
@@ -495,39 +503,31 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
 - `kit-accordion-section.shell-sweep.spec.ts` covers the kit accordion group's keyboard model in real Chromium: Tab
   reaches a header, Up/Down/Home/End move between headers, Enter and Space toggle with the panel's computed display
   following, a soft-disabled header is reached but stays shut, and each trigger is paired with its panel.
-- `kit-grid.shell-sweep.spec.ts` covers the kit grid bridge's keyboard model in real Chromium, driving the same fixture
-  the `Kit/Grid` stories render: two rows of text cells, an enabled and a disabled select, and an enabled and a disabled
-  button. A Tab from a prior focusable enters the grid once and the next Tab leaves it; arrow keys move between text
-  cells and native controls, landing focus on the native `<button>` and skipping disabled cells; one Enter or one Space
-  on an enabled button is exactly one click; Enter and Space on a select each open its popup once with focus on the
-  current option, arrow keys then move the option without moving the grid's active cell, and a pick, Escape, or outside
-  click each close the popup and return focus to the same trigger, Escape not also navigating the grid.
 - `tenant-picker.shell-sweep.spec.ts` covers the hub's tenant picker (`TenantPicker`), mounted with a short, a long, and
   a one-letter tenant name: at 1280px, 390px, and 320px every option must share one width and left edge — rather than
   each its own (the widest name is not measured) — with every option's right edge inside the viewport and no horizontal
   overflow of the page.
 - `chip-pointer.shell-sweep.spec.ts` covers real pointer selection in the project color picker after a custom color and
   repeated clicks on an enabled `KitChips` option, asserting one choice per click.
-- `projects-table.shell-sweep.spec.ts` covers the admin projects table, mounted with a project whose name has no break
+- `projects-table.shell-sweep.spec.ts` covers the Setup projects table, mounted with a project whose name has no break
   opportunity and whose "no runner" badge shows: at 360px, 768px, and 1280px the page never scrolls sideways, the table
   stays inside the viewport, the badge text renders with a width and stays on screen, and the long-name row's project
   swatch sits beside its light. A wired project's light paints the `--green` token and a wanting project's the `--red`
   one.
-- `project-link-panel.shell-sweep.spec.ts` covers the admin project link panel, mounted with a long repository name,
+- `project-link-panel.shell-sweep.spec.ts` covers the Setup project link panel, mounted with a long repository name,
   detail and branch override: at 390px and 1280px the override name and its badge stay readable inside the row.
-- `project-detail.shell-sweep.spec.ts` covers the admin project detail page at 1280px and 390px: the empty pick prompt,
+- `project-detail.shell-sweep.spec.ts` covers the Setup project detail page at 1280px and 390px: the empty pick prompt,
   no queue or empty revisions while their reads are in flight, the empty-revisions state once read, and no sideways
   scroll. It also checks the header swatch beside the name at both widths and, on desktop, the color picker dialog's
   palette chips horizontally bounded inside the dialog.
-- `project-link-panel.shell-sweep.spec.ts` covers the admin project link panel at 1280px and 390px: a long override and
+- `project-link-panel.shell-sweep.spec.ts` covers the Setup project link panel at 1280px and 390px: a long override and
   its badge stay readable and bounded, link content keeps a readable width, and the panel never scrolls sideways.
 - `gardening-doorway.shell-sweep.spec.ts` covers the gardening doorway's project cards: at 1280px, 390px, and 320px the
   card counts and the absence of horizontal overflow are checked, and every card's way in stays inside the viewport;
   wrapping of long names and routine lists is not measured.
-- `project-lens-control.shell-sweep.spec.ts` covers the project lens in two places. In the hub's view-tab row, a tenant
-  with more long-named projects than the row has room for keeps the row inside the viewport at sampled desktop widths
-  1400px, 1280px, 1150px, 1000px, 900px, 800px, 768px, and 700px — with route tabs on screen and hit-testable and the
-  lens's choice marked selected. In the mobile titlebar under a lens, at 430px, 390px, 360px, and 320px, a long tenant
-  name and a long project name stay inside the bar, the project's name keeping a visible share, with the live dot and
-  the menu on screen and hit-testable. Outside the width loops the total swatch count equals the project count, and the
-  All chip carries none.
+- `side-nav.shell-sweep.spec.ts` covers the hub's desktop sidebar: expanded and collapsed it takes its declared widths,
+  its brand block ends level with the header bar, the collapsed rail's label flyout shows beside a focused item and
+  inside the viewport, and a switcher's panel opens beside the rail rather than over it.
+- `mobile-titlebar.shell-sweep.spec.ts` covers the mobile titlebar under a project lens: at 430px, 390px, 360px, and
+  320px a long project name stays inside the bar, the project's name keeping a visible share, with the live dot and the
+  menu on screen and hit-testable.
