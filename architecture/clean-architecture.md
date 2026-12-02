@@ -224,11 +224,19 @@ graph through `runner/cli/daemon_command.py` over the shared area and the daemon
 `runner/cli/daemon_wiring.py`. It borrows the carrier's client factory and clocks, the operator trace, and the target
 its `--dir`, `--runner-url` and `--runner` name. The verb takes the `DaemonDoor` collaborator and calls it with its verb
 label to open a `RunnerDaemon` for one `with` block; the container never holds the daemon.
-`blizzard/tests/guards/test_worker_command_graph.py` lists the migrated verbs. Both command families subclass the base
-in `runner/cli/command_base.py`, which imports neither family's area. The monotonic clock is one context of the shared
-area, which every command needing it borrows. `takeover` also composes process wiring, whose launcher is the runner
-carrier's when one is supplied and the production one over the borrowed monotonic clock otherwise. A group's local verbs
-load only when selected, as `transcript reship` and `backfill` do.
+`blizzard/tests/guards/test_worker_command_graph.py` lists the migrated verbs. Every command family subclasses the base
+in `runner/cli/command_base.py`, which imports no family's area. The monotonic clock is one context of the shared area,
+which every command needing it borrows. `takeover` also composes process wiring, whose launcher is the runner carrier's
+when one is supplied and the production one over the borrowed monotonic clock otherwise. A group's local verbs load only
+when selected, as `transcript reship` and `backfill` do.
+
+A migrated local command — a runner verb that reads no running host and holds no worker session, such as `prompt list`
+and `get`, `harness status`, `external-usage probe`, and `opencode compatibility` and `attend` — opens its graph through
+`runner/cli/local_command.py`. It borrows the shared carrier's clocks and client factory, and composes only the owning
+areas its verb names, so a selected verb loads none of its siblings' registrations. A supplied runner carrier overrides
+an area's production provider through the override context that area's wiring declares. The container closes on success
+and on failure, and closes before `opencode attend` hands the process to the attended binary: its callback returns the
+argv, and the command execs only after the scope has closed.
 
 The CLI edge resolves what a test may swap from `ctx.find_object(<carrier>)`, and defaults to the production one when
 the invoker handed none; a test hands its own through `CliRunner.invoke(obj=...)`. A migrated command's callback takes
@@ -308,8 +316,8 @@ the checks in `tests/support/container_guards.py`; each check carries a planted 
 - No hub root — `hub/process_root.py`, `hub/app.py`, `hub/composition.py` — and no CLI root — `cli/command_root.py`,
   `cli/dev.py`, `hub/cli/command.py`, `hub/cli/local_command.py`, `hub/cli/local_root.py`, `hub/cli/invariants.py`,
   `runner/cli/local_root.py`, `runner/cli/host_command_root.py`, `runner/cli/command_base.py`,
-  `runner/cli/container_command.py`, `runner/cli/daemon_command.py` — calls a registration verb; each composes areas and
-  orchestrates lifecycles, and the areas' wiring registers.
+  `runner/cli/container_command.py`, `runner/cli/daemon_command.py`, `runner/cli/local_command.py` — calls a
+  registration verb; each composes areas and orchestrates lifecycles, and the areas' wiring registers.
 - A wiring module imports no other area's wiring and no adapter, other than an adapter package's own `wiring.py` naming
   its `internal/`; a runner area's `wiring.py` or `*_wiring.py` imports only the registry interface and its own package,
   except runner process command wiring, which also takes the foundation clock role. The process roots and CLI roots
@@ -332,7 +340,7 @@ violation it fails:
 - No host graph shape declares a legacy leaf or bag, and no registered provider or service, at either lifetime, takes
   the `HostProcess` or `RunnerProcess` lifecycle owners.
 
-Two ast-grep rules in `blizzard/contracts/ast-grep/rules/` hold the same boundary in source
+Three ast-grep rules in `blizzard/contracts/ast-grep/rules/` hold the same boundary in source
 (`blizzard:structural-gate`):
 
 - `runner-retired-locators` fails, anywhere under `blizzard/src/blizzard/`, any naming of `RunnerWiring` or
@@ -342,6 +350,9 @@ Two ast-grep rules in `blizzard/contracts/ast-grep/rules/` hold the same boundar
   outside the lifecycle roots `runner/composition.py`, `runner/host_root.py`, `runner/host_legacy.py`, `runner/app.py`
   and `runner/cli/runtime.py`. Typed driver state such as `LoopContext` and the step Protocols is not an owner and
   passes.
+- `runner-cli-retired-entrypoints` fails, under `blizzard/src/blizzard/runner/cli/`, a call to or an import of a retired
+  CLI-edge store-factory entrypoint, such as `read_stores`, `build_settings_stores`, `runner_admission` or
+  `build_runner_transfer`: a verb reaches a store through its command root, never through a compatibility factory.
 
 `tests/guards/test_dev_command_graph.py` holds the developer invariant command's three graphs, and
 `tests/unit/cli/test_dev_check_invariants_imports.py` what each of its modes may load.
@@ -362,11 +373,12 @@ module and no other area's wiring, beyond the shrink-only exceptions that module
 a client area's wiring, and `check-forges` loads neither the hosted app nor the hub's process root.
 `tests/unit/hub/cli/test_status_imports.py` pins the exact CLI modules `hub status` loads.
 
-`tests/guards/test_worker_command_graph.py` holds worker and daemon-client graphs to the same registration boundaries
-and fails a container-wired runner command it does not list. `tests/component/runner/cli/test_worker_command_scope.py`
-exercises borrowed-session ownership and `tests/component/runner/cli/test_daemon_command_scope.py` the daemon client's
-borrowed seams; `tests/unit/runner/cli/test_worker_container_imports.py` and
-`tests/unit/runner/cli/test_daemon_client_imports.py` check import isolation.
+`tests/guards/test_worker_command_graph.py` holds worker, daemon-client and local graphs to the same registration
+boundaries and fails a container-wired runner command it does not list.
+`tests/component/runner/cli/test_worker_command_scope.py` exercises borrowed-session ownership and
+`tests/component/runner/cli/test_daemon_command_scope.py` the daemon client's borrowed seams;
+`tests/unit/runner/cli/test_worker_container_imports.py` and `tests/unit/runner/cli/test_daemon_client_imports.py` and
+`tests/unit/runner/cli/test_local_verb_imports.py` check import isolation.
 
 Four ast-grep rules in `blizzard/contracts/ast-grep/rules/` hold the CLI's HTTP seam (`blizzard:structural-gate`):
 
@@ -583,9 +595,10 @@ Helpers a CLI root calls into rather than repeating:
   factory, that both `RunnerDaemon.reach` and `daemon_holding` need, shared rather than duplicated; each caller passes
   the `Door` its command resolved from the context, or its `DaemonDoor` builds from borrowed collaborators, so no call
   site reads a trace source or a factory ambiently.
-- `blizzard/src/blizzard/runner/cli/runtime.py`'s `read_host_stores` builds a host-scoped read-only store bundle and
-  disposes the engine on exit, so `prompt diff` and `status` read their workspace records through `runtime.py`'s
-  `stored_workspaces` over it instead of repeating the construction outside a composition root.
+- `blizzard/src/blizzard/runner/cli/host_command_root.py` resolves `HostRecordReads` for every stopped-host read of the
+  host's seeded workspace records: `prompt clear` and `install` through `prompt_stopped.held_workspaces`, and
+  `prompt diff` and `status` through the same root, after the `[[runner]]` binding resolves and before any store opens,
+  rather than through a second read graph.
 
 Example — a click command taking its swappable collaborators from the invoker:
 
