@@ -224,8 +224,8 @@ graph through `runner/cli/daemon_command.py` over the shared area and the daemon
 `runner/cli/daemon_wiring.py`. It borrows the carrier's client factory and clocks, the operator trace, and the target
 its `--dir`, `--runner-url` and `--runner` name. The verb takes the `DaemonDoor` collaborator and calls it with its verb
 label to open a `RunnerDaemon` for one `with` block; the container never holds the daemon.
-`blizzard/tests/guards/test_worker_command_graph.py` lists the migrated verbs. Every command family subclass the base in
-`runner/cli/command_base.py`, which imports no family's area. The monotonic clock is one context of the shared area,
+`blizzard/tests/guards/test_worker_command_graph.py` lists the migrated verbs. Every command family subclasses the base
+in `runner/cli/command_base.py`, which imports no family's area. The monotonic clock is one context of the shared area,
 which every command needing it borrows. `takeover` also composes process wiring, whose launcher is the runner carrier's
 when one is supplied and the production one over the borrowed monotonic clock otherwise. A group's local verbs load only
 when selected, as `transcript reship` and `backfill` do.
@@ -597,9 +597,8 @@ Helpers a CLI root calls into rather than repeating:
   site reads a trace source or a factory ambiently.
 - `blizzard/src/blizzard/runner/cli/host_command_root.py` resolves `HostRecordReads` for every stopped-host read of the
   host's seeded workspace records: `prompt clear` and `install` through `prompt_stopped.held_workspaces`, and
-  `prompt
-  diff` and `status` through the same root, after the `[[runner]]` binding resolves and before any store
-  opens, rather than through a second read graph.
+  `prompt diff` and `status` through the same root, after the `[[runner]]` binding resolves and before any store opens,
+  rather than through a second read graph.
 
 Example — a click command taking its swappable collaborators from the invoker:
 
