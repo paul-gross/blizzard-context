@@ -51,6 +51,9 @@ line mutated — a defect in the plan, not a stylistic quibble.
 aggregate exit code, and an aggregate red can be true because an unrelated assertion tripped while the one that matters
 kept passing — leaving the claim vacuous for the case it was meant to cover.
 
+**See also.** `bzh:test-earns-its-place` in [`./test-weight.md`](./test-weight.md) — the Assert-nothing class a test
+failing this litmus falls in, and when it is pruned rather than strengthened.
+
 ## A case pins what its own name claims (`bzh:case-pins-its-own-name`)
 
 **Rule.** Write each case so its own body observes what its own name claims.
@@ -69,23 +72,28 @@ name — the guard fails on the shared body, and past it the stale-lease behavio
 
 ## A gating tier pins the production path (`bzh:gating-tier-pins-production-paths`)
 
-**Rule.** Pin every production path at a gating tier — a path the gate never drives is unpinned, whatever the upper
-tiers show.
+**Rule.** Pin every production path at a gating tier — a tier whose run is a check a pull request into `master` must
+pass, which the required-checks list under [`blizzard:ci`](./commands/packaging.md#blizzardci) names. A required check a
+pull request skips by condition passes without running, so a tier that runs only on some pull requests — the store
+baseline, the upgrade rehearsal — gates only those. A path only a method no pull request requires drives is unpinned,
+whatever that method shows. This rule is the one home of the term *gating tier*; every other use cites it.
 
-**Why.** `blizzard:journey` gates no PR and no push, so a path covered only there can be deleted with every merge gate
-green.
+**Why.** A manual exercise, the local-only `blizzard:winter-binding`, and a scheduled-only run such as
+`blizzard:postgres-uow-concurrency` gate no pull request, so a path covered only there can be deleted with every
+required check green.
 
 **Detect.** A config key read from the operator's toml and dropped before its consumer changes nothing any tier can see.
 `tests/guards/test_config_keys_reach_a_gating_tier.py` is the floor for the config-key half — every key of every
 operator-written config dataclass, nested blocks included, must be named by a gating-tier test, and the guard's own
-inventory is at [`./commands.md`](./commands/test-tiers/unit.md#blizzardunit-test). Naming a key is weaker than pinning
-its threading, which `tests/unit/runner/test_loop_build.py` does case by case for the keys it covers.
+inventory is at [`./commands/test-tiers/unit.md`](./commands/test-tiers/unit.md#blizzardunit-test). Naming a key is
+weaker than pinning its threading, which `tests/unit/runner/test_loop_build.py` does case by case for the keys it
+covers.
 
 **Do.** Where production takes one route and the gating tests drive a test-convenient other route, extend a gating case
-onto the production route rather than trusting the upper tier.
+onto the production route rather than trusting a method no pull request requires.
 
-**Don't.** A config key — say a new `[queue]` knob — whose only test is an upper-tier browser scenario watching the
-board: the gate never runs it, so the key can stop reaching FILL with every merge gate green.
+**Don't.** A config key — say a new `[queue]` knob — whose only proof is a `blizzard:manual-hub` exercise of the running
+hub: no pull request runs it, so the key can stop reaching FILL with every required check green.
 
 ## Plan against the claims a change falsifies (`bzh:falsified-claims-grep`)
 
@@ -127,8 +135,9 @@ the home `bzh:one-prose-home` assigns a domain concept — with two placements t
 
 The same change also owes the pin: a newly declared behavior is a production path, and
 `bzh:gating-tier-pins-production-paths` already obliges every production path onto a gating tier. This rule adds only
-that the planning line below carries that case alongside the statement's home — the standard itself stays owned where it
-is.
+that the planning line below carries the pin alongside the statement's home — the claim a gating-tier test must observe
+and the tier it lands at, or the existing case when one already pins it. Which new cases observe the claim is the
+builder's to choose; the standard itself stays owned where it is.
 
 **Why.** The domain hub concedes that code is current where the two disagree, so absent this rule a surface the code
 grows and the model never claims trips no check and is found only by a standing sweep, a year late and without the
@@ -177,8 +186,9 @@ A second signature, once the statement itself lands: the branch, default, or war
 assertion that would fail were the branch deleted or the warning's trigger inverted — `bzh:mutation-review-selection`'s
 own litmus, applied to this rule's obligation rather than assumed satisfied by the statement's presence.
 
-**Do.** One planning line per surface, naming the statement, its home, and the case that pins it, so the harness hunk is
-planned rather than remembered:
+**Do.** One planning line per surface, naming the statement, its home, and its pin — the existing case where one already
+pins it, as in each line below, else the claim and tier a new case owes — so the harness hunk is planned rather than
+remembered:
 
 ```text
 owes: `retries:` omitted → blizzard-context:/domain/graphs/nodes.md's retries facet states the runner's own default

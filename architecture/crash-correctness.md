@@ -2,7 +2,7 @@
 
 Blizzard promises that `kill -9` at every step boundary is **a tested operation, not a hope**. That promise imposes four
 requirements on daemon code — built in from the first commit, because each is cheap on day one and expensive to
-retrofit. Crash correctness is an orthogonal dimension, not a fifth test tier
+retrofit. Crash correctness is an orthogonal dimension, not a test tier of its own
 ([../verification/blizzard.md](../verification/blizzard.md)): the requirements below are *architecture*; the kill-9
 sweep that exercises them is a verification method (`blizzard:crash-sweep`) in the matrix. Beside the four stands one
 recording rule, `bzh:recorded-crash-exemption`, for the durable writes the sweep does not arm. Each rule follows the

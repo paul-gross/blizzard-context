@@ -51,7 +51,8 @@ Where a command already judges the same question, it owns that judgement and thi
 - What the method cannot see is out of range here;
   [`../verification/blizzard/commands/mutation.md`](../verification/blizzard/commands/mutation.md) states that reach,
   and a production path pinned only above `unit` is `bzh:gating-tier-pins-production-paths`'s, judged per change.
-- Whether a test that already asserts something earns its place is out of range here.
+- Whether a test that already asserts something earns its place is `bzh:test-earns-its-place`'s
+  ([`../verification/blizzard/test-weight.md`](../verification/blizzard/test-weight.md)), out of range here.
 
 ## Measurement
 
