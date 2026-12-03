@@ -13,17 +13,19 @@ A row holds the id and its command. Its detail — what the command runs, assert
 to every command's detail by the question a reader arrives with. Beside that detail, `./blizzard/` holds one file per
 reader question:
 
-| Spoke                                                         | Read when…                                                                                                                    |
-| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| [`tier-rules.md`](./blizzard/tier-rules.md)                   | Choosing the proof a change owes, writing a test or store helper, managing test resources, or diagnosing a test guard refusal |
-| [`service-tests.md`](./blizzard/service-tests.md)             | Writing or reviewing a Playwright service spec — fixtures, clients, isolation, waits, state, and profiles                     |
-| [`markers.md`](./blizzard/markers.md)                         | A row carries a **Gap** marker, or its method does not exist yet                                                              |
-| [`evidence.md`](./blizzard/evidence.md)                       | Judging whether a green run pins the behavior its name claims, or planning the claims a change owes                           |
-| [`mutation-survivors.md`](./blizzard/mutation-survivors.md)   | A `blizzard:mutation` run reported survivors — sorting each into its remedy, and when one may be suppressed                   |
-| [`companion-changes.md`](./blizzard/companion-changes.md)     | A hub↔runner wire surface changed — it owes a companion landing                                                               |
-| [`pre-release.md`](./blizzard/pre-release.md)                 | Before pushing or reproducing a red CI job — which rows a fleet node runs, and the sweeps no local gate reaches               |
-| [`acceptance-criteria.md`](./blizzard/acceptance-criteria.md) | Which method proves which MVP acceptance criterion                                                                            |
-| [`gaps.md`](./blizzard/gaps.md)                               | Adding a tier, a store migration, or a keyed column, or closing, narrowing, or extending a listed gap                         |
+| Spoke                                                         | Read when…                                                                                                      |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| [`test-placement.md`](./blizzard/test-placement.md)           | Choosing the tier a test goes at                                                                                |
+| [`tier-rules.md`](./blizzard/tier-rules.md)                   | Writing a test or store helper, managing test resources, or diagnosing a test guard refusal                     |
+| [`service-tests.md`](./blizzard/service-tests.md)             | Writing or reviewing a Playwright service spec — fixtures, clients, isolation, waits, state, and profiles       |
+| [`markers.md`](./blizzard/markers.md)                         | A manual method carries a **Gap** note, or the method a change needs does not exist yet                         |
+| [`evidence.md`](./blizzard/evidence.md)                       | Judging whether a green run pins the behavior its name claims, or planning the claims a change owes             |
+| [`test-weight.md`](./blizzard/test-weight.md)                 | Judging whether a test earns its place — reviewing a change's tests for weight, or pruning a suite              |
+| [`mutation-survivors.md`](./blizzard/mutation-survivors.md)   | A `blizzard:mutation` run reported survivors — sorting each into its remedy, and when one may be suppressed     |
+| [`companion-changes.md`](./blizzard/companion-changes.md)     | A hub↔runner wire surface changed — it owes a companion landing                                                 |
+| [`pre-release.md`](./blizzard/pre-release.md)                 | Before pushing or reproducing a red CI job — which rows a fleet node runs, and the sweeps no local gate reaches |
+| [`acceptance-criteria.md`](./blizzard/acceptance-criteria.md) | Which method proves which MVP acceptance criterion                                                              |
+| [`gaps.md`](./blizzard/gaps.md)                               | Adding a tier, a store migration, or a keyed column, or closing, narrowing, or extending a listed gap           |
 
 ## Commands
 

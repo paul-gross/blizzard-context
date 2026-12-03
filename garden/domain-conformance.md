@@ -42,7 +42,8 @@ and the code implementing them, so a spoke added under a hub is in its slug's gr
 [`../domain/`](../domain/index.md) and the tree beneath it declare every behavior this axis judges against, and a
 finding names the statement it contradicts.
 [`../verification/blizzard/evidence.md`](../verification/blizzard/evidence.md) governs the unpinned-invariant finding:
-`bzh:matrix-acceptance-criteria` and `bzh:mutation-review-selection` own what a declared behavior owes a test.
+`bzh:gating-tier-pins-production-paths` and `bzh:owed-claims-landed` own what a declared behavior owes a test, and
+`bzh:mutation-review-selection` whether the test that claims it pins it.
 
 This axis is the standing counterpart to the per-change planning rules `bzh:falsified-claims-grep` and
 `bzh:owed-claims-landed`, which hold one change, at the time it lands, to the claims it falsifies and the claims it

@@ -22,6 +22,30 @@ Playwright Test spec (`bzh:service-tests-in-playwright`). The mocks the upper ti
 Each pytest tier is a folder: `unit/` and `guards/` give the unit tier, `component/` the component tier
 (`bzh:mirrored-test-layout`). Service, UI and winter-binding tests sit where their own rules place them.
 
+## Where a test goes (`bzh:test-tier-placement`)
+
+**Rule.** Pin each behavior once, at the lowest tier that can observe it, and climb a tier only for an assertion the
+tier below cannot show. The [test-placement guide](./test-placement.md) names what each tier alone can show.
+
+**Why.** A behavior pinned at two tiers fails twice for one regression and is rewritten twice for one refactor, and a
+test climbed past the tier that could see its behavior pays the upper tier's cost for an assertion the lower one would
+have made.
+
+**Detect.** Ask of each assertion what this tier shows that the tier below could not; a case whose answer is nothing is
+placed too high, or repeats a lower case and is `bzh:test-earns-its-place`'s to prune.
+
+**Do.** The exemplar's permit pair:
+`exemplars/python/tests/unit/hub/domain/permits/test_service.py::test_a_repeated_request_surfaces_the_ports_refusal_and_another_project_is_its_own`
+pins the refusal with the service's ports faked, and
+`exemplars/python/tests/component/hub/api/test_permits.py::test_a_repeated_request_answers_409` pins only what the route
+adds — the status code the served app answers it with.
+
+**Don't.** A component case that migrates a store to assert the same refusal message the unit case already pins.
+
+**See also.** `bzh:test-earns-its-place` in [`./test-weight.md`](./test-weight.md) — whether a test, once placed, earns
+its place; `bzh:gating-tier-pins-production-paths` in [`./evidence.md`](./evidence.md) — which tiers count as pinning a
+production path at all.
+
 ## Hermetic by construction (`bzh:hermetic-by-construction`)
 
 **Rule.** A service or UI test never spends a real token and never touches the network: every seam a daemon under test
@@ -233,7 +257,9 @@ change adding a tenant route fails the tier until it adds the route's row and pr
 
 **Rule.** Write a new test that exercises a running hub, runner, or board from outside as a Playwright Test spec: daemon
 and fleet behavior under `tests/service/`, a browser scenario under `tests/ui/`. A full-stack scenario is a
-`tests/service/fleet/` spec, and one the browser drives is a `tests/ui/` spec. Unit and component tests stay pytest.
+`tests/service/fleet/` spec, and one the browser drives is a `tests/ui/` spec. Unit and component tests stay pytest, and
+so do the service cases whose subject is Python itself — the kinds
+[`./commands/test-tiers/service.md`](./commands/test-tiers/service.md#blizzardservice-test) names.
 
 **Why.** The shared hub, tenant-aware clients, event stream, runner-host and isolation fixtures give black-box behavior
 one coherent harness; every new pytest service case grows the older parallel harness the Playwright package replaces.
@@ -413,7 +439,7 @@ routes to settle it, since a `.ts`-only change to a reached component is in scop
 **Do.** The `wideViewport` and `narrowViewport` fixtures in `tests/harness/ui.ts` give any `blizzard:ui` spec a real
 ~390px page to assert against, and `web:shell-sweep` proves the real-Chromium layout claims jsdom cannot — the surfaces
 it covers and what each of its specs asserts are stated in
-[`./commands.md`](./commands/web/shell-sweep.md#webshell-sweep).
+[`./commands/web/shell-sweep.md`](./commands/web/shell-sweep.md#webshell-sweep).
 
 **Don't.** Treat a component with no narrow-width handling of its own as a defect to fix in place. It is a gap to close
 with a narrow-width proof in whichever narrow-width method fits the surface.

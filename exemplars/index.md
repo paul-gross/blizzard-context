@@ -72,7 +72,9 @@ Under `blizzard/exemplars/web/`.
 ## Tests
 
 Under `blizzard/exemplars/python/tests/`, except the Playwright row, which is a live spec under `blizzard/tests/`. A new
-Playwright service spec also follows the [service-test rulebook](../verification/blizzard/service-tests.md).
+Playwright service spec also follows the [service-test rulebook](../verification/blizzard/service-tests.md). Which tier
+a test goes at is the [test-placement guide](../verification/blizzard/test-placement.md)'s, and whether it earns its
+place `bzh:test-earns-its-place`'s ([test-weight.md](../verification/blizzard/test-weight.md)).
 
 | Exemplar                                                  | Copy it when you are…                                            |
 | --------------------------------------------------------- | ---------------------------------------------------------------- |

@@ -107,8 +107,8 @@ equivalent:      `count > 0` → `count >= 0` where zero was rejected by the gua
   this rule's Detect clause runs mechanically.
 - `bzh:case-pins-its-own-name` in [`./evidence.md`](./evidence.md) — the guard that fails a Weak assertion closed by a
   copied body.
-- `bzh:gating-tier-pins-production-paths` in [`./evidence.md`](./evidence.md) — why an Unreached remedy lands at a
-  gating tier and not above it.
+- `bzh:gating-tier-pins-production-paths` in [`./evidence.md`](./evidence.md) — what counts as the gating tier an
+  Unreached remedy's case lands at.
 - `bzh:matrix-command-mutation` in [`./commands/mutation.md`](./commands/mutation.md) — what the detector runs, writes,
   and cannot see.
 - [`../../garden/mutation-testing.md`](../../garden/mutation-testing.md) — the standing pass that applies this rule

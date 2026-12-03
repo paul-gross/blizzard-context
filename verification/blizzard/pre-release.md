@@ -1,7 +1,8 @@
 # The by-hand sweeps before release (`bzh:matrix-pre-release`)
 
 A local gate cannot reach every surface. This file owns what stands in for the ones it leaves unchecked; which tiers
-`blizzard:gate` cannot run is stated in its own row at [`./commands.md`](./commands/packaging.md#blizzardgate).
+`blizzard:gate` cannot run is stated in its own row at
+[`./commands/packaging.md`](./commands/packaging.md#blizzardgate).
 
 ## Reproduce a CI job with its local command (`bzh:ci-job-local-command`)
 
