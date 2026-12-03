@@ -102,12 +102,22 @@ The job `upper-tiers / ui (blizzard:ui)` runs on every pull request's full suite
   third scope left unlinked. Proves the dialog offers only the related set, with the unlinked scope and the mint escape
   hatch both absent; that the never-swept note shows and the delta radio is disabled; that submitting on the linked
   scope lands the run against it, read back from the hub; and that the confirmation names a real `ch_`-prefixed chunk
-  id, links to `/p/default/board/chunk/<id>`, renders no board of its own, and closes back to the routines list.
+  id, links to the unlensed `/board/chunk/<id>` — the garden stays on All on a tenant of one project — renders no board
+  of its own, and closes back to the routines list.
 - `tests/ui/actions/gardening-cadences.spec.ts` — on a controlled clock, creates a cadence and a chore, checks waiting
   and stopped errands and missing-scope attention, and advances time to check the next moments. The disabled flag is
   visible: the cadence is kept but mints nothing.
-- `tests/ui/gardening-doorway.spec.ts` — mobile project cards open the selected gardening lens and browser Back returns
-  to the doorway.
+- `tests/ui/actions/gardening-all-projects.spec.ts` — `test_gardening_all_projects_browser`. The Gardening area on All,
+  on the `actions` hub, over two projects holding same-slug scopes, routines and cadences, an operator proposal each,
+  and a run each whose findings the `fleet` runner delivers. A bare `/gardening` stays on All and opens Proposals with
+  both projects' records; the Scopes tab opens the selected project's scope by its project-qualified route; a cadence's
+  chore link opens the routine of its own project; the Runs and Findings tabs list both projects' records and open one
+  in place; choosing a routine in the findings filter narrows the read through `?project=` to the routine's project and
+  leaves the scope filter that project's scopes alone; on All every proposal, scope, cadence, routine, run and finding
+  row, and each detail header, carries its own project's labelled swatch, rows their tint, as do the findings routine
+  and scope options and the chosen routine's trigger, and under a lens none does — no row, open record's header, filter
+  option or chosen trigger; the routine's graph link, the tenant's, carries no marker; a lens switch keeps the tab,
+  drops the record and narrows every tab; and no `/api` request fails.
 - `tests/ui/host-verified-origin.spec.ts` — host detail links the first declared origin matching the board's hostname,
   with no requests to the declared origins' `/api/health` paths observed.
 - `tests/ui/runner-settings.spec.ts` — on a stepped runner host with auth off, the runner panel's Settings tab edits

@@ -132,7 +132,8 @@ as written.
 **Detect.**
 
 - A `fleet` or hub module other than `core/project-lens.ts` reading `/p/`, `paramMap`, or the router URL to find the
-  project.
+  project — a garden record's own project qualifier in its route (`/gardening/{tab}/{project}/{slug}`) is the record's
+  address, not the lens, and is read from its route param.
 - An import of `core/project-lens` from under `projects/fleet/`.
 - A lensed read whose query key omits the project — not built through `lensedKey` — so two lenses share a cache entry.
 - An absolute in-app `routerLink` in a view the scope covers that does not pass through `appLink` or `appPath`.

@@ -201,8 +201,11 @@ on All.
 - **A view the lens does not touch shows the whole tenant.** The tenant's graph library, its members, its secrets, its
   forges, credentials and urgencies, and its list of projects are the tenant's; through any lens their views show all of
   it, unchanged, and carry no note about the lens.
-- **Gardening is per project.** Through a project's lens, gardening is that project's scopes, routines, runs, findings,
-  and proposals; through All, it is a doorway into each project's garden, which a tenant with exactly one project skips.
-  A link to a gardening record that carries no lens opens the record through its own project's lens.
+- **Gardening records belong to a project, and All shows them all.** Through a project's lens, gardening is that
+  project's scopes, routines, cadences, runs, findings, and proposals; through All, every gardening tab lists the whole
+  tenant's, and a bare gardening link opens Proposals. A scope's, routine's or cadence's slug names a record only inside
+  its project, so on All such a record's link names the project too, and a link that names none opens the tab's list
+  with a notice, unless the tenant holds one project, where it can only mean that one. A run, a finding or a proposal
+  carries an id unique in the tenant and opens in place.
 - **An unknown project opens All.** A link naming a project the tenant does not hold opens the same view through All,
   with a notice.
