@@ -330,6 +330,9 @@ an authored graph with the shipped choices, a brisk poll cadence, and conflict a
   resulting single-parent landing and recorded revision.
 - `tests/service/fleet/delivery-pr-ci.spec.ts::test_pr_ci_bounces_a_dirty_conflict_back_to_build` routes `conflict`,
   with nothing merged.
+- `tests/service/fleet/delivery-pr-ci.spec.ts::test_pr_ci_bounces_an_unrebaseable_head_in_a_rebase_only_repository`
+  routes `conflict` for a base-merged head in a rebase-only repository well inside a day-long poll timeout, its
+  `delivery-findings` naming `unrebaseable`, the PR and the allowed methods, with nothing merged and main unchanged.
 - `tests/service/fleet/delivery-pr-ci.spec.ts::test_pr_ci_refuses_a_foreign_commit_on_the_head` routes `failure`, names
   the foreign commit in `delivery-findings/foreign-head`, and leaves main unchanged.
 - `tests/service/fleet/delivery-pr-ci.spec.ts::test_pr_ci_bounces_a_poll_timeout_back_to_build` proves timeout bounces

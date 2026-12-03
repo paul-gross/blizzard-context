@@ -53,10 +53,10 @@ worker node's judgement ([edges](../graphs/edges.md)).
   opens its change and waits as usual. An already-merged change associated with a park is recovered before no-code is
   considered. A PR reference for a no-code resolution is history, not an open landing wait. Mixed delivery records
   landing facts, revisions, events, and traces only for repositories actually merged.
-- **Conflict is a judged, authored outcome**, not an engine special case: a dirty repository is one of the action's own
-  outcome choices, routed to whatever edge the graph authors — a node that resolves the conflict, one that rebuilds, or
-  any other — and the markers already recorded stay durable, outliving the conflict for a later attempt to reconcile
-  against.
+- **Conflict is a judged, authored outcome**, not an engine special case: a dirty repository, or one whose head its
+  landing method cannot land, is one of the action's own outcome choices, routed to whatever edge the graph authors — a
+  node that resolves the conflict, one that rebuilds, or any other — and the markers already recorded stay durable,
+  outliving the conflict for a later attempt to reconcile against.
 - **Checks and empty results.** `merge-on-checks` and `fast-forward` check the actual candidate revision. A successful
   empty check read is not green by default: the first observation waits, and an empty read of the same revision after
   ten minutes escalates as missing checks. A different revision starts its own observation. A repository may explicitly
@@ -65,12 +65,22 @@ worker node's judgement ([edges](../graphs/edges.md)).
   observation still standing, it escalates as missing checks without claiming a later read confirmed the absence. A
   parked change remains a person's merge decision.
 - **Automatic method choice.** For GitHub `merge-on-checks`, the forge offers allowed methods in preference order: merge
-  commit, rebase-merge, then squash. A method-specific incompatibility permits trying the next allowed method;
-  exhaustion escalates with the allowed set and reasons. A behind change uses a rebase update when merge commits are
-  disabled. The updated head must be admitted and checked independently before landing: its checks must pass or be
-  neutral, or its successful empty check read must be permitted by `allow_no_ci`. Results from the prior head are not
-  reused. Rebase-merge and squash can produce a different landed revision, which is recorded without another
-  post-landing check. Repository method settings are distinct from adapter and credential capabilities.
+  commit, rebase-merge, then squash. A method-specific incompatibility permits trying the next allowed method — never
+  for an unlandable head, which bounces (below); exhaustion escalates with the allowed set and reasons. A behind change
+  uses a rebase update when merge commits are disabled. The updated head must be admitted and checked independently
+  before landing: its checks must pass or be neutral, or its successful empty check read must be permitted by
+  `allow_no_ci`. Results from the prior head are not reused. Rebase-merge and squash can produce a different landed
+  revision, which is recorded without another post-landing check. Repository method settings are distinct from adapter
+  and credential capabilities.
+- **An unlandable head bounces at once.** The first allowed method is the one the repository lands by, and no later
+  method stands in for it on a head it cannot land. When that method is rebase-merge and the forge reads the change as
+  not rebaseable — typically a head carrying merge commits — `merge-on-checks` answers `conflict` as soon as it reads
+  the change, without reading checks or waiting out the poll timeout; an unknown answer never bounces. A rebase-merge
+  the forge refuses as unrebaseable, the read having raced it, bounces the same way, after any repository already landed
+  in that pass. Both name the cause `unrebaseable`, the change, and the allowed methods in the findings. The findings of
+  a `merge-on-checks` bounce it judged — a dirty or unlandable head, a foreign head, failing checks — and of a poll
+  timeout whose final pass read the change name the repository's allowed merge methods, so a repair brings the branch up
+  to date by a method that lands; findings without them leave the repair to rebase, which every method lands.
 - **The policy is the repository's.** How a change lands is a fact about the repository it lands in: each repository
   record carries a landing policy, and the `land` action runs each repository's own. A policy is accepted only on a
   forge that offers its required capabilities. The policies are:
