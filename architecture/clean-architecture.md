@@ -163,8 +163,8 @@ graph, and each kind keeps its place:
 - **Typed driver contexts** — `LoopContext` and the store bundles it is assembled from — are taken only by the loop
   driver's providers (`bzh:narrow-seams`).
 - **Borrowed values** are lent into a scope by its opener, which alone closes them: the host config, the carrier's
-  clocks and client factory, the operator trace, a `WorkerSession`, the leaf inputs the host-free app lends each runner
-  child (its `RunnerConfig`, store connections and binding, clocks and hub clients).
+  clocks and client factory, the operator trace, a `WorkerSession`, and the host-free app's leaf inputs — the store
+  engine, clocks, tracing settings and hub clients lent to its process scope, and each runner child's `BuiltRunner`.
 - **Plain records** are values a provider reads, not services: `BuiltRunner`, `RunnerConfig`, the `RunnerCompose`
   options.
 
@@ -310,10 +310,13 @@ The runner host:
   `_register_bound` or a factory over the bound connections, and the area owning its ports aliases them onto it in that
   area's `register_runner_store_ports`.
 - `HostRunnerSet` (`runner/composition.py`) alone opens and closes runner children, one per start attempt; it is the one
-  registered service taking an `OwnedChild`, handed the process scope through `bind`, and resolves nothing through it. A
-  runner's identity client, spawner, harness sets and trace export are resources of its child, torn down in reverse
-  order. A child builds its roster entry, `RunnerProcess`, and what it is composed from (`RUNNER_EAGER`) as it opens,
-  and a served runner its route services (`_SERVED` in `runner/app.py`) as it is wired, so a bad entry fails the start.
+  registered service taking an `OwnedChild`, handed the process scope through `bind`, and resolves nothing through it.
+  It hands a runner's child, through `child_of`, only to the typed per-runner accessor `RunnerServices[T]`
+  (`runner/composition.py`), which resolves one fixed key from that child and yields `None` for a closing one; a host
+  pass reaches a runner's service only through such an accessor, never through a roster entry's fields. A runner's
+  identity client, spawner, harness sets and trace export are resources of its child, torn down in reverse order. A
+  child builds its roster entry, `RunnerProcess`, and what it is composed from (`RUNNER_EAGER`) as it opens, and a
+  served runner its route services (`_SERVED` in `runner/app.py`) as it is wired, so a bad entry fails the start.
 - What stays outside the container is lifecycle state: `HostProcess` holds the infrastructure scope and engine it owns;
   `LiveRunner` and `StartingRunner` hold a runner's entry, child, resume hooks and drivers. The roster
   `HostRunnerRoster` is the borrowed host-scope value the infrastructure opens with, and `HostAttachments` the
@@ -321,13 +324,14 @@ The runner host:
   infrastructure scope's resolver.
 - A host service that exists only on some hosts is registered as `T | None` on every graph the app serves from, and the
   route that reaches it refuses by name. An app built without a host root serves from `open_host_free`, which opens a
-  runner child per served runner over leaf inputs only — its `BuiltRunner`, the store engine when it has one, clocks and
-  hub clients — and composes it from the hosted child's area registrations. Over no engine, each store-backed area
-  declares its keys through its own `register_store_free`; an area whose host-only inputs it is not lent declares them
-  through its own `register_host_free`, as an owned `unsupplied` factory a test can replace, or registers the default
-  the app has always served (an empty `HarnessRegistry`, the always-built `SelfTestService`). An unsupplied service
-  answers `503` through `ServiceAbsent`. A test substitutes a service by registry replacement before validation, through
-  the `overrides` hook, never by handing a prebuilt service in.
+  runner child per served runner over leaf inputs only — the store engine when it has one, clocks, tracing settings and
+  hub clients lent to its process scope, and the child's own `BuiltRunner`, from which its store binding is built — and
+  composes it from the hosted child's area registrations. Over no engine, each store-backed area declares its keys
+  through its own `register_store_free`; an area whose host-only inputs it is not lent declares them through its own
+  `register_host_free`, as an owned `unsupplied` factory a test can replace, or registers a default where a route serves
+  without the host input (an empty `HarnessRegistry`, a `SelfTestService` reading its results store when it has one). An
+  unsupplied service answers `503` through `ServiceAbsent`. A test substitutes a service by registry replacement before
+  validation, through the `overrides` hook, never by handing a prebuilt service in.
 - A host-root route takes its services through `FromDishka[...]` under `@inject_sync` from the host's process scope
   (`host_request`); a `/runners/{id}` route from its runner's child (`bind_runner`). A host route reporting per runner
   takes `ServedRunners`. `app.state` holds only the classified lifecycle and bridge slots, read only by the bridge
