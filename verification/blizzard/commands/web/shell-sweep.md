@@ -171,21 +171,25 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   `table-layout: fixed`/`overflow-wrap: anywhere` from their respective `routine-panel.css` rules, which lets a long
   hash push the table past its section. The record's lifecycle state renders as a kit label — retired in `--red` at
   every swept width, enabled in `--cyan` at 1280px and 390px. Gardening sits in the hub's mobile bottom tab bar, so the
-  narrow widths bind (`bzh:narrow-viewport-tier-rule`).
+  narrow widths bind (`bzh:narrow-viewport-tier-rule`). On All with several projects the record header leads with its
+  project's swatch, named for the project and on screen at 1280px, 390px, and 320px, and no swatch renders without a
+  marker.
 - `scope-panel.shell-sweep.spec.ts` covers the gardening tab's scope panel (`FleetScopePanel`), stood up alone with
   `canEdit` on so the description editor and the retire action both render, and with a related-routines list whose
   second entry is a long hyphenated routine name. At 1280px, 390px, and 320px the description input and the retire
   action must both be present, the panel's own `scrollWidth` must stay within its `clientWidth`, and the
   related-routines list's must too, with no page error. Gardening sits in the hub's mobile bottom tab bar, so the narrow
-  widths bind (`bzh:narrow-viewport-tier-rule`).
+  widths bind (`bzh:narrow-viewport-tier-rule`). With a project marker the header leads with the project's swatch, named
+  for the project and on screen with no header overflow at 1280px, 390px, and 320px, and none without one.
 - `cadence-panel.shell-sweep.spec.ts` covers the gardening tab's cadence panel (`FleetCadencePanel`), stood up alone
   with `canEdit` on and a chore whose routine slug and scope list are long. At 1280px and 390px the facts, the attention
   list, and each chore must genuinely stack — distinct `top`s — with its one next moment listed, no horizontal overflow
   of the panel, a chore, or the attention list, each errands table kept inside the panel, the Retire action on screen,
   and no page error. It also opens the chore edit dialog on the long-routine chore: neither the form nor its urgency
   trigger may overflow the dialog, and at 390px and 320px in "chosen" scopes mode every scope checkbox, long slugs
-  included, renders inside the dialog with no overflow. Gardening sits in the hub's mobile bottom tab bar, so the narrow
-  width binds (`bzh:narrow-viewport-tier-rule`).
+  included, renders inside the dialog with no overflow. With a project marker the header leads with the project's
+  swatch, named for the project, with no header overflow at 1280px, 390px, and 320px, and none without one. Gardening
+  sits in the hub's mobile bottom tab bar, so the narrow width binds (`bzh:narrow-viewport-tier-rule`).
 - `setup-config.shell-sweep.spec.ts` covers the Setup config surfaces' two layouts, mounting the presentational
   `ConfigRecordPanel` and `ConfigMaster` directly with the inputs each layout receives. At 1280px the detail must carry
   its write controls and no CLI command, and the list must offer New. At 390px and 320px the detail must render none of
@@ -222,7 +226,9 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   horizontal overflow. At 1280px after selection the list and the detail column scroll independently within their
   bounded panes. At 1280px, 390px, and 320px a retired and a blocked routine row each carry a `--red` kit label. Proven
   able to fail by dropping the `.kmd-pane--hidden` rule from `kit-master-detail.css`. Gardening sits in the hub's mobile
-  bottom tab bar, so the narrow widths bind (`bzh:narrow-viewport-tier-rule`).
+  bottom tab bar, so the narrow widths bind (`bzh:narrow-viewport-tier-rule`). Mounted as a list, a project-marked
+  routine row carries its project's labelled swatch and a tint genuinely different from an unmarked row's, the unmarked
+  row neither, and no row overflows, at 1280px, 390px, and 320px.
 - `graph-detail.shell-sweep.spec.ts` covers `GraphDetailLifecycle`, mounted directly with plain inputs. Its action-error
   line and entry line must genuinely stack with a real gap, proving `graph-detail-lifecycle.css`'s `:host` flex column
   supplies spacing within the container's single flex slot; proven able to fail by setting that `:host`'s `gap` to `0`.
@@ -258,7 +264,9 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   pointer, focus, and DOM-relationship claims jsdom cannot make.
 - `kit-select.shell-sweep.spec.ts` covers `KitSelect`'s popup: at 390px a long list stays height-capped and scrollable
   without squeezing its options, keyboard focus scrolls the last option into view, and a short list keeps its natural
-  height without scrolling.
+  height without scrolling. An option carrying a swatch colour draws its labelled swatch in the open list at 390px,
+  inside the option's box, and a chosen one draws it on the trigger within the viewport; a swatch-less option draws
+  none.
 - `kit-option-group.shell-sweep.spec.ts` covers `KitOptionGroup` as one native same-name radio group: real `ArrowDown`
   and `ArrowUp` move the check and set the bound form value, and a disabled group cannot take focus.
 - `kit-form-chrome.shell-sweep.spec.ts` covers `KitForm`, `KitField`, `KitNumberInput`, and `KitOrDefault` composed:
@@ -290,14 +298,19 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   horizontal overflow of the delta itself; proven able to fail by forcing `run-delta.css`'s `.rd-groups`
   `flex-direction` to `row`. It also mounts populated proposal Markdown and finding Note panels at 1800px, 390px, and
   320px, asserting each reading box fills its available width up to 1200px without horizontal overflow. Gardening sits
-  in the hub's mobile bottom tab bar, so the narrow widths bind (`bzh:narrow-viewport-tier-rule`).
+  in the hub's mobile bottom tab bar, so the narrow widths bind (`bzh:narrow-viewport-tier-rule`). A project-marked
+  `FleetRunList` row carries its project's labelled swatch and a tint genuinely different from an unmarked row's, the
+  unmarked row neither, with no row overflowing, and `FleetRunDelta` leads its header with the project's swatch while
+  given a marker and none without one, at 1280px, 390px, and 320px.
 - `gardening-proposals-page.shell-sweep.spec.ts` covers the garden proposal docket container's `.gp-layout`
   list-beside-panel split — its `fleet-kit-master-detail` host: the list and panel sit side by side at 1280px; at 740px,
   700px, 390px, and 320px the bare route shows only the docket, while a selected route shows only the detail and a
   visible Back control that returns to the docket, with no horizontal overflow. The evidence-row locus
   (`.pp-finding-locus`) has `scrollWidth` within the panel's `clientWidth` for a long, unbroken path at 390px; wrapping
   is not measured and the panel is hidden on that bare route. A selected proposal with no findings has no evidence
-  element and `.gp-layout` does not overflow horizontally.
+  element and `.gp-layout` does not overflow horizontally. Over a tenant of two projects, at 1280px and 390px, each
+  proposal row carries its own project's labelled swatch and a tint, the open proposal's header carries its swatch, and
+  the routine filter's options each carry their project's swatch; on a tenant of one project none renders.
 - `gardening-proposal-pass-dialog.shell-sweep.spec.ts` covers the Pass dialog's own view, mounted directly with plain
   inputs: at 390px and 1024px the footer's Cancel/Pass buttons must genuinely sit side by side, with the submit button's
   right edge inside the dialog panel.
@@ -310,8 +323,9 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   `gone`-flagged row must carry a genuinely different computed `background-color` from a plain row, while its
   `border-left-color` must equal the plain row's, since the left edge belongs to selection alone — computed-style claims
   no viewport width changes, since jsdom would accept the `fl-body--gone` class name without ever evaluating it against
-  `finding-list.css`. Gardening sits in the hub's mobile bottom tab bar, so the narrow widths bind
-  (`bzh:narrow-viewport-tier-rule`).
+  `finding-list.css`. A project-marked row carries its project's labelled swatch and a tint genuinely different from an
+  unmarked row's, the unmarked row neither, with no row overflowing, at 1280px, 390px, and 320px. Gardening sits in the
+  hub's mobile bottom tab bar, so the narrow widths bind (`bzh:narrow-viewport-tier-rule`).
 - `gardening-finding-triage-dialog.shell-sweep.spec.ts` covers the findings triage bulk-action dialog's own view,
   mounted over a real form, once per verb that carries a distinct field shape. At 1400px, 390px, and 320px the resolve
   verb's note field must render without overflowing the dialog panel, the `supersede` verb's note field must render
@@ -349,8 +363,10 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   inner element, at 800px and at 390px/320px (`bzh:narrow-viewport-tier-rule`): the default keeps its `6px 8px` padding,
   bottom hairline, left edge and `--surface-selected` background, while `bare` draws no padding, border or background
   selected or hovered, and a flex rule on the host lays the projected children on one line with the host's gap. The
-  active default row is outlined only while the list has keyboard focus, and an active bare row never is. Proven able to
-  fail by deleting the bare rule's layout inheritance, and by removing the active row's outline.
+  active default row is outlined only while the list has keyboard focus, and an active bare row never is. A row given a
+  project colour, default or `bare`, paints the project's tint at each surface state (resting, hovered, selected) at
+  390px. Proven able to fail by deleting the bare rule's layout inheritance, by removing the active row's outline, and
+  by dropping the tinted rules.
 - `kit-combobox.shell-sweep.spec.ts` covers the zone picker's keyboard model in real Chromium input at 390px, over a
   `[formField]`-bound `KitCombobox`: typing filters the options by label, the arrows move the highlight, Enter picks it
   into the field, and Escape closes with the value unchanged. A stored value no option carries is listed first, marked
@@ -392,8 +408,11 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   visible above the detail panel, the list stays mounted but hidden, and Back restores the list's scroll position. A
   retired scope row carries a `--red` kit label inside the list at 1280px and 390px. On Cadences the flag-off line and a
   long-named cadence stay inside the list at 1280px, 390px, and 320px, and the list renders loading, then empty, at
-  1280px and 390px. Proven able to fail by dropping the `.kmd-pane--hidden` rule from `kit-master-detail.css`. Gardening
-  sits in the hub's mobile bottom tab bar, so the narrow widths bind (`bzh:narrow-viewport-tier-rule`).
+  1280px and 390px. Over a tenant of two projects, at 1280px, 390px, and 320px, each Scopes, Routines, Cadences, Runs,
+  and Findings row carries its own project's labelled swatch, differing in colour, and a tint, with no row or list
+  overflowing; on a tenant of one project none renders. Proven able to fail by dropping the `.kmd-pane--hidden` rule
+  from `kit-master-detail.css`. Gardening sits in the hub's mobile bottom tab bar, so the narrow widths bind
+  (`bzh:narrow-viewport-tier-rule`).
 - `chunk-detail-header.shell-sweep.spec.ts` covers the dock header's action row, mounted with every control live at once
   — a routed, pausable, deletable chunk with a long runner identity — at 800px (wider than any real dock share) and at
   390px/320px (`bzh:narrow-viewport-tier-rule`): neither the ⋮ `chunk-actions-menu` trigger nor the `detail-close`
@@ -438,7 +457,9 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   in its `markdown` format: at 1280px, 390px and 320px the rail and tick must sit beside both blocks, the Markdown
   paragraph's computed `white-space` must be `normal` rather than an inherited `pre-wrap`, the Summary label and the
   Timeline `h4` must share computed `text-transform`, `letter-spacing` and `font-size`, and nothing may overflow
-  horizontally. Proven able to fail by nesting the Markdown inside `.tx` in `kit-prose-block.html`.
+  horizontally. Proven able to fail by nesting the Markdown inside `.tx` in `kit-prose-block.html`. With a project
+  marker the header leads with the project's swatch, named for the project, with no header overflow, and none without
+  one.
 - `gardening-findings-filters.shell-sweep.spec.ts` covers the findings tab, which spans every routine and every scope:
   at 390px and 320px the four filter dropdowns (routine, scope, class, state) must render with no filter-label column
   and no horizontal overflow of `.gf-filters`, the finding list's first row must start within the first screen, and an
@@ -446,7 +467,11 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   from a bucket mixing two routines and two scopes must render its own routine and scope with no horizontal overflow of
   the row itself. Also checks a long, unbroken class name and `.fl-ref` share a line within 6px vertically; ellipsis is
   not measured — gardening sits in the hub's mobile bottom tab bar, so the narrow widths bind
-  (`bzh:narrow-viewport-tier-rule`).
+  (`bzh:narrow-viewport-tier-rule`). Over a tenant of two projects with same-named routines and scopes, at 1280px and
+  390px, each finding row carries its project's swatch and tint, each routine option its own project's swatch, the
+  chosen routine's trigger its swatch and a name ending in the project, and the scope filter then lists only that
+  project's scopes; on a tenant of one project nothing is marked — no row, no routine or scope option, and no chosen
+  routine's trigger.
 - `kit-master-detail.shell-sweep.spec.ts` covers the `KitMasterDetail` kit member's own collapse rule: at 1024px the
   detail pane's `left` must sit at or past the list pane's `right`, with the list pane's resolved width matching
   `--master-list-col`; at 390px and 320px the two panes must genuinely stack — a common `left` with distinct `top`s —
@@ -522,9 +547,6 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   palette chips horizontally bounded inside the dialog.
 - `project-link-panel.shell-sweep.spec.ts` covers the Setup project link panel at 1280px and 390px: a long override and
   its badge stay readable and bounded, link content keeps a readable width, and the panel never scrolls sideways.
-- `gardening-doorway.shell-sweep.spec.ts` covers the gardening doorway's project cards: at 1280px, 390px, and 320px the
-  card counts and the absence of horizontal overflow are checked, and every card's way in stays inside the viewport;
-  wrapping of long names and routine lists is not measured.
 - `side-nav.shell-sweep.spec.ts` covers the hub's desktop sidebar: expanded and collapsed it takes its declared widths,
   its brand block ends level with the header bar, the collapsed rail's label flyout shows beside a focused item and
   inside the viewport, and a switcher's panel opens beside the rail rather than over it.
