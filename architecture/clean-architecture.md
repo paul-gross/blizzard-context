@@ -163,7 +163,8 @@ graph, and each kind keeps its place:
 - **Typed driver contexts** — `LoopContext` and the store bundles it is assembled from — are taken only by the loop
   driver's providers (`bzh:narrow-seams`).
 - **Borrowed values** are lent into a scope by its opener, which alone closes them: the host config, the carrier's
-  clocks and client factory, the operator trace, a `WorkerSession`, the host-free app's `BorrowedRunner`.
+  clocks and client factory, the operator trace, a `WorkerSession`, the leaf inputs the host-free app lends each runner
+  child (its `RunnerConfig`, store connections and binding, clocks and hub clients).
 - **Plain records** are values a provider reads, not services: `BuiltRunner`, `RunnerConfig`, the `RunnerCompose`
   options.
 
@@ -194,6 +195,16 @@ each hub shape, each host shape, the host of one, and each selected command grap
 - **One adapter instance per port family.** No concrete adapter is the source of two owned registrations in one graph.
 - **Root registration.** No root in `PROCESS_ROOTS` but the edge registrar calls a registration verb.
 - **Edge-provider admission.** The edge registrar registers only a provider that takes an edge input or joins two areas.
+- **Service bundle.** No registered or context key is a field-only record holding two or more registered keys unless the
+  classification table names it, and no route or gate dependency returns such a record or tuple unless it is an
+  `@inject_sync` function whose every parameter is a `FromDishka` key, another such dependency, or a request value.
+  `RETIRED_LOCATOR_NAMES` matches the `retired-locators` ast-grep list.
+- **App-state slots.** Every `app.state.<slot>` that `runner/app.py` and `hub/app.py` assign, and that the bridge
+  modules `runner/api/wiring.py` and `hub/api/resolution.py` read, stands in a classified table of lifecycle and bridge
+  slots, and no slot is filled by `resolver.get(...)` of a registered key.
+- **Handler locator.** Under `hub/api/` and `runner/api/`, no `.resolver` access, no call to a function returning a
+  resolver type or `HubProcess`, and no read or write of the request's dishka container, outside the bridge functions
+  `process_request`, `request_scope`, `admit_tenant_scope`, `bind_runner` and `host_request`.
 - **Edit locality.** A service planted in an existing hub and runner area's `register`, with a consumer, passes every
   check through the unchanged root.
 
@@ -220,10 +231,12 @@ wiring, or a store, composition or guard module its path does not need.
   adapter named outside `runner/host_root.py` and its own package's `wiring.py`.
 - A hub store acquisition inside a registered provider or any wiring module, or outside `hub/cli/local_root.py` for an
   offline hub verb; `host`, `init` and `migrate` acquire it themselves, for the hosted start and the store move.
-- An engine opened under `runner/cli/` or in `runner/runtime.py` at a site the gate's shrink-only allowlist does not
-  list, or a listed site that no longer opens one.
+- An engine opened anywhere under `runner/cli/` or in `runner/runtime.py`: those read the store through a command root's
+  registered stores.
 - A module under `runner/hosting/`, or `runner/host_seeding.py`, importing `click` or `blizzard.runner.cli`.
-- A runner API module other than `runner/api/wiring.py` reading `app.state`, or a `runner/` module naming `HubProxy.of`.
+- A module anywhere under `runner/api/`, subpackages included, other than `runner/api/wiring.py` reading `app.state`;
+  under `hub/api/`, any module other than `hub/api/resolution.py` reading it; or a `runner/` module naming
+  `HubProxy.of`.
 
 The ast-grep rules in `blizzard/contracts/ast-grep/rules/` hold the boundary in source (`blizzard:structural-gate`):
 
@@ -279,10 +292,11 @@ The runner host:
   runner and `open_standalone_runner` a runner's child beneath it, which `runner tick` and the transcript verbs take
   apart to seed between them. The caller closes what it opened; a stand-in root adds its area through the
   infrastructure's `extend` hook.
-- Each area's `wiring.py` registers its own host and runner services, and `register_served` / `register_borrowed` its
-  share of the served and host-free graphs (`runner/hub/wiring.py`, `runner/leases/wiring.py`, `runner/status/wiring.py`
-  among them). `runner/throttle/wiring.py` is the reference: it aliases the floor-clear write onto the usage-limit `Ref`
-  and registers `SubscriptionFloorClearService`, or declares it absent.
+- Each area's `wiring.py` registers its own host and runner services, and its share of the served graph; the host-free
+  graph composes the same area registrations, with `register_store_free` / `register_host_free` declaring what it is
+  lent no input for (`runner/hub/wiring.py`, `runner/leases/wiring.py`, `runner/status/wiring.py` among them).
+  `runner/throttle/wiring.py` is the reference: it aliases the floor-clear write onto the usage-limit `Ref` and
+  registers `SubscriptionFloorClearService`, or declares it absent.
 - `runner/edge_wiring.py` is the edge registrar, a permanent composition root: it registers the edge providers, which
   live in `runner/composition.py` — those that read a `BuiltRunner`, its `RunnerConfig`, the `HostConfig` or the
   `RunnerCompose` options, build a client, a thread pool or the harnesses, or join two areas' types — through the one
@@ -306,13 +320,18 @@ The runner host:
   registered service naming the roots attached to it. A root outside the container resolves a host service from the
   infrastructure scope's resolver.
 - A host service that exists only on some hosts is registered as `T | None` on every graph the app serves from, and the
-  route that reaches it refuses by name. An app built without a host root serves from `open_host_free`, which lends what
-  the app is handed and declares absent only the rest, and opens a runner child per served runner over its
-  `BorrowedRunner`; an absent service answers `503` through `ServiceAbsent`.
+  route that reaches it refuses by name. An app built without a host root serves from `open_host_free`, which opens a
+  runner child per served runner over leaf inputs only — its `BuiltRunner`, the store engine when it has one, clocks and
+  hub clients — and composes it from the hosted child's area registrations. Over no engine, each store-backed area
+  declares its keys through its own `register_store_free`; an area whose host-only inputs it is not lent declares them
+  through its own `register_host_free`, as an owned `unsupplied` factory a test can replace, or registers the default
+  the app has always served (an empty `HarnessRegistry`, the always-built `SelfTestService`). An unsupplied service
+  answers `503` through `ServiceAbsent`. A test substitutes a service by registry replacement before validation, through
+  the `overrides` hook, never by handing a prebuilt service in.
 - A host-root route takes its services through `FromDishka[...]` under `@inject_sync` from the host's process scope
   (`host_request`); a `/runners/{id}` route from its runner's child (`bind_runner`). A host route reporting per runner
-  takes `ServedRunners`. What the app holds outside the container reaches routes only through `runner/api/wiring.py`'s
-  read functions over `app.state`.
+  takes `ServedRunners`. `app.state` holds only the classified lifecycle and bridge slots, read only by the bridge
+  functions in `runner/api/wiring.py`; a middleware is handed the values it reads when the app is built.
 
 The CLI:
 

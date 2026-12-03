@@ -870,9 +870,9 @@ through `_HostRecordStore.apply` (`blizzard/src/blizzard/runner/store/internal/h
 against, its `host_workspace_facts` or `host_subscription_facts` lifecycle fact when it retires or enables, and its
 `host_setting_changes` row. A crash commits the whole write or none of it. These are **no-window** writes.
 
-The start's seed of the host file's `[[workspace]]` and `[[subscription]]` tables (`seed_record_tables`,
-`blizzard/src/blizzard/runner/composition.py`) writes one such transaction per table, under the store guard and before
-any runner is built. Its parts are independently harmless, so it too is **no-window**. A crash between two tables leaves
-some records seeded and the rest absent. The next start seeds only the ones still absent, since a seed skips any key the
-store holds, retired or not. No derived cross-fact invariant is introduced: a record's state is its newest fact, read
-with the row. So no invariant-checker assertion is owed.
+The start's seed of the host file's `[[workspace]]` and `[[subscription]]` tables (`HostRecordSeed`,
+`blizzard/src/blizzard/runner/host_record_seed.py`) writes one such transaction per table, under the store guard and
+before any runner is built. Its parts are independently harmless, so it too is **no-window**. A crash between two tables
+leaves some records seeded and the rest absent. The next start seeds only the ones still absent, since a seed skips any
+key the store holds, retired or not. No derived cross-fact invariant is introduced: a record's state is its newest fact,
+read with the row. So no invariant-checker assertion is owed.
