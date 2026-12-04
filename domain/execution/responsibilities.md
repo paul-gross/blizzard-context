@@ -29,6 +29,11 @@ brake from the newest fact in its own stream — rule `bzh:facts-not-status`, ow
 [../../architecture/system-shape/store-facts.md](../../architecture/system-shape/store-facts.md). Whether the runner is
 retired derives the same way, from its newest lifecycle fact ([retirement.md](./retirement.md)).
 
+A runner reads online while its most recent contact falls within the hub's offline cutoff, and offline past it; a
+contact after it is a reconnect. The cutoff is a hub-wide setting an administrator changes, five minutes unless changed,
+and a change reaches every runner's next reading without a restart. A host's presence follows the same cutoff
+([hosts.md](./hosts.md)).
+
 The entry also reports its own capabilities: every coding-harness binding the runner can execute right now, one member
 per harness id, each carrying that harness's observed version, the tier ids it can resolve, and an availability state
 the runner computed about itself — a missing binary, an incompatible or unmapped configuration, an unknown harness

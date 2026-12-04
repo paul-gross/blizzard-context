@@ -26,6 +26,9 @@ A host is a record of its tenant at the hub, beside its runners:
   ([../tenancy.md](../tenancy.md) §Memberships and roles owns the rule).
 - **Its report is never refused.** The host describes itself on every contact, and the hub records what arrives; a name
   another live host holds is not recorded, and the host keeps the one it had.
+- **Its presence.** A host reads online while its most recent report falls within the hub's offline cutoff, and offline
+  past it, exactly as a runner does ([./responsibilities.md](./responsibilities.md)); a report after the cutoff is a
+  reconnect.
 
 A runner stands under at most one host. Adding a runner under a host — whether the host asks for it under its own
 credential or an operator asks from a session — gives it its id there, in the host's tenant. An existing runner can be
