@@ -1965,6 +1965,10 @@ def check_I(repo_root: Path, checkouts: dict[str, Path]) -> list[Finding]:
 # --------------------------------------------------------------------------
 
 
+#: The exemplar suite collects beside ``tests/``, so a citation of an exemplar test resolves like any other.
+EXEMPLAR_TEST_ROOTS = ("exemplars/python/tests/",)
+
+
 def _resolve_interpreter(blizzard_root: Path) -> list[str] | None:
     venv_python = blizzard_root / ".venv" / "bin" / "python"
     if venv_python.is_file():
@@ -1975,7 +1979,8 @@ def _resolve_interpreter(blizzard_root: Path) -> list[str] | None:
 
 
 def _collect(cmd_prefix: list[str], blizzard_root: Path, marker: str) -> list[str] | None:
-    cmd = cmd_prefix + ["-m", marker, "tests/", "--collect-only", "-q"]
+    roots = ["tests/"] + [root for root in EXEMPLAR_TEST_ROOTS if (blizzard_root / root).is_dir()]
+    cmd = cmd_prefix + ["-m", marker, *roots, "--collect-only", "-q"]
     try:
         result = subprocess.run(cmd, cwd=blizzard_root, capture_output=True, text=True, timeout=180)
     except (OSError, subprocess.TimeoutExpired):
