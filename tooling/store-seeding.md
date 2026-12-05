@@ -22,9 +22,9 @@ and runs from the sibling `blizzard-mock` worktree under its own venv, as `uv ru
 `$BZ_HUB_RUNTIME` and `$BZ_RUNNER_RUNTIME` are winter-injected service vars declared in
 `workspace:/.winter/config.toml`, not plain environment variables.
 
-Every verb except `scenario fleet` names its target store either as `--url <DSN>` (or `$DATABASE_URL`) or as
-`--dir <runtime dir>`, the sugar that reads the runtime config's `db_url`, defaulting to the directory's `data/hub.db`
-or `data/host.db`.
+The direct store-seeding verbs except `scenario fleet` name their target store either as `--url <DSN>` (or
+`$DATABASE_URL`) or as `--dir <runtime dir>`, the sugar that reads the runtime config's `db_url`, defaulting to the
+directory's `data/hub.db` or `data/host.db`.
 
 Run `uv run blizzard-mock-data reset --store hub --dir "$BZ_HUB_RUNTIME"` first whenever the store is not already
 known-clean.
@@ -65,8 +65,8 @@ Every row seeded into a runner store is stamped with its runner, as the runner's
 `runner_id` refuses a seeded row with none of those. Each outbox row takes its `seq` from the runner's lane in
 `outbox_counters`, advancing it in the same transaction. A hub store's `runner_id` columns are data, never stamped.
 
-Do not reach for `fixture list` or `fixture apply`: the named, versioned, cross-store scenario surface is still a stub,
-and `scenario board` and `scenario fleet` are the one-command preset surfaces that exist.
+`fixture apply` is not yet a general whole-world seeding surface: it currently applies shell configuration only.
+`scenario board` and `scenario fleet` remain the one-command preset surfaces for seeded worlds.
 
 ## Seeding an env whose daemons are up
 
