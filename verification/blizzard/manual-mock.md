@@ -287,6 +287,82 @@ do not destroy a fixture that existed before the exercise.
 **Passes when.** Every command exits successfully, the schema stdout is JSON only and matches `fixtures/schema.json`
 byte for byte, and no target is selected or initialized.
 
+### `blizzard-mock:manual-fixture-apply`
+
+**Surface.** File-based shell fixture check and apply against a real hub and mock forge, without a runner. This is not
+whole-world seeding. Secret values are write-only: existing names can be adopted, but their plaintext cannot be
+compared.
+
+**Setup.** Use the lease's private `$BLIZZARD_TMPDIR`, never a hosted hub, another env, or a host runtime. From the
+feature env's `blizzard-mock` worktree, with its dependencies and sibling `blizzard` synced, set `WINTER_SOURCE` to the
+workspace root containing the committed winter CLI and installed process-compose extension. The harness mints and
+provisions its own workspace, initializes its hub, starts only `work/forge` and `work/hub`, waits for their health, and
+publishes their ephemeral ports to `winter env work --resolve`. It tears down its own services when the subshell exits:
+
+```bash
+export WINTER_SOURCE=/absolute/path/to/workspace
+cat > "$BLIZZARD_TMPDIR/fixture-apply-manual.py" <<'PY'
+import os
+import shutil
+import subprocess
+from pathlib import Path
+from tests.support.fixture_apply_environment import FixtureApplyEnvironment
+
+mock = Path.cwd()
+scratch = Path(os.environ["BLIZZARD_TMPDIR"]) / "fixture-apply-manual"
+with FixtureApplyEnvironment(
+    scratch, Path(os.environ["WINTER_SOURCE"]),
+    mock.parent / "blizzard" / ".venv" / "bin" / "blizzard-hub",
+    mock / ".venv/bin/blizzard-mock-forge",
+) as f:
+    with (f.layout.workspace / ".winter/config.toml").open("a") as config:
+        config.write('BZ_BASE_BRANCH = "main"\n')
+    shutil.copy(mock / "fixtures/env/shell.yaml", scratch / "shell.yaml")
+    env = {**f.env, "MOCK": str(mock), "SCRATCH": str(scratch)}
+    subprocess.run(["bash", "--noprofile", "--norc"], cwd=f.layout.workspace, env=env, check=True)
+PY
+PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}" uv run python "$BLIZZARD_TMPDIR/fixture-apply-manual.py"
+```
+
+Inside that shell, all fixture commands must run from the scratch workspace so `winter` resolves `work`, not the feature
+env. The Python script is a file rather than stdin, so the shell inherits the terminal. For a headless run, feed a
+prepared command script to the same invocation with `< "$BLIZZARD_TMPDIR/commands.sh"`; the harness remains active until
+that shell exits. Invoke the worktree CLI as `uv run --project "$MOCK" blizzard-mock-data`. Confirm both
+`curl --noproxy '*' -fsS "$BZ_HUB_URL/api/health"` and `curl --noproxy '*' -fsS "$BZ_FORGE_URL/healthz"` succeed, the
+runner runtime does not exist, and `$BZ_HUB_RUNTIME/fixtures/ledger.db` is absent.
+
+**Steps.** Retain commands, exit codes and sanitized observations. Read `/api/me` and use its first tenant's id in
+`X-Blizzard-Tenant` for independent `/api/config/export` reads. For example:
+
+```bash
+TENANT=$(curl --noproxy '*' -fsS "$BZ_HUB_URL/api/me" | python3 -c 'import json,sys; print(json.load(sys.stdin)["tenants"][0]["tenant_id"])')
+curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/config/export?version=3"
+"$MOCK/../blizzard/.venv/bin/blizzard" hub source list --hub-url "$BZ_HUB_URL" --tenant "$TENANT"
+"$MOCK/../blizzard/.venv/bin/blizzard" hub source get toy-api --hub-url "$BZ_HUB_URL" --tenant "$TENANT"
+"$MOCK/../blizzard/.venv/bin/blizzard" hub project get default --hub-url "$BZ_HUB_URL" --tenant "$TENANT"
+```
+
+The `get` calls apply after the first apply. Record the v3 export, the forge origins inventory under
+`$BZ_FORGE_REPOS_DIR`, and ledger absence or logical contents; do not retain secret values. Use the operator CLI reads
+to independently confirm source records and project links, including on the unchanged rerun.
+
+1. Run `uv run --project "$MOCK" blizzard-mock-data fixture --help`, then
+   `uv run --project "$MOCK" blizzard-mock-data fixture check "$SCRATCH/shell.yaml" --env work --report json`.
+   Independently reread all three state surfaces and confirm check changed none.
+2. Run `uv run --project "$MOCK" blizzard-mock-data fixture apply "$SCRATCH/shell.yaml" --env work`. Read the state
+   surfaces again, then repeat apply and confirm no writes or state changes.
+3. Change a declared work source `locator` in the scratch copy only. Run check and apply, using text and JSON reports;
+   each exits 3 and identifies `locator` as unreconciled. Independently confirm the held source was not changed.
+4. Restore the scratch copy from `"$MOCK/fixtures/env/shell.yaml"`. Apply it with `--prefix p1-`, then `--prefix p2-`,
+   both with `--env work`. Inspect the forge origins and hub export to confirm distinct prefixed repositories and links.
+   Confirm the runner runtime is still absent.
+
+**Passes when.** All checks above hold, first apply creates or adopts the declared shell, the second is unchanged, and
+the differing source remains untouched. Report any refusal or skipped observation rather than treating it as a pass.
+
+**Teardown.** Exit the subshell to stop only the harness-owned services. Remove only
+`"$BLIZZARD_TMPDIR/fixture-apply-manual"` and the setup script after retaining sanitized evidence.
+
 ### `blizzard-mock:manual-seeded-board`
 
 **Surface.** `blizzard-mock-data scenario board` (`tool:mock-data`, owned by
