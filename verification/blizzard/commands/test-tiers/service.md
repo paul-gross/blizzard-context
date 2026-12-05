@@ -416,8 +416,8 @@ shows `blizzard:ingested`, a worker held at a checkpoint shows `blizzard:in-prog
 stopped before any runner claims it has its marker cleared on the next pass. A hand-deleted label comes back only once
 the stack's clock has been advanced past the default full-pass floor (five intervals, 600 seconds), because the hub
 holds only in-memory probe state. A forge outage, stood in by the forge's own `unreachable` lever, since a process kill
-would wipe the forge's issue and label state, records one `forge-status-source-skipped` event naming the source id in
-`GET /api/events`, leaves chunk reads served, and the label is intact once the lever clears.
+would wipe this test's in-memory forge issue and label state, records one `forge-status-source-skipped` event naming the
+source id in `GET /api/events`, leaves chunk reads served, and the label is intact once the lever clears.
 
 **The exported events**
 (`tests/service/fleet/egress-events.spec.ts::test_the_exported_events_agree_with_the_hubs_own_counts`) runs on a fresh

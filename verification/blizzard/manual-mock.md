@@ -21,28 +21,248 @@ A plain shell needs that `source <(winter env <env>)` before `$BZ_HUB_RUNTIME` a
 
 ### `blizzard-mock:manual`
 
-**Surface.** The winter-wired mock forge (`tool:service-up`) fronting a fixture workspace's per-env bare origins — the
-daemons' own git truth, exercised out of process.
+**Surface.** The winter-wired mock forge (`tool:service-up`) and a separate forge with durable metadata, both fronting
+fixture origins and exercised over HTTP and real git.
 
-**Setup.** Mint a fixture at the path the forge reads,
-`$BZ_FORGE_REPOS_DIR = ${BLIZZARD_MOCK_SCRATCH_ROOT}/${WINTER_ENV}/origins`, then bring the stack up, running from the
-workspace root:
+**Setup.** From the workspace root, provision the assigned environment. The winter-wired smoke needs the fixture at the
+path its forge reads. Mint it only if absent; do not reset an existing fixture. Replace `bz3` with the assigned
+environment throughout this method if it differs.
 
 ```bash
-BLIZZARD_MOCK_SCRATCH_ROOT=/tmp/blizzard-mock/fixtures WINTER_ENV=alpha BLIZZARD_MOCK_WINTER_SOURCE="$PWD" sh -c 'cd alpha/blizzard-mock && uv run blizzard-mock-fixture mint --env alpha'
-winter service up alpha --wait
+WINTER_WORKSPACE="$PWD"
+winter provision bz3
+source <(winter env bz3)
+if [ ! -e "$BZ_FORGE_REPOS_DIR" ]; then
+  (cd bz3/blizzard-mock && BLIZZARD_MOCK_WINTER_SOURCE="$WINTER_WORKSPACE" \
+    uv run blizzard-mock-fixture mint --env bz3)
+fi
+winter service up bz3 --wait
+curl -fsS "http://localhost:$BZ_FORGE_PORT/healthz"
+curl -fsS "http://localhost:$BZ_FORGE_PORT/repos/blizzard/toy-api" \
+  | python3 -c 'import json,sys; assert json.load(sys.stdin)["default_branch"] == "main"'
 ```
 
-The mint names its winter source explicitly — `$BLIZZARD_MOCK_WINTER_SOURCE`, set to the workspace root — because the
-fixture never discovers one: without it the mint is winter-free (origins and an empty `workspace/`). Set it in the
-environment, as above, rather than passing `--winter-source $PWD` inside the `cd … && …` subshell, where `$PWD` expands
-after the `cd` and names the `blizzard-mock` checkout, which has no `tools/winter-cli`.
+The mint needs the workspace root explicitly: without a winter source it mints origins and an empty workspace. Leave any
+pre-existing fixture intact.
 
-**Passes when.** `curl -fs localhost:${BZ_FORGE_PORT:-4421}/healthz` returns `ok` and
-`curl -fs localhost:${BZ_FORGE_PORT:-4421}/repos/blizzard/toy-api` returns `200` with `"default_branch": "main"`.
+**Restart exercise.** From `bz3/blizzard-mock`, set `BLIZZARD_TMPDIR` to the lease's scratch directory. The following
+creates a new, winter-free fixture beneath it, launches only its own forge, and records the HTTP and git checks. It
+requires a free scratch path, and never sets `BZ_FORGE_RUNTIME` in the feature environment or its hub:
 
-**Teardown.** Leave services down afterwards with `winter service down alpha`, and remove the fixture with
-`blizzard-mock-fixture destroy --env alpha`.
+```bash
+cd bz3/blizzard-mock
+: "${BLIZZARD_TMPDIR:?set BLIZZARD_TMPDIR to the lease scratch directory}"
+export PROOF_ROOT
+PROOF_ROOT="$(mktemp -d "$BLIZZARD_TMPDIR/forge-proof.XXXXXXXX")"
+env -u BLIZZARD_MOCK_WINTER_SOURCE uv run blizzard-mock-fixture mint \
+  --env bz3 --scratch-root "$PROOF_ROOT/fixtures"
+uv run python - <<'PY'
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+import httpx2
+import jwt
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
+
+root = Path(os.environ["PROOF_ROOT"])
+origins = root / "fixtures/bz3/origins"
+bare = origins / "toy-api.git"
+env = {**os.environ, "BZ_FORGE_RUNTIME": str(root / "forge-runtime"),
+       "BZ_FORGE_REPOS_DIR": str(origins)}
+repo = "/".join(("blizzard", "toy-api"))
+base = f"/repos/{repo}"
+at = "2026-01-01T00:00:00Z"
+process = None
+url = ""
+log = (root / "forge.log").open("ab")
+
+def start(name):
+    global process, url
+    listening = root / name
+    process = subprocess.Popen(
+        [str(Path(sys.executable).with_name("blizzard-mock-forge")), "--host", "127.0.0.1",
+         "--port", "0", "--listening-file", str(listening)],
+        env=env, stdout=log, stderr=log,
+    )
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        if process.poll() is not None:
+            raise RuntimeError(f"forge exited {process.returncode}; see {root / 'forge.log'}")
+        if listening.exists():
+            url = listening.read_text().strip()
+            try:
+                if httpx2.get(url + "/healthz", timeout=1).is_success:
+                    print("started", process.pid, url, flush=True)
+                    return
+            except httpx2.TransportError:
+                pass
+        time.sleep(0.1)
+    raise RuntimeError(f"forge did not become healthy; see {root / 'forge.log'}")
+
+def request(method, path, body=None, status=200, headers=None):
+    response = httpx2.request(method, url + path, json=body, headers=headers, timeout=15)
+    assert response.status_code == status, (method, path, response.status_code, response.text)
+    return response
+
+def get(path, **kwargs):
+    return request("GET", path, **kwargs).json()
+
+def post(path, body=None, **kwargs):
+    return request("POST", path, body, **kwargs)
+
+def git(*args):
+    return subprocess.check_output(["git", "--git-dir", str(bare), *args], text=True).strip()
+
+def stop():
+    global process
+    process.kill()
+    code = process.wait(timeout=10)
+    print("killed", process.pid, "exit", code, flush=True)
+    assert code < 0
+    process = None
+
+def pull(key, branch, state):
+    return {"op": "pull", "key": key, "repo": repo, "branch": branch, "base": "main",
+            "title": key, "body": "", "author": "alice", "at": at, "state": state,
+            "commits": [{"message": key, "author": "alice", "at": at,
+                         "files": {key + ".txt": key}}]}
+
+issue = {"op": "issue", "key": "issue", "repo": repo, "title": "Persistent issue",
+         "body": "Details", "labels": ["ready"], "author": "alice", "at": at, "state": "open"}
+merged = pull("merged", "proof-merged", "merged")
+opened = pull("open", "proof-open", "open")
+
+try:
+    start("listening-1")
+    seeded = post("/_seed/batch", {"items": [
+        {"op": "label", "repo": repo, "name": "ready", "color": "abcdef"},
+        issue, {"op": "comment", "issue_key": "issue", "author": "alice", "at": at, "body": "Seeded"},
+        merged, opened,
+    ]}).json()["results"]
+    numbers = {item["key"]: item["number"] for item in seeded if "number" in item}
+    print("seed results", json.dumps(seeded), flush=True)
+    n, m, p = numbers["issue"], numbers["merged"], numbers["open"]
+    post(f"{base}/issues/{n}/comments", {"body": "Ordinary comment"}, status=201)
+    post("/_levers/checks_pending", {"repo": repo, "number": p})
+    post("/_levers/ref_checks", {"repo": repo, "ref": "main",
+         "checks": [{"name": "persisted-check", "status": "success"}]})
+    post("/_levers/ref_statuses", {"repo": repo, "ref": "main", "statuses": [
+        {"context": "ci", "state": "success"}, {"context": "lint", "state": "pending"}]})
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    public = key.public_key().public_bytes(serialization.Encoding.PEM,
+                                           serialization.PublicFormat.SubjectPublicKeyInfo).decode()
+    post("/_levers/register_app", {"app_id": 4242, "public_key": public})
+    post("/_levers/register_installation", {"app_id": 4242, "installation_id": 77,
+         "repositories": [repo], "permissions": {"metadata": "read", "contents": "read"}})
+    now = int(time.time())
+    app_token = jwt.encode({"iss": "4242", "iat": now - 30, "exp": now + 540}, key, algorithm="RS256")
+    app_headers = {"Authorization": f"Bearer {app_token}"}
+    installation = get("/app/installations/77", headers=app_headers)
+    token = post("/app/installations/77/access_tokens", {}, status=201, headers=app_headers).json()["token"]
+    post("/_levers/strict_tokens", {})
+    token_headers = {"Authorization": f"Bearer {token}"}
+    request("GET", base, headers=token_headers)
+    # Use an authenticated token with all route permissions for the comparison reads.
+    post("/_levers/register_token", {"token": "proof", "token_kind": "classic", "scopes": []})
+    headers = {"Authorization": "token proof"}
+    def world():
+        issue_view = get(f"{base}/issues/{n}", headers=headers)
+        comments = get(f"{base}/issues/{n}/comments", headers=headers)
+        open_view = get(f"{base}/pulls/{p}", headers=headers)
+        merged_view = get(f"{base}/pulls/{m}", headers=headers)
+        checks = get(f"{base}/commits/{open_view['head']['sha']}/check-runs", headers=headers)
+        named = get(f"{base}/commits/main/check-runs", headers=headers)
+        statuses = get(f"{base}/commits/main/statuses", headers=headers)
+        return {
+            "issue": {k: issue_view[k] for k in ("number", "title", "body", "state")},
+            "labels": [x["name"] for x in issue_view["labels"]],
+            "comments": [(x["id"], x["body"]) for x in comments],
+            "open": {k: open_view[k] for k in ("number", "title", "state", "merged", "mergeable_state")},
+            "open_head": open_view["head"]["sha"],
+            "merged": {k: merged_view[k] for k in ("number", "title", "state", "merged")},
+            "merged_head": merged_view["head"]["sha"],
+            "checks": [(x["name"], x["status"], x["conclusion"]) for x in checks["check_runs"]],
+            "named": [(x["id"], x["name"], x["status"]) for x in named["check_runs"]],
+            "statuses": [(x["id"], x["context"], x["state"]) for x in statuses],
+        }
+    before = world()
+    assert before["labels"] == ["ready"] and len(before["comments"]) == 2
+    assert before["open"]["mergeable_state"] == "blocked" and before["merged"]["merged"]
+    assert any(x[1] == "in_progress" for x in before["checks"])
+    assert any(x[1] == "persisted-check" for x in before["named"])
+    assert len(before["statuses"]) == 2
+    assert git("rev-parse", "refs/heads/proof-open") == before["open_head"]
+    assert git("rev-parse", "refs/heads/proof-merged") == before["merged_head"]
+    subprocess.run(["git", "--git-dir", str(bare), "merge-base", "--is-ancestor",
+                    before["merged_head"], "refs/heads/main"], check=True)
+    refs = git("show-ref")
+    history = git("log", "--all", "--format=%H %P")
+    reconciliation = post("/_seed/batch", {"items": [issue, merged, opened], "check": True}).json()
+    assert all(not r["created"] for r in reconciliation["results"])
+    remaining = int(request("GET", base, headers=headers).headers["x-ratelimit-remaining"])
+    assert get("/_journal")["entries"]
+    print("before", json.dumps(before), "rate remaining", remaining, flush=True)
+    stop()
+
+    start("listening-2")
+    assert get("/_journal")["entries"] == []
+    fresh = int(request("GET", base, headers=headers).headers["x-ratelimit-remaining"])
+    assert fresh > remaining
+    assert get("/app/installations/77", headers=app_headers) == installation
+    request("GET", base, headers=token_headers)
+    after = world()
+    assert after == before, (before, after)
+    assert post("/_seed/batch", {"items": [issue, merged, opened], "check": True}).json() == reconciliation
+    next_issue = post(f"{base}/issues", {"title": "Next"}, status=201, headers=headers).json()
+    assert next_issue["number"] == max(n, m, p) + 1
+    print("after", json.dumps(after), "fresh rate remaining", fresh,
+          "next issue", next_issue["number"], flush=True)
+
+    post("/_seed/reset", status=204)
+    assert git("show-ref") == refs and git("log", "--all", "--format=%H %P") == history
+    stop()
+    start("listening-3")
+    assert get("/_journal")["entries"] == []
+    assert get(f"{base}/issues?state=all") == []
+    assert get(f"{base}/pulls?state=all") == []
+    assert get(f"{base}/labels") == []
+    assert get(f"{base}/commits/main/statuses") == []
+    assert all(x["name"] != "persisted-check" for x in
+               get(f"{base}/commits/main/check-runs")["check_runs"])
+    assert get("/_levers")["active"] == []
+    request("GET", "/app/installations/77", status=401, headers=app_headers)
+    post("/_levers/strict_tokens", {})
+    request("GET", base, status=401, headers=token_headers)
+    request("DELETE", "/_levers/strict_tokens")
+    preview = post("/_seed/batch", {"items": [
+        {"op": "label", "repo": repo, "name": "ready", "color": "abcdef"}, issue],
+        "check": True}).json()
+    assert all(result["created"] for result in preview["results"])
+    assert post(f"{base}/issues", {"title": "After reset"}, status=201).json()["number"] == 1
+    assert git("show-ref") == refs and git("log", "--all", "--format=%H %P") == history
+    print("reset: durable state and seed binding absent, numbering reset, git unchanged", flush=True)
+finally:
+    if process is not None and process.poll() is None:
+        process.terminate()
+        process.wait(timeout=10)
+    log.close()
+PY
+```
+
+**Passes when.** Both health checks and the winter-wired repository check succeed, and the script exits zero after
+printing the seed and world comparisons, both abrupt exits and fresh URLs, fresh accounting, and the reset result. The
+script excludes port-derived response URLs from its comparisons.
+
+**Teardown.** The script stops its own forge even on an assertion failure. After saving the output and, if needed,
+`$PROOF_ROOT/forge.log` as evidence, remove only that scratch path with `rm -rf -- "$PROOF_ROOT"`. Run
+`winter service down bz3` only if this exercise started the services. Destroy the winter-wired fixture only if this
+exercise minted it, with `(cd "$WINTER_WORKSPACE/bz3/blizzard-mock" && uv run blizzard-mock-fixture destroy --env bz3)`;
+do not destroy a fixture that existed before the exercise.
 
 ### `blizzard-mock:manual-fixture-schema`
 
