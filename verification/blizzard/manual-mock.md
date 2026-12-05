@@ -6,9 +6,9 @@
 Full detail for the `blizzard-mock:` manual methods named in [`../blizzard.md`](../blizzard.md)'s Manual testing table;
 the `blizzard:` manual methods live in [`./manual.md`](./manual.md).
 
-Both seeded-store methods are driven by a human, or a `frontend-verifier` agent, in a real browser — the pass condition
-is a rendered view — and both start from a freshly provisioned env with its shell vars sourced and its daemons up; for
-the seeded board, an env never yet seeded:
+The seeded-store methods, `blizzard-mock:manual-seeded-board` and `blizzard-mock:manual-seeded-fleet`, are driven by a
+human, or a `frontend-verifier` agent, in a real browser — the pass condition is a rendered view. Both start from a
+freshly provisioned env with its shell vars sourced and its daemons up; for the seeded board, an env never yet seeded:
 
 ```bash
 winter provision alpha
@@ -43,6 +43,29 @@ after the `cd` and names the `blizzard-mock` checkout, which has no `tools/winte
 
 **Teardown.** Leave services down afterwards with `winter service down alpha`, and remove the fixture with
 `blizzard-mock-fixture destroy --env alpha`.
+
+### `blizzard-mock:manual-fixture-schema`
+
+**Surface.** The offline fixture schema CLI and its checked-in schema, without target selection or initialization.
+
+**Setup.** From a provisioned env's `blizzard-mock` worktree, use a shell without `DATABASE_URL`, `BZ_HUB_URL`,
+`BZ_HUB_RUNTIME`, `BZ_RUNNER_RUNTIME`, or `WINTER_ENV`. Do not resolve a target or start services for this method. Set
+`BLIZZARD_TMPDIR` to a scratch directory.
+
+**Steps.**
+
+1. Run `uv run blizzard-mock-data fixture --help` and `uv run blizzard-mock-data fixture schema --help`. Confirm the
+   fixture and schema commands are discoverable and neither requires a target.
+2. Capture and check the schema:
+
+   ```bash
+   uv run blizzard-mock-data fixture schema > "$BLIZZARD_TMPDIR/fixture-schema.json"
+   cmp "$BLIZZARD_TMPDIR/fixture-schema.json" fixtures/schema.json
+   uv run python -m json.tool "$BLIZZARD_TMPDIR/fixture-schema.json" > /dev/null
+   ```
+
+**Passes when.** Every command exits successfully, the schema stdout is JSON only and matches `fixtures/schema.json`
+byte for byte, and no target is selected or initialized.
 
 ### `blizzard-mock:manual-seeded-board`
 

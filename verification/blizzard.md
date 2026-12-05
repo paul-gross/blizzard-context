@@ -229,6 +229,7 @@ under verification is to that claim — a probe whose steps merely pass through 
 | `web:manual-workshop`                                     | A part of the board or the panel judged on its own in the workshop          |
 | `web:manual-form-adoption-census`                         | Kit input controls in app templates left off the shared forms path          |
 | `blizzard-mock:manual`                                    | The winter-wired mock forge fronting a fixture workspace's bare origins     |
+| `blizzard-mock:manual-fixture-schema`                     | The offline fixture schema CLI and checked-in schema                        |
 | `blizzard-mock:manual-seeded-board`                       | A realistic board rendered from a direct store seed                         |
 | `blizzard-mock:manual-seeded-fleet`                       | A seeded runner panel beside a seeded board                                 |
 

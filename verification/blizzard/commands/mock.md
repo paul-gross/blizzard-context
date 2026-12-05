@@ -27,6 +27,11 @@ response-model sweep. It also diffs the batched `/events` fact vocabulary agains
 runtime — and sweeps the mirror service entry points for two adjacent same-typed positional parameters, which transpose
 silently.
 
+The fixture contract guard (`tests/test_fixture_contract.py`), also marked `needs_blizzard`, compares the fixture
+vocabularies and event severity mapping with the sibling's authoritative symbols. It covers the existing seed statuses
+and escalation causes, and checks the fixture role subset against the sibling's roles. It inspects the sibling through
+its interpreter without importing blizzard into production mock code.
+
 The guard is fail-closed: it reads the sibling `blizzard` worktree (`$BLIZZARD_SOURCE` overrides the default path) and
 fails rather than skips when it cannot resolve one — parity never checked is not a green. The real-runner module also
 uses `$BLIZZARD_RUNNER_BIN` from that checkout. `.github/actions/resolve-blizzard-ref/` selects a same-named `v*` tag,
