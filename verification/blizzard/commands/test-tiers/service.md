@@ -142,9 +142,7 @@ after the run without relying on a replay tail.
 host through `build` and the hub's `land` action. A repository-scoped `checks_pending` lever holds the chunk at
 `deliver` while its branch's flow has one open submission, read through the chunk's flow-submissions API. Clearing the
 lever lets the same submission close `landed` as the chunk reaches `done` and `landed`. The component-tier
-`tests/component/tools/test_invariants.py` covers the no-open-turn close-out and flow invariants; the component-tier
-`tests/component/hub/delivery/test_flow_driver.py::test_a_store_carried_across_the_flows_revision_boots_pending_visits_in_entry_order`
-covers the migration-boundary boot order of pending visits.
+`tests/component/tools/test_invariants.py` covers the no-open-turn close-out and flow invariants.
 
 **Node session modes** (`tests/service/fleet/session-modes.spec.ts`) run a real host through a
 `build → review → build → review → deliver` fail-cycle, with every node entry observed through the runner's
