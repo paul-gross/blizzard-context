@@ -46,7 +46,7 @@ Every escalation records its cause, from a closed vocabulary, and a short detail
 | a parked change was closed without merging (hub-authored)                                                                                                     | `change-closed`                 |
 | a parked change exceeded its review timeout (hub-authored)                                                                                                    | `park-timeout`                  |
 | branch protection refused the required branch operation (hub-authored)                                                                                        | `branch-protected`              |
-| the allowed merge methods are exhausted (hub-authored)                                                                                                        | `merge-method-refused`          |
+| the allowed merge methods were exhausted, history only: delivery now bounces this as `method-refused` (hub-authored)                                          | `merge-method-refused`          |
 | a landing candidate has no CI checks (hub-authored)                                                                                                           | `missing-checks`                |
 
 A missing cause means the cause was not recorded, never that the escalation had none. A worker's ask is never an

@@ -323,19 +323,23 @@ an authored graph with the shipped choices, a brisk poll cadence, and conflict a
   `tests/service/fleet/delivery-pr-ci.spec.ts::test_pr_ci_rechecks_the_rebased_head_before_squash_landing` hold the
   rewritten head pending despite the old head being green, then land after its own checks pass and record the origin's
   landed revision.
-- `tests/service/fleet/delivery-pr-ci.spec.ts::test_pr_ci_explains_each_exhausted_allowed_method` checks the per-method
-  refusal detail and unchanged base; `test_pr_ci_falls_back_to_squash_after_method_specific_refusals` checks the
-  resulting single-parent landing and recorded revision.
+- `tests/service/fleet/delivery-pr-ci.spec.ts::test_pr_ci_explains_each_exhausted_allowed_method` routes `failure` for
+  every allowed method refused, its findings naming `method-refused` and each method's refusal, with the base unchanged;
+  `test_pr_ci_falls_back_to_squash_after_method_specific_refusals` checks the resulting single-parent landing and
+  recorded revision.
 - `tests/service/fleet/delivery-pr-ci.spec.ts::test_pr_ci_bounces_a_dirty_conflict_back_to_build` routes `conflict`,
   with nothing merged.
 - `tests/service/fleet/delivery-pr-ci.spec.ts::test_pr_ci_bounces_an_unrebaseable_head_in_a_rebase_only_repository`
   routes `conflict` for a base-merged head in a rebase-only repository well inside a day-long poll timeout, its
   `delivery-findings` naming `unrebaseable`, the PR and the allowed methods, with nothing merged and main unchanged.
+- `tests/service/fleet/delivery-pr-ci.spec.ts::test_pr_ci_bounces_a_linear_history_refusal_at_once` arms a
+  linear-history branch rule and routes `conflict` for a base-merged head well inside a day-long poll timeout, its
+  `delivery-findings` naming `branch-rule/linear-history`, with nothing merged.
 - `tests/service/fleet/delivery-pr-ci.spec.ts::test_pr_ci_refuses_a_foreign_commit_on_the_head` routes `failure`, names
   the foreign commit in `delivery-findings/foreign-head`, and leaves main unchanged.
 - `tests/service/fleet/delivery-pr-ci.spec.ts::test_pr_ci_bounces_a_poll_timeout_back_to_build` proves timeout bounces
-  to build with nothing merged and main unchanged, the deliver epoch's `delivery-findings` marking the pending check
-  unfinished; its trace-only companion
+  to build with nothing merged and main unchanged, the deliver epoch's `delivery-findings` naming `checks-pending`,
+  stating the time waited and that no check failed, and marking the pending check unfinished; its trace-only companion
   `tests/service/fleet/delivery-pr-ci.spec.ts::test_pr_ci_bounces_a_poll_timeout_back_to_build_traced` proves pending
   polls, the `bounce` event and the next build's `bounce` link.
 - `tests/service/fleet/delivery-pr-ci.spec.ts::test_pr_ci_lands_an_unstable_pr_once_checks_are_green` lands an unstable

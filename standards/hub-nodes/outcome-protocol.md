@@ -45,6 +45,10 @@ outside its catalogued answers; poll keys on a node whose action can never wait.
 - `land` answers `conflict` before its push stage ever starts, so nothing lands when one repo is dirty or carries a head
   its landing method cannot land; only a merge the forge refuses as unrebaseable answers `conflict` inside the push
   stage, after the repos already landed in that pass.
+- `land` answers `failure` from the push stage when a merge refusal only a change to the branch or the repository's
+  settings can clear — a signature or unrecognised protection rule, every allowed method refused — leaving the repos
+  already landed in that pass standing; a linear-history refusal of a branch carrying merge commits answers `conflict`
+  the same way.
 - `land` answers `pending` while it waits for an unsettled PR; the action owns its forge-state decisions and other
   outcomes.
 
