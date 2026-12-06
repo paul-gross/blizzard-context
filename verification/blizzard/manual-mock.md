@@ -289,9 +289,9 @@ byte for byte, and no target is selected or initialized.
 
 ### `blizzard-mock:manual-fixture-apply`
 
-**Surface.** File-based shell fixture check and apply against a real hub and mock forge, without a runner. This is not
-whole-world seeding. Secret values are write-only: existing names can be adopted, but their plaintext cannot be
-compared.
+**Surface.** File-based shell and backlog fixture check and apply against a real hub and mock forge, without a runner.
+This is not whole-world seeding. Secret values are write-only: existing names can be adopted, but their plaintext cannot
+be compared.
 
 **Setup.** Use the lease's private `$BLIZZARD_TMPDIR`, never a hosted hub, another env, or a host runtime. From the
 feature env's `blizzard-mock` worktree, with its dependencies and sibling `blizzard` synced, set `WINTER_SOURCE` to the
@@ -384,11 +384,53 @@ to independently confirm source records and project links, including on the unch
    relevant store rows, then apply again and confirm both are unchanged. Change the person's role in the scratch fixture
    and confirm check and apply report it unreconciled without changing the held role. Restore it, then declare another
    username with the same email; confirm refusal before writes names both usernames.
+7. With step 6's person `dana` applied, create a backlog fixture in the scratch directory:
+
+   ```bash
+   cat > "$SCRATCH/backlog.yaml" <<'YAML'
+   fixture: 1
+   kind: backlog
+   name: backlog-proof
+   labels:
+     - {repo: toy-api, names: [bug, triage]}
+   issues:
+     - key: checkout-500
+       repo: toy-api
+       title: Checkout returns 500
+       body: Checkout fails for a signed-in buyer.
+       author: dana
+       labels: [bug]
+       comments: {generate: {comments: 3, authors: [dana]}}
+     - key: not-planned
+       repo: toy-api
+       title: Not planned work
+       body: Closed without a fix.
+       author: dana
+       state: closed
+       state_reason: not_planned
+   hub_items:
+     - {key: intake, source: hub, project: default, title: Intake item, body: Filed from the fixture.}
+   YAML
+   ```
+
+   1. `fixture check "$SCRATCH/backlog.yaml" --env work --report json` exits 0 and counts `label`, `issue` and
+      `hub_item` as created; the forge's `GET /repos/blizzard/toy-api/issues` and the ledger are unchanged.
+   2. `fixture apply` exits 0. Read back `/repos/blizzard/toy-api/labels`, `/issues` and `/issues/{n}/comments` (3, in
+      order). `POST /api/chunks {"tokens": ["toy-api#<n>"]}` with the tenant header, then
+      `GET /api/chunks/{chunk_id}/work-items` shows the issue's title, body and three comments.
+      `GET /api/work-sources/hub/items` with the tenant header lists `intake`'s title once. Rerun apply: exit 0, nothing
+      created, no new forge issue or hub item.
+   3. Apply with `--prefix p1-`, then `--prefix p2-`: two more copies of each issue with distinct numbers; rerun each,
+      and nothing is created.
+   4. Change `checkout-500`'s title in the scratch copy: check and apply exit 3 naming `title`, and the forge title is
+      unchanged. Restore it.
+   5. Add label `wontfix` to an issue without declaring it: check and apply exit 2 naming the file and line, and the
+      forge and ledger are unchanged.
 
 **Passes when.** All checks above hold, first apply creates or adopts the declared shell, the second is unchanged, the
 differing source and role remain untouched, `--tenant fresh` creates `fresh` once and applies into it. The APIs
-independently expose the person and invitation. Report any refusal or skipped observation rather than treating it as a
-pass.
+independently expose the person and invitation, and every observation in step 7 holds. Report any refusal or skipped
+observation rather than treating it as a pass.
 
 For the lower-level batching and recovery proof, run `uv run pytest tests/test_fixture_persistence.py` from `$MOCK`
 separately. That component test injects failures after the pending ledger write and after the store commit, and observes

@@ -185,54 +185,54 @@ part names `web:manual-workshop` beside the general row for its surface, since o
 the page. Every other row is a narrow probe of one named claim, and wins over the general row only where the change
 under verification is to that claim — a probe whose steps merely pass through the changed surface does not.
 
-| Method                                                    | Surface                                                                               |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `blizzard:manual-strict-types`                            | Repository-wide Python discovery and suppression enforcement                          |
-| `blizzard:manual-hub`                                     | A running hub driven by hand: its HTTP API and the operator CLI                       |
-| `blizzard:manual-runner`                                  | A running runner driven by hand over its HTTP API                                     |
-| `blizzard:manual-runner-invariants-offline`               | The stopped-host runner invariant CLI and its borrowed-engine seam                    |
-| `blizzard:manual-runner-ingest`                           | The stopped-host runner ingest CLI, against disposable hosts                          |
-| `blizzard:manual-sse-probe`                               | The live SSE wire probe: framing and timing on a real socket                          |
-| `blizzard:manual-standing-idp`                            | Auth-gated behavior in a browser against a standing hub and stub IdP                  |
-| `blizzard:manual-external-usage-probe`                    | The vendor's real OAuth-usage response shape, live against `claude`                   |
-| `blizzard:manual-credential-renewal`                      | A live proactive OpenAI credential renewal via `codex app-server`                     |
-| `blizzard:manual-retired-wire-response-vocabulary-census` | Retired subscription wire-response vocabulary left in the app repo                    |
-| `blizzard:manual-opencode-compatibility`                  | An OpenCode version inside either major version's admitted range, live                |
-| `blizzard:manual-opencode-operator-bundle`                | A real OpenCode worker launched with an operator bundle                               |
-| `blizzard:manual-opencode-compatibility-rehearsal`        | The compatibility diagnostic rehearsed offline against a CLI artifact                 |
-| `blizzard:manual-opencode-export-budget`                  | `opencode export`'s wall-clock cost at concurrency                                    |
-| `blizzard:manual-autocompact-window`                      | A declared window compacting a real Claude Code or OpenCode session                   |
-| `blizzard:manual-worker-deny-list`                        | A worker `permissions.deny` list closing off tools on a live harness                  |
-| `blizzard:manual-headless-permission-refusal`             | A headless worker's permission request, per harness and mode                          |
-| `blizzard:manual-claude-code-bundle`                      | An operator Claude Code bundle loaded by a real `claude`                              |
-| `blizzard:manual-claude-code-harness-telemetry`           | A real `claude`'s `OTEL_*` precedence and telemetry through a runner                  |
-| `blizzard:manual-claude-code-tool-heartbeat`              | Whether a real `claude` heartbeats a long foreground tool                             |
-| `blizzard:manual-rollback-drill`                          | The compose deployment's rollback, walked against two published tags                  |
-| `blizzard:manual-store-copy-rehearsal`                    | A runner directory's store rehearsed on a WAL-consistent copy                         |
-| `blizzard:manual-fleet-read-latency`                      | A named hub read path's latency before and after, at fleet scale                      |
-| `blizzard:manual-trace-backends`                          | One hub's traces fanned out to a self-hosted store and a hosted service               |
-| `blizzard:manual-egress-warehouse`                        | A kept egress directory loaded into a warehouse and read in a BI tool                 |
-| `blizzard:manual-sweep-pass-cost`                         | One derivation `sweep()` pass's wall time, statements, and bytes                      |
-| `blizzard:manual-branch-protection`                       | Each protected repo's live `master` protection against its documented set             |
-| `blizzard:manual-postgres-migrations`                     | The hub chain via `blizzard hub migrate` on a throwaway Postgres cluster              |
-| `blizzard:manual-postgres-runner-migrations`              | The runner chain via `blizzard runner migrate --dir` on throwaway Postgres            |
-| `blizzard:manual-postgres-invariants`                     | The invariant routes against a hub on a throwaway Postgres cluster                    |
-| `blizzard:manual-live-routine`                            | A garden routine run end to end by a real-harness runner                              |
-| `blizzard:manual-live-node`                               | One packaged-graph node run by a real-harness runner                                  |
-| `blizzard:manual-change-notes`                            | `blizzard-change-notes` driven over a throwaway clone and tag                         |
-| `blizzard:manual-compat`                                  | `blizzard-compat` driven over a throwaway clone with synthetic tags                   |
-| `blizzard:manual-flag-lifecycle`                          | `blizzard-flag-lifecycle` driven over a throwaway clone with synthetic tags           |
-| `blizzard:manual-store-fold`                              | `scripts/fold_store.py` driven over a throwaway clone                                 |
-| `blizzard:manual-release-verify`                          | A published release proven by `scripts/verify-release.sh`                             |
-| `web:manual-board`                                        | The hub board driven in a real browser against a running hub                          |
-| `web:manual-panel`                                        | The runner panel driven in a real browser against a running runner                    |
-| `web:manual-workshop`                                     | A part of the board or the panel judged on its own in the workshop                    |
-| `web:manual-form-adoption-census`                         | Kit input controls in app templates left off the shared forms path                    |
-| `blizzard-mock:manual`                                    | The winter-wired mock forge and an isolated persistent forge across restart and reset |
-| `blizzard-mock:manual-fixture-schema`                     | The offline fixture schema CLI and checked-in schema                                  |
-| `blizzard-mock:manual-fixture-apply`                      | File-based shell fixture check and apply against an isolated hub and forge            |
-| `blizzard-mock:manual-seeded-board`                       | A realistic board rendered from a direct store seed                                   |
-| `blizzard-mock:manual-seeded-fleet`                       | A seeded runner panel beside a seeded board                                           |
+| Method                                                    | Surface                                                                                |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `blizzard:manual-strict-types`                            | Repository-wide Python discovery and suppression enforcement                           |
+| `blizzard:manual-hub`                                     | A running hub driven by hand: its HTTP API and the operator CLI                        |
+| `blizzard:manual-runner`                                  | A running runner driven by hand over its HTTP API                                      |
+| `blizzard:manual-runner-invariants-offline`               | The stopped-host runner invariant CLI and its borrowed-engine seam                     |
+| `blizzard:manual-runner-ingest`                           | The stopped-host runner ingest CLI, against disposable hosts                           |
+| `blizzard:manual-sse-probe`                               | The live SSE wire probe: framing and timing on a real socket                           |
+| `blizzard:manual-standing-idp`                            | Auth-gated behavior in a browser against a standing hub and stub IdP                   |
+| `blizzard:manual-external-usage-probe`                    | The vendor's real OAuth-usage response shape, live against `claude`                    |
+| `blizzard:manual-credential-renewal`                      | A live proactive OpenAI credential renewal via `codex app-server`                      |
+| `blizzard:manual-retired-wire-response-vocabulary-census` | Retired subscription wire-response vocabulary left in the app repo                     |
+| `blizzard:manual-opencode-compatibility`                  | An OpenCode version inside either major version's admitted range, live                 |
+| `blizzard:manual-opencode-operator-bundle`                | A real OpenCode worker launched with an operator bundle                                |
+| `blizzard:manual-opencode-compatibility-rehearsal`        | The compatibility diagnostic rehearsed offline against a CLI artifact                  |
+| `blizzard:manual-opencode-export-budget`                  | `opencode export`'s wall-clock cost at concurrency                                     |
+| `blizzard:manual-autocompact-window`                      | A declared window compacting a real Claude Code or OpenCode session                    |
+| `blizzard:manual-worker-deny-list`                        | A worker `permissions.deny` list closing off tools on a live harness                   |
+| `blizzard:manual-headless-permission-refusal`             | A headless worker's permission request, per harness and mode                           |
+| `blizzard:manual-claude-code-bundle`                      | An operator Claude Code bundle loaded by a real `claude`                               |
+| `blizzard:manual-claude-code-harness-telemetry`           | A real `claude`'s `OTEL_*` precedence and telemetry through a runner                   |
+| `blizzard:manual-claude-code-tool-heartbeat`              | Whether a real `claude` heartbeats a long foreground tool                              |
+| `blizzard:manual-rollback-drill`                          | The compose deployment's rollback, walked against two published tags                   |
+| `blizzard:manual-store-copy-rehearsal`                    | A runner directory's store rehearsed on a WAL-consistent copy                          |
+| `blizzard:manual-fleet-read-latency`                      | A named hub read path's latency before and after, at fleet scale                       |
+| `blizzard:manual-trace-backends`                          | One hub's traces fanned out to a self-hosted store and a hosted service                |
+| `blizzard:manual-egress-warehouse`                        | A kept egress directory loaded into a warehouse and read in a BI tool                  |
+| `blizzard:manual-sweep-pass-cost`                         | One derivation `sweep()` pass's wall time, statements, and bytes                       |
+| `blizzard:manual-branch-protection`                       | Each protected repo's live `master` protection against its documented set              |
+| `blizzard:manual-postgres-migrations`                     | The hub chain via `blizzard hub migrate` on a throwaway Postgres cluster               |
+| `blizzard:manual-postgres-runner-migrations`              | The runner chain via `blizzard runner migrate --dir` on throwaway Postgres             |
+| `blizzard:manual-postgres-invariants`                     | The invariant routes against a hub on a throwaway Postgres cluster                     |
+| `blizzard:manual-live-routine`                            | A garden routine run end to end by a real-harness runner                               |
+| `blizzard:manual-live-node`                               | One packaged-graph node run by a real-harness runner                                   |
+| `blizzard:manual-change-notes`                            | `blizzard-change-notes` driven over a throwaway clone and tag                          |
+| `blizzard:manual-compat`                                  | `blizzard-compat` driven over a throwaway clone with synthetic tags                    |
+| `blizzard:manual-flag-lifecycle`                          | `blizzard-flag-lifecycle` driven over a throwaway clone with synthetic tags            |
+| `blizzard:manual-store-fold`                              | `scripts/fold_store.py` driven over a throwaway clone                                  |
+| `blizzard:manual-release-verify`                          | A published release proven by `scripts/verify-release.sh`                              |
+| `web:manual-board`                                        | The hub board driven in a real browser against a running hub                           |
+| `web:manual-panel`                                        | The runner panel driven in a real browser against a running runner                     |
+| `web:manual-workshop`                                     | A part of the board or the panel judged on its own in the workshop                     |
+| `web:manual-form-adoption-census`                         | Kit input controls in app templates left off the shared forms path                     |
+| `blizzard-mock:manual`                                    | The winter-wired mock forge and an isolated persistent forge across restart and reset  |
+| `blizzard-mock:manual-fixture-schema`                     | The offline fixture schema CLI and checked-in schema                                   |
+| `blizzard-mock:manual-fixture-apply`                      | File-based shell and backlog fixture check and apply against an isolated hub and forge |
+| `blizzard-mock:manual-seeded-board`                       | A realistic board rendered from a direct store seed                                    |
+| `blizzard-mock:manual-seeded-fleet`                       | A seeded runner panel beside a seeded board                                            |
 
 ## Tools
 
