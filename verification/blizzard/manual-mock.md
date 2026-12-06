@@ -489,7 +489,7 @@ to independently confirm source records and project links, including on the unch
 
    It exits 0; do not combine this client mode with offline `--hub-dir`.
 
-9. Write a scratch runners fixture beside the shell applied above, whose person `dana` it names:
+9. Write a scratch runners fixture beside the step 6 shell, whose person `dana` it names:
 
    ```bash
    cat > "$SCRATCH/runners.yaml" <<'YAML'
