@@ -54,7 +54,10 @@ forge: check/apply, adoption, reruns, differences, prefixes, tenant isolation, a
 partial-failure retry. The fixture modules are also marked `needs_blizzard`; a green run must execute them, not skip
 them. Shell people and invitations are read back through the real hub's member and invitation APIs; coverage also
 exercises username adoption, role differences, email conflicts, and retry after pending-ledger and store-commit failure
-boundaries.
+boundaries. The backlog cases (`tests/test_fixture_backlog_e2e.py`) read labels, issues and threads back through the
+forge's REST routes, ingest an issue into a chunk's work items, apply prefixed copies, report an unreconciled title,
+refuse an undeclared label, finish a multi-request apply stopped after one write, and recover a hub item after a crash
+between its POST and its `done` row.
 
 ### blizzard-mock:gate
 
