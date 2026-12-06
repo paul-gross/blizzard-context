@@ -60,7 +60,9 @@ it — is the business of whatever provides the workspace; binding a project to 
 
 Each workspace has one pool of environments, shared by every binding to it, whichever runner holds the binding, and the
 host arbitrates it; two workspaces are two pools, even when they share one place on the machine. An environment returns
-to the pool only when the claim holding it releases it ([./acquisition.md](./acquisition.md) §Giving tenure back).
+to the pool only when the claim holding it releases it ([./acquisition.md](./acquisition.md) §Giving tenure back). The
+workspace provider also declares how many environments one claim can use, separately from the pool's total capacity. A
+workspace capable of giving a claim more than one requires a shared worker spawn root.
 
 ## An environment is held by one claim across the host (`bzh:environment-held-once`)
 
