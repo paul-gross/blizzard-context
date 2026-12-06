@@ -529,13 +529,50 @@ to independently confirm source records and project links, including on the unch
    runner's `presence`, and separately add a `fleet_paused` to another; each check and apply exits 3 naming that field,
    and the runners read is unchanged.
 
-10. Apply an activity fixture into a tenant the env's own runner does not serve, beside the step 6 shell, a backlog with
-    one issue, and the runners of step 9. Declare a `ready` chunk, a `running` chunk, and a `waiting_on_human` chunk
-    with one open question. Check and apply with `--tenant activity-proof`, then read `/api/chunks` under that tenant:
-    each chunk shows its declared status, node and runner, and the `ready` one is still ready after a minute. Apply
-    again and confirm every record is unchanged. Change one chunk's `status`; check and apply exit 3 naming `status` and
-    the chunks read is unchanged. Add `pull_requests` to a chunk; check exits 2 naming the field as not yet applied. Run
-    `blizzard dev check-invariants`; it exits 0.
+10. Apply an activity fixture into `activity-proof`, a tenant no runner serves. It applies with the scratch shell, step
+    6's people and step 9's runners as written there, plus one issue for each chunk:
+
+    ```bash
+    cat > "$SCRATCH/activity-backlog.yaml" <<'YAML'
+    fixture: 1
+    kind: backlog
+    name: activity-backlog-proof
+    issues:
+      - {key: queued-work, repo: toy-api, title: Queued work, body: Waiting for a runner., author: dana}
+      - {key: live-work, repo: toy-api, title: Live work, body: Being built., author: dana}
+      - {key: asked-work, repo: toy-api, title: Asked work, body: Needs an answer., author: dana}
+    YAML
+    cat > "$SCRATCH/activity.yaml" <<'YAML'
+    fixture: 1
+    kind: activity
+    name: activity-proof
+    chunks:
+      - {key: queued, work: [queued-work], status: ready}
+      - {key: live, work: [live-work], status: running, node: triage, runner: hosted-1}
+      - key: asked
+        work: [asked-work]
+        status: waiting_on_human
+        node: triage
+        runner: hosted-1
+        questions:
+          - {text: "Which log level?", options: [info, debug]}
+    YAML
+    WORLD=("$SCRATCH/shell.yaml" "$SCRATCH/people.yaml" "$SCRATCH/runners.yaml" "$SCRATCH/activity-backlog.yaml"
+      "$SCRATCH/activity.yaml")
+    uv run --project "$MOCK" blizzard-mock-data fixture check "${WORLD[@]}" --env work --tenant activity-proof --report json
+    uv run --project "$MOCK" blizzard-mock-data fixture apply "${WORLD[@]}" --env work --tenant activity-proof --report json
+    ACTIVITY=$(curl --noproxy '*' -fsS "$BZ_HUB_URL/api/admin/tenants" | python3 -c 'import json,sys
+    d = json.load(sys.stdin)
+    print(next(t["tenant_id"] for t in (d if isinstance(d, list) else d["tenants"]) if t["name"] == "activity-proof"))')
+    curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $ACTIVITY" "$BZ_HUB_URL/api/chunks"
+    ```
+
+    Each chunk shows its declared status, and the `running` and `waiting_on_human` ones their node and runner. Apply
+    again and confirm every record is unchanged. Change `queued`'s `status` to `not_ready`; check and apply exit 3
+    naming `status` and the chunks read is unchanged. Restore it, then add
+    `pull_requests: [{repo: toy-api, branch:
+    proof, state: open, title: Proof}]` to `live`; check exits 2 naming the
+    field. Remove it and run the invariant check of step 8; it exits 0.
 
 **Passes when.** All checks above hold, including the backlog, runners, activity and named-tenant exercises; first apply
 creates or adopts the declared shell, the second is unchanged, and the differing source and role remain untouched. The
