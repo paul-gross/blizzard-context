@@ -83,12 +83,15 @@ points `claude_code_credentials_path` at a placeholder credentials file inside t
 When the behavior under exercise rides the acceptance loop — ingest, acquire, commit, deliver, landed — walk the loop
 against the live stack rather than seeding past it:
 
-1. `BLIZZARD_MOCK_WINTER_SOURCE=<workspace root> uv run blizzard-mock-fixture reset --env <env>`, from
-   `<env>/blizzard-mock` — the env's runner is winter-bound, so the fixture names its winter source explicitly; none is
-   discovered.
-2. Drop the harness fence marker in the fixture's `workspace/`.
+1. `uv run blizzard-mock-data reset --env <env>`, from `<env>/blizzard-mock` — it returns the env to what a fresh `up`
+   gives it: the fixture's origins minted again with the workspace root as winter source, the harness fence marker
+   written, the hub, ledger, and forge emptied, the env shell applied, and the runner re-joined.
+2. `POST /api/graphs` a scripted graph whose node prompts are Python the fenced mock harness executes — the reset
+   restores only the packaged graphs, whose natural-language prompts the mock cannot run. `acceptance-loop.spec.ts`'s
+   `graph()` helper is the shape to copy.
 3. File a forge issue.
-4. `POST /api/chunks`, so the env's runner ticks the chunk to `done`.
+4. `POST /api/chunks` with the issue's token, then `POST /api/chunks/<id>/promote`, so the env's runner ticks the chunk
+   to `done`. An ingested chunk is `not_ready` until it is promoted.
 
 `blizzard:service-test` runs this same loop as a tier, and
 `tests/service/fleet/acceptance-loop.spec.ts::test_acceptance_loop_one_chunk_ingest_to_landed` is the exact sequence to

@@ -27,7 +27,9 @@ The direct store-seeding verbs except `scenario fleet` name their target store e
 directory's `data/hub.db` or `data/host.db`.
 
 Run `uv run blizzard-mock-data reset --store hub --dir "$BZ_HUB_RUNTIME"` first whenever the store is not already
-known-clean.
+known-clean. When the goal is a clean env rather than one clean store, run `uv run blizzard-mock-data reset --env <env>`
+instead: it resets the hub store, the fixture ledger, the fixture's origins, and the forge, applies the env shell, and
+re-joins the env's runner itself, which `reset --store hub` leaves stranded.
 
 ## Seeding a board
 
