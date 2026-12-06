@@ -65,6 +65,8 @@ seeded worlds; where a Playwright service spec's state comes from is owned by `b
 ([`./service-tests/surfaces.md`](./service-tests/surfaces.md)).
 
 - `reset --store hub|runner` is an FK-safe delete-all, the workhorse every scenario starts from.
+- `reset --env <env>` returns a whole feature env to what a fresh `up` gives it — hub store, ledger, origins, forge, env
+  shell, and a re-joined runner — and is the loop walk's first step.
 - `create` has one verb per seedable concept; the root verb `chunk` composes the exact fact rows `derive_chunk_status`
   reads, never a status column; `lease`/`usage` switch composer per `--store` where the schemas differ.
 - `scenario` seeds a whole world per command: `board` (hub store) and `fleet` (composes a board and mirrors it into the
