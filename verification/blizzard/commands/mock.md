@@ -32,6 +32,13 @@ vocabularies and event severity mapping with the sibling's authoritative symbols
 and escalation causes, and checks the fixture role subset against the sibling's roles. It inspects the sibling through
 its interpreter without importing blizzard into production mock code.
 
+`tests/test_fixture_persistence.py` exercises the fixture store persistence API: prepared reflection, latest
+tenant-scoped memberships, one read per table, multi-row inserts respecting the connection's parameter limit,
+transactional counter reservation and rollback, and pending-ledger recovery at both sides of the store commit.
+`tests/support/round_trips.py` supplies `SQLObserver` and `HTTPObserver`, which record executed SQL and HTTP requests
+respectively; `tests/support/fixture_apply_environment.py` supplies the lease-private real-service harness. The
+observers make round-trip assertions against executed operations, not a mock's count of intended writes.
+
 The guard is fail-closed: it reads the sibling `blizzard` worktree (`$BLIZZARD_SOURCE` overrides the default path) and
 fails rather than skips when it cannot resolve one — parity never checked is not a green. The real-runner module also
 uses `$BLIZZARD_RUNNER_BIN` from that checkout. `.github/actions/resolve-blizzard-ref/` selects a same-named `v*` tag,
@@ -44,7 +51,9 @@ logs the selected ref and commit, and checkout pins that commit.
 `uv run pytest -m e2e` — the fleet acceptance proof: a scripted prompt lands a commit the mock forge merges to bare
 `main`. It also runs env-shaped fixture apply checks against a provisioned scratch workspace, real sibling hub and mock
 forge: check/apply, adoption, reruns, differences, prefixes, tenant isolation and partial-failure retry. The fixture
-modules are also marked `needs_blizzard`; a green run must execute them, not skip them.
+modules are also marked `needs_blizzard`; a green run must execute them, not skip them. Shell people and invitations are
+read back through the real hub's member and invitation APIs; coverage also exercises username adoption, role
+differences, email conflicts, and retry after pending-ledger and store-commit failure boundaries.
 
 ### blizzard-mock:gate
 

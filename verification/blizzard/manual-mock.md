@@ -356,9 +356,36 @@ to independently confirm source records and project links, including on the unch
 4. Restore the scratch copy from `"$MOCK/fixtures/env/shell.yaml"`. Apply it with `--prefix p1-`, then `--prefix p2-`,
    both with `--env work`. Inspect the forge origins and hub export to confirm distinct prefixed repositories and links.
    Confirm the runner runtime is still absent.
+5. Create a separate shell fixture in the scratch directory with a person and an invitation:
+
+   ```bash
+   cat > "$SCRATCH/people.yaml" <<'YAML'
+   fixture: 1
+   kind: shell
+   name: people-proof
+   people:
+     - {key: dana, username: fixture-dana, display_name: Dana, email: fixture-dana@example.test, role: contributor}
+   invitations:
+     - {key: invite, email: fixture-invite@example.test, role: guest, at: now}
+   YAML
+   uv run --project "$MOCK" blizzard-mock-data fixture check "$SCRATCH/people.yaml" --env work --report json
+   uv run --project "$MOCK" blizzard-mock-data fixture apply "$SCRATCH/people.yaml" --env work --report json
+   curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/members"
+   curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/invitations"
+   ```
+
+   Check that the member has the declared role and the invitation has the declared email and role. Record the ledger and
+   relevant store rows, then apply again and confirm both are unchanged. Change the person's role in the scratch fixture
+   and confirm check and apply report it unreconciled without changing the held role. Restore it, then declare another
+   username with the same email; confirm refusal before writes names both usernames.
 
 **Passes when.** All checks above hold, first apply creates or adopts the declared shell, the second is unchanged, and
-the differing source remains untouched. Report any refusal or skipped observation rather than treating it as a pass.
+the differing source and role remain untouched. The APIs independently expose the person and invitation. Report any
+refusal or skipped observation rather than treating it as a pass.
+
+For the lower-level batching and recovery proof, run `uv run pytest tests/test_fixture_persistence.py` from `$MOCK`
+separately. That component test injects failures after the pending ledger write and after the store commit, and observes
+actual SQL and HTTP operations; it does not replace the live shell check above.
 
 **Teardown.** Exit the subshell to stop only the harness-owned services. Remove only
 `"$BLIZZARD_TMPDIR/fixture-apply-manual"` and the setup script after retaining sanitized evidence.
