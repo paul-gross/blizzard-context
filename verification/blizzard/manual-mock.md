@@ -289,9 +289,9 @@ byte for byte, and no target is selected or initialized.
 
 ### `blizzard-mock:manual-fixture-apply`
 
-**Surface.** File-based shell, runners, backlog, graph and gardening fixture check and apply against a real hub and mock
-forge, without a runner daemon. This is not whole-world seeding. Secret values are write-only: existing names can be
-adopted, but their plaintext cannot be compared.
+**Surface.** File-based shell, runners, backlog, graph, gardening and activity fixture check and apply against a real
+hub and mock forge, without a runner daemon. This is not whole-world seeding. Secret values are write-only: existing
+names can be adopted, but their plaintext cannot be compared.
 
 **Setup.** Use the lease's private `$BLIZZARD_TMPDIR`, never a hosted hub, another env, or a host runtime. From the
 feature env's `blizzard-mock` worktree, with its dependencies and sibling `blizzard` synced, set `WINTER_SOURCE` to the
@@ -529,9 +529,17 @@ to independently confirm source records and project links, including on the unch
    runner's `presence`, and separately add a `fleet_paused` to another; each check and apply exits 3 naming that field,
    and the runners read is unchanged.
 
-**Passes when.** All checks above hold, including the backlog, runners and named-tenant exercises; first apply creates
-or adopts the declared shell, the second is unchanged, and the differing source and role remain untouched. The APIs
-independently expose the person and invitation, the runners and hosts as declared with the two rosters reading
+10. Apply an activity fixture into a tenant the env's own runner does not serve, beside the step 6 shell, a backlog with
+    one issue, and the runners of step 9. Declare a `ready` chunk, a `running` chunk, and a `waiting_on_human` chunk
+    with one open question. Check and apply with `--tenant activity-proof`, then read `/api/chunks` under that tenant:
+    each chunk shows its declared status, node and runner, and the `ready` one is still ready after a minute. Apply
+    again and confirm every record is unchanged. Change one chunk's `status`; check and apply exit 3 naming `status` and
+    the chunks read is unchanged. Add `pull_requests` to a chunk; check exits 2 naming the field as not yet applied. Run
+    `blizzard dev check-invariants`; it exits 0.
+
+**Passes when.** All checks above hold, including the backlog, runners, activity and named-tenant exercises; first apply
+creates or adopts the declared shell, the second is unchanged, and the differing source and role remain untouched. The
+APIs independently expose the person and invitation, the runners and hosts as declared with the two rosters reading
 differently, graph and garden records, their relationships and closure actors. Check and unchanged reruns do not write
 state or ledger; changed graph and closure declarations leave the held records untouched. The invariant check exits 0.
 Report any refusal or skipped observation rather than treating it as a pass.
