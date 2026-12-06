@@ -25,7 +25,12 @@ whether the surface can stay, which no tool decides.
    the new release's client, survives after a reload. One that fails and that a reload does not fix does not survive.
    When every one survives, the finding takes an allowance in `contracts/compat/allowances.toml`, whose README owns the
    entry and when it applies.
-5. **Otherwise** the change deprecates the surface and leaves the removal to a later change.
+5. **If not, can the hub serve that release's runners the old form?** On a surface only the runner consumes, the hub
+   knows each runner's version from its registration. One hub-api seam serves the old form to a runner below the
+   removing line, chosen by that reported version, and nothing else produces it. The finding then takes an allowance
+   whose `because` names the seam. The seam is deleted in the change that raises `floor` past that line, which is a
+   break of its own.
+6. **Otherwise** the change deprecates the surface and leaves the removal to a later change.
 
 ## Verdicts
 
@@ -37,6 +42,8 @@ Report one per finding:
   file and line where it reads the surface, and why it survives. A consumer left unread is named as such, and so is one
   that survives only after a reload, which may be admitted. A consumer that fails and that a reload does not fix is no
   allowance.
+- **An allowance through a seam.** As an allowance, with the `because` naming the seam that serves the old form, and the
+  issue for the later change that deletes it.
 - **A break that waits.** Name the deprecation that starts its clock.
 
 ## Don't
@@ -45,3 +52,5 @@ Report one per finding:
 - Raise `floor` or record an allowance while the old surface can stay beside its replacement.
 - Judge a release's consumers from `master` instead of from that release's own tree.
 - Admit an allowance for a consumer that fails even after reloading its client.
+- Postpone a removal that a seam serving the older runners could carry; or serve a CLI, panel, or board consumer through
+  a seam, since the hub does not know their versions.
