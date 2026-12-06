@@ -289,7 +289,9 @@ byte for byte, and no target is selected or initialized.
 
 ### `blizzard-mock:manual-fixture-apply`
 
-**Surface.** File-based shell, backlog, graph and gardening fixture check and apply against a real hub and mock forge, without a runner. This is not whole-world seeding. Secret values are write-only: existing names can be adopted, but their plaintext cannot be compared.
+**Surface.** File-based shell, backlog, graph and gardening fixture check and apply against a real hub and mock forge,
+without a runner. This is not whole-world seeding. Secret values are write-only: existing names can be adopted, but
+their plaintext cannot be compared.
 
 **Setup.** Use the lease's private `$BLIZZARD_TMPDIR`, never a hosted hub, another env, or a host runtime. From the
 feature env's `blizzard-mock` worktree, with its dependencies and sibling `blizzard` synced, set `WINTER_SOURCE` to the
@@ -483,11 +485,11 @@ to independently confirm source records and project links, including on the unch
 
    It exits 0; do not combine this client mode with offline `--hub-dir`.
 
-**Passes when.** All checks above hold, including the backlog and named-tenant exercises; first apply creates or adopts the declared shell, the second is unchanged, and
-the differing source and role remain untouched. The APIs independently expose the person and invitation, graph and
-garden records, their relationships and closure actors. Check and unchanged reruns do not write state or ledger; changed
-graph and closure declarations leave the held records untouched. The invariant check exits 0. Report any refusal or
-skipped observation rather than treating it as a pass.
+**Passes when.** All checks above hold, including the backlog and named-tenant exercises; first apply creates or adopts
+the declared shell, the second is unchanged, and the differing source and role remain untouched. The APIs independently
+expose the person and invitation, graph and garden records, their relationships and closure actors. Check and unchanged
+reruns do not write state or ledger; changed graph and closure declarations leave the held records untouched. The
+invariant check exits 0. Report any refusal or skipped observation rather than treating it as a pass.
 
 For the lower-level batching and recovery proof, run `uv run pytest tests/test_fixture_persistence.py` from `$MOCK`
 separately. That component test injects failures after the pending ledger write and after the store commit, and observes
