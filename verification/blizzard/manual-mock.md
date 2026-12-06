@@ -385,8 +385,8 @@ to independently confirm source records and project links, including on the unch
    and confirm check and apply report it unreconciled without changing the held role. Restore it, then declare another
    username with the same email; confirm refusal before writes names both usernames.
 
-**Passes when.** All checks above hold, first apply creates or adopts the declared shell, the second is unchanged,
-the differing source and role remain untouched, `--tenant fresh` creates `fresh` once and applies into it. The APIs
+**Passes when.** All checks above hold, first apply creates or adopts the declared shell, the second is unchanged, the
+differing source and role remain untouched, `--tenant fresh` creates `fresh` once and applies into it. The APIs
 independently expose the person and invitation. Report any refusal or skipped observation rather than treating it as a
 pass.
 
