@@ -59,7 +59,10 @@ forge's REST routes, ingest an issue into a chunk's work items, apply prefixed c
 refuse an undeclared label, finish a multi-request apply stopped after one write, and recover a hub item after a crash
 between its POST and its `done` row. Graph and gardening coverage reads real graph, configuration and proposal APIs,
 checks same-apply relationships, closure actors and proposal states, prefixed copies, reconciliation and the invariant
-CLI.
+CLI. Runners-kind hosts and runners, applied beside a shell, are read back through the real hub's runner and host lists:
+each presence and brake, a host's runners under it, and the declared-roster distinction. Coverage also exercises refusal
+before writes of a too-recent offline `last_seen` against a raised cutoff, a subscription outside the host's roster, and
+a host-less runner's `bindings`; unreconciled presence and brake differences; and an unchanged rerun.
 
 ### blizzard-mock:gate
 

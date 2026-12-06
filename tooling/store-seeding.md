@@ -67,10 +67,11 @@ Every row seeded into a runner store is stamped with its runner, as the runner's
 `runner_id` refuses a seeded row with none of those. Each outbox row takes its `seq` from the runner's lane in
 `outbox_counters`, advancing it in the same transaction. A hub store's `runner_id` columns are data, never stamped.
 
-`fixture apply` is not a general whole-world seeding surface: it supports a subset of shell, codebase, backlog, graphs,
-and gardening. It uses service APIs for configuration and graphs and direct hub-store writes for people, invitations,
-and historical garden proposals. The `blizzard-mock` repo's `fixtures/guide.md` owns the supported fields and
-reconciliation behavior. `scenario board` and `scenario fleet` remain the one-command preset surfaces for seeded worlds.
+`fixture apply` is not a general whole-world seeding surface: it supports a subset of shell, runners, codebase, backlog,
+graphs, and gardening. It uses service APIs for configuration and graphs and direct hub-store writes for people,
+invitations, hosts, runners, and historical garden proposals. The `blizzard-mock` repo's `fixtures/guide.md` owns the
+supported fields and reconciliation behavior. `scenario board` and `scenario fleet` remain the one-command preset
+surfaces for seeded worlds.
 
 ## Seeding an env whose daemons are up
 

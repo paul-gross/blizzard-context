@@ -289,9 +289,9 @@ byte for byte, and no target is selected or initialized.
 
 ### `blizzard-mock:manual-fixture-apply`
 
-**Surface.** File-based shell, backlog, graph and gardening fixture check and apply against a real hub and mock forge,
-without a runner. This is not whole-world seeding. Secret values are write-only: existing names can be adopted, but
-their plaintext cannot be compared.
+**Surface.** File-based shell, runners, backlog, graph and gardening fixture check and apply against a real hub and mock
+forge, without a runner daemon. This is not whole-world seeding. Secret values are write-only: existing names can be
+adopted, but their plaintext cannot be compared.
 
 **Setup.** Use the lease's private `$BLIZZARD_TMPDIR`, never a hosted hub, another env, or a host runtime. From the
 feature env's `blizzard-mock` worktree, with its dependencies and sibling `blizzard` synced, set `WINTER_SOURCE` to the
@@ -489,11 +489,52 @@ to independently confirm source records and project links, including on the unch
 
    It exits 0; do not combine this client mode with offline `--hub-dir`.
 
-**Passes when.** All checks above hold, including the backlog and named-tenant exercises; first apply creates or adopts
-the declared shell, the second is unchanged, and the differing source and role remain untouched. The APIs independently
-expose the person and invitation, graph and garden records, their relationships and closure actors. Check and unchanged
-reruns do not write state or ledger; changed graph and closure declarations leave the held records untouched. The
-invariant check exits 0. Report any refusal or skipped observation rather than treating it as a pass.
+9. Write a scratch runners fixture beside the step 6 shell, whose person `dana` it names:
+
+   ```bash
+   cat > "$SCRATCH/runners.yaml" <<'YAML'
+   fixture: 1
+   kind: runners
+   name: runners-proof
+   hosts:
+     - key: rack-a
+       name: rack-a
+       presence: online
+       workspaces: [{workspace_id: rack-a-ws, env_capacity: 2}]
+       subscriptions: [{slug: team-max, name: Team Max, provider: anthropic}]
+   runners:
+     - {key: hosted-1, name: hosted-1, host: rack-a, presence: online, subscription: team-max,
+        bindings: [{project: default, workspace: rack-a-ws}], agents: 1}
+     - {key: hosted-2, name: hosted-2, host: rack-a, presence: offline, last_seen: -8h, subscription: team-max,
+        bindings: [{project: default, workspace: rack-a-ws}], agents: 1}
+     - {key: spare, name: spare, presence: never-connected}
+     - {key: braked, name: braked, presence: online, projects: [default], fleet_paused: {at: -2h, by: dana}}
+     - {key: local, name: local, presence: online, projects: [default],
+        local_paused: {at: -30m, reason: Spend ceiling reached}}
+     - {key: retired, name: retired, presence: offline, last_seen: -30d, projects: [default],
+        retired: {at: -21d, by: dana}}
+     - {key: empty-roster, name: empty-roster, presence: online, projects: [default], subscriptions: []}
+     - {key: no-roster, name: no-roster, presence: online, projects: [default]}
+   YAML
+   uv run --project "$MOCK" blizzard-mock-data fixture check "$SCRATCH/people.yaml" "$SCRATCH/runners.yaml" --env work --report json
+   uv run --project "$MOCK" blizzard-mock-data fixture apply "$SCRATCH/people.yaml" "$SCRATCH/runners.yaml" --env work --report json
+   curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/runners?include_retired=true"
+   curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/hosts"
+   "$MOCK/../blizzard/.venv/bin/blizzard" hub runner list --all --json --hub-url "$BZ_HUB_URL" --tenant "$TENANT"
+   ```
+
+   Check that each runner reads back as declared: `online` and `connection`, `hub_paused` true for `braked`,
+   `locally_paused_reason`, `retired_by`, both hosted runners under `rack-a`, and `declared_subscriptions` as `[]` for
+   `empty-roster` and `null` for `no-roster`. Apply again and confirm every record is unchanged. Then change one
+   runner's `presence`, and separately add a `fleet_paused` to another; each check and apply exits 3 naming that field,
+   and the runners read is unchanged.
+
+**Passes when.** All checks above hold, including the backlog, runners and named-tenant exercises; first apply creates
+or adopts the declared shell, the second is unchanged, and the differing source and role remain untouched. The APIs
+independently expose the person and invitation, the runners and hosts as declared with the two rosters reading
+differently, graph and garden records, their relationships and closure actors. Check and unchanged reruns do not write
+state or ledger; changed graph and closure declarations leave the held records untouched. The invariant check exits 0.
+Report any refusal or skipped observation rather than treating it as a pass.
 
 For the lower-level batching and recovery proof, run `uv run pytest tests/test_fixture_persistence.py` from `$MOCK`
 separately. That component test injects failures after the pending ledger write and after the store commit, and observes
