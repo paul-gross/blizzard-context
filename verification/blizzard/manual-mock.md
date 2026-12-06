@@ -446,14 +446,18 @@ to independently confirm source records and project links, including on the unch
    curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/graphs"
    ```
 
-   Capture graph inventory, v3 export, project proposal inventory and ledger absence or logical contents before check.
-   Use explicit tenant headers for independent reads; obtain graph and proposal IDs from their inventories and the
-   person's user ID from `/api/members`:
+   Capture graph inventory, v3 export and ledger absence or logical contents before check. The new project is absent
+   from the export, and its proposal inventory returns 404; confirm both remain so after check. After apply creates the
+   project, read its proposal inventory. Use explicit tenant headers for independent reads; obtain graph and proposal
+   IDs from their inventories and the person's user ID from `/api/members`. Detail reads apply after creation:
 
    ```bash
    curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/graphs"
    curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/graphs/$GRAPH_ID"
    curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/config/export?version=3"
+   # Before apply, expect 404; repeat after check.
+   curl --noproxy '*' -sS -o /dev/null -w '%{http_code}\n' -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/projects/$PROJECT/garden-proposals"
+   # After apply:
    curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/projects/$PROJECT/garden-proposals"
    curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/garden-proposals/$PROPOSAL_ID"
    ```
