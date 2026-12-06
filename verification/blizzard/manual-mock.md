@@ -436,6 +436,14 @@ to independently confirm source records and project links, including on the unch
      routine referencing the held packaged graph, which is not declared as a custom graph.
    - Set the cadence schedule outside the proof window, so a hub sweep cannot mint unrelated work during comparisons.
 
+   A fresh isolated hub may have no packaged graphs. Sync them for this tenant before capturing the baseline, and
+   confirm the graph inventory includes `garden-routine`:
+
+   ```bash
+   curl --noproxy '*' -fsS -X POST -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/graphs/sync"
+   curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/graphs"
+   ```
+
    Capture graph inventory, v3 export, project proposal inventory and ledger absence or logical contents before check.
    Use explicit tenant headers for independent reads; obtain graph and proposal IDs from their inventories and the
    person's user ID from `/api/members`:

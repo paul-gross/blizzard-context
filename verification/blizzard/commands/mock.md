@@ -58,6 +58,7 @@ boundaries. The backlog cases (`tests/test_fixture_backlog_e2e.py`) read labels,
 forge's REST routes, ingest an issue into a chunk's work items, apply prefixed copies, report an unreconciled title,
 refuse an undeclared label, finish a multi-request apply stopped after one write, and recover a hub item after a crash
 between its POST and its `done` row.
+Graph and gardening coverage reads real graph, configuration and proposal APIs, checks same-apply relationships, closure actors and proposal states, prefixed copies, reconciliation and the invariant CLI.
 
 ### blizzard-mock:gate
 
