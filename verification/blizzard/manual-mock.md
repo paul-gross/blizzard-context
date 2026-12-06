@@ -523,7 +523,7 @@ to independently confirm source records and project links, including on the unch
    "$MOCK/../blizzard/.venv/bin/blizzard" hub runner list --all --json --hub-url "$BZ_HUB_URL" --tenant "$TENANT"
    ```
 
-   Check that each runner reads back as declared: `online` and `connection`, `hub_paused` set by `dana`,
+   Check that each runner reads back as declared: `online` and `connection`, `hub_paused` true for `braked`,
    `locally_paused_reason`, `retired_by`, both hosted runners under `rack-a`, and `declared_subscriptions` as `[]` for
    `empty-roster` and `null` for `no-roster`. Apply again and confirm every record is unchanged. Then change one
    runner's `presence`, and separately add a `fleet_paused` to another; each check and apply exits 3 naming that field,
