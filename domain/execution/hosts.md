@@ -62,16 +62,19 @@ Each workspace has one pool of environments, shared by every binding to it, whic
 host arbitrates it; two workspaces are two pools, even when they share one place on the machine. An environment returns
 to the pool only when the claim holding it releases it ([./acquisition.md](./acquisition.md) §Giving tenure back). The
 workspace provider also declares how many environments one claim can use, separately from the pool's total capacity. A
-workspace capable of giving a claim more than one requires a shared worker spawn root.
+workspace capable of giving a claim more than one requires a shared worker spawn root. The host reports this per-claim
+limit to the hub, separately from pool capacity. The hub uses the latest report and the runner's project binding to
+judge environment demand at matched peek and again at claim; where that evidence is absent, only demand one is admitted
+([./acquisition.md](./acquisition.md)).
 
 ## An environment is held by one claim across the host (`bzh:environment-held-once`)
 
 At most one claim holds an environment of a workspace at a time, whichever of the host's runners holds that claim; a
 runner that has stopped working keeps the environments its claims hold, even when nothing is working in them, and none
 is handed to a neighbour until its claim releases it. Two claims in one environment overwrite each other's work, and no
-runner sees another's claims; only the host, which holds every runner's claims together, can arbitrate the pool, so a
-free environment is chosen against every runner's claims, never the acquiring runner's own alone. Each claim takes a
-free environment of its workspace, and a claim that finds none free waits for one.
+runner sees another's claims; only the host, which holds every runner's claims together, can arbitrate the pool, so free
+environments are chosen against every runner's claims, never the acquiring runner's own alone. Each claim takes its
+entire demanded number of free environments from its workspace together, or waits until all are available.
 
 [./claim-vocabulary.md](./claim-vocabulary.md) states the environment as an operator reads it, and
 `bzh:invariant-checker` in [../../architecture/crash-correctness.md](../../architecture/crash-correctness.md) audits

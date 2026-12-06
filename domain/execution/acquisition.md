@@ -25,6 +25,10 @@ offered nothing ([../projects.md](../projects.md)) — nor through a binding the
 unusable entry holds only its own project's later entries, and the scan goes on to the other named projects' chunks, so
 one blocked project never stands in front of another's work.
 
+An entry whose environment demand exceeds the bound workspace's per-claim limit is skipped under either policy, even
+hold: it can never fit this workspace. The hub resolves the limit from the runner's project binding and the host's
+latest report; without that evidence it admits demand one only. This is a per-claim limit, not available pool capacity.
+
 A claim is refused first on the runner, before any race, on the first of these that holds:
 
 1. It is not registered at the hub.
@@ -50,9 +54,11 @@ there. Then the claim is refused on the first of these that holds:
    as the peek saw it. The refusal names the project and says the runner is not admitted to it through the claimed
    workspace; it never names the workspace submitted. A runner registered with no bindings at all — which is not an
    empty set of them — is not judged on its workspace ([./hosts.md](./hosts.md) §Bindings).
-7. The runner's capabilities do not fit the chunk. A runner reporting no capabilities fits no chunk: it is eligible for
+7. The chunk's current environment demand exceeds that limit, or the route does not name exactly that many distinct,
+   nonempty opaque environment identifiers. The hub rechecks demand and the latest host report under the claim lock.
+8. The runner's capabilities do not fit the chunk. A runner reporting no capabilities fits no chunk: it is eligible for
    nothing, so the matched peek hands it no entry and a claim by it is refused, the same answer at both places.
-8. The runner prepared the chunk at repository targets that are not the chunk's — it started work on branches the chunk
+9. The runner prepared the chunk at repository targets that are not the chunk's — it started work on branches the chunk
    no longer targets ([../projects.md](../projects.md#where-a-chunk-may-land)). It is refused and tries again.
 
 Rekeying a route token is refused once the chunk has ended, as a claim on it is.
