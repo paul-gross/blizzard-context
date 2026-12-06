@@ -176,12 +176,12 @@ severity, class, locus and raising chunk. The fixed and refuted entries mint not
 **Garden routine** (`tests/service/fleet/garden-routine.spec.ts::test_garden_routine_runs_end_to_end_on_all_six_paths`)
 reads the packaged `garden-routine` authoring body, swaps only its prompts and the invalid edge's addendum for scripts,
 and runs one real routine seven times through every authored path. `found` mints two findings; `clean` delivers an empty
-finding set whose measurement and revisions read from `GET /api/runs/{chunk_id}`; `excessive` runs twice, observing the
-same bail-out finding before a handoff proposal cites it. `invalid` rejects an unknown finding id and bounces to
-reconcile, where the edge addendum corrects the delta without leaking a write. `virgin` cites its own newly added refs
-in a proposal whose links resolve to the same delivery's minted finding ids; `no-strategy` delivers the undeclared-axis
-gap as a finding. The run list and `GET /api/runs/{chunk_id}` expose `found`'s delivery; chunk-filtered leases and mock
-sessions prove reconcile has cold eyes, propose resumes its match session, and bounced reconcile mints a fresh session.
+finding set whose measurement and revisions read from `GET /api/runs/{chunk_id}`; `no-strategy` runs twice, observing
+the same undeclared-axis finding before a handoff proposal cites it. `invalid` rejects an unknown finding id and bounces
+to reconcile, where the edge addendum corrects the delta without leaking a write. `virgin` cites its own newly added
+refs in a proposal whose links resolve to the same delivery's minted finding ids. The run list and
+`GET /api/runs/{chunk_id}` expose `found`'s delivery; chunk-filtered leases and mock sessions prove reconcile has cold
+eyes, propose resumes its match session, and bounced reconcile mints a fresh session.
 
 **Ideation** (`tests/service/fleet/actions/ideation.spec.ts::test_ideation_runs_end_to_end_on_all_authored_paths`) reads
 the packaged `ideation` authoring body through the hub and swaps its prompts and delivery-bounce addenda for scripts. A

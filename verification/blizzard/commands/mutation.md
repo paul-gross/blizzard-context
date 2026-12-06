@@ -92,9 +92,9 @@ execution of a daemon scope is hours and is not measured:
 | `shared-spine`  | 3s         | ~3.4 min | ~3.5 min            | ~7 min      | ~11.5 min       | 668     | 157        |
 
 A full `cli-surface` sweep takes 156 to 169s (1454 killed, 693 survived, 226 no tests, 13 timeout) — too many survivors
-to sort in one context, which is the designed `excessive` outcome. A prior full `hub-daemon` run across many resumed
-sessions left 4892 survivors. Wall time in execution is dominated by the expensive tail and by timeouts, not the mutant
-count: each timeout costs its full multiplied budget (mutmut's `timeout_multiplier`).
+to sort in one context. A prior full `hub-daemon` run across many resumed sessions left 4892 survivors. Wall time in
+execution is dominated by the expensive tail and by timeouts, not the mutant count: each timeout costs its full
+multiplied budget (mutmut's `timeout_multiplier`).
 
 Delta mode's measured wall time — `mutation --since <base>` over five fleet chunks that touched `src/blizzard`, each the
 pull request's base against its head, the delta mode overlaid on each historical head, one at a time on the same shared
