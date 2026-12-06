@@ -289,9 +289,7 @@ byte for byte, and no target is selected or initialized.
 
 ### `blizzard-mock:manual-fixture-apply`
 
-**Surface.** File-based shell and backlog fixture check and apply against a real hub and mock forge, without a runner.
-This is not whole-world seeding. Secret values are write-only: existing names can be adopted, but their plaintext cannot
-be compared.
+**Surface.** File-based shell, backlog, graph and gardening fixture check and apply against a real hub and mock forge, without a runner. This is not whole-world seeding. Secret values are write-only: existing names can be adopted, but their plaintext cannot be compared.
 
 **Setup.** Use the lease's private `$BLIZZARD_TMPDIR`, never a hosted hub, another env, or a host runtime. From the
 feature env's `blizzard-mock` worktree, with its dependencies and sibling `blizzard` synced, set `WINTER_SOURCE` to the
@@ -427,10 +425,61 @@ to independently confirm source records and project links, including on the unch
    5. Add label `wontfix` to an issue without declaring it: check and apply exit 2 naming the file and line, and the
       forge and ledger are unchanged.
 
-**Passes when.** All checks above hold, first apply creates or adopts the declared shell, the second is unchanged, the
-differing source and role remain untouched, `--tenant fresh` creates `fresh` once and applies into it. The APIs
-independently expose the person and invitation, and every observation in step 7 holds. Report any refusal or skipped
-observation rather than treating it as a pass.
+8. Exercise graphs and gardening together using scratch files, with the headless command-script variant if preferred.
+   Build the documents from `"$MOCK/fixtures/starter/graphs.yaml"` and `gardening.yaml`, using their shapes and
+   `"$MOCK/fixtures/schema.json"` as references:
+
+   - A shell file declares a new person and a project; use distinct names from the earlier steps.
+   - A graphs file declares the human-gated `review-gated` definition and the packaged `garden-routine` reference.
+   - A gardening file declares a scope, a routine referencing `review-gated` in the same apply, a cadence and four
+     proposals: open, passed, accepted-minted and accepted-declined. Each closure refers to the declared person. Add a
+     routine referencing the held packaged graph, which is not declared as a custom graph.
+   - Set the cadence schedule outside the proof window, so a hub sweep cannot mint unrelated work during comparisons.
+
+   Capture graph inventory, v3 export, project proposal inventory and ledger absence or logical contents before check.
+   Use explicit tenant headers for independent reads; obtain graph and proposal IDs from their inventories and the
+   person's user ID from `/api/members`:
+
+   ```bash
+   curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/graphs"
+   curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/graphs/$GRAPH_ID"
+   curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/config/export?version=3"
+   curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/projects/$PROJECT/garden-proposals"
+   curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $TENANT" "$BZ_HUB_URL/api/garden-proposals/$PROPOSAL_ID"
+   ```
+
+   Save these as `"$SCRATCH/graph-shell.yaml"`, `"$SCRATCH/graphs.yaml"` and `"$SCRATCH/gardening.yaml"`. Run:
+
+   ```bash
+   uv run --project "$MOCK" blizzard-mock-data fixture check \
+     "$SCRATCH/graph-shell.yaml" "$SCRATCH/graphs.yaml" "$SCRATCH/gardening.yaml" --env work --report json
+   ```
+
+   Independently reread the surfaces and confirm no change. Apply the same files twice. Read inventory and detail after
+   each apply: confirm one effective graph version, the garden relationships and routine-project attribution, all four
+   proposal states, and each closure's `closed_by` matching the person's user ID. The second apply and ledger must be
+   unchanged.
+
+   Change the graph definition and one proposal closure in scratch copies. Run check and apply with text and JSON
+   reports; each exits 3 and identifies `definition_yaml` and `closure`. Confirm held records and graph version count
+   are unchanged, then restore the inputs. Apply the files with `--prefix p1-`, then `--prefix p2-`; independently read
+   exports and proposal APIs for both projects. Confirm distinct scopes, routines, cadences and proposals, unchanged
+   packaged graph IDs, and that the reference to the held packaged graph remains unprefixed.
+
+   Finally, run the live hub invariant check with ambient runner target variables unset:
+
+   ```bash
+   env -u BZ_RUNNER_DIR -u BZ_RUNNER_URL -u BZ_RUNNER_RUNTIME \
+     "$MOCK/../blizzard/.venv/bin/blizzard" dev check-invariants --hub-url "$BZ_HUB_URL"
+   ```
+
+   It exits 0; do not combine this client mode with offline `--hub-dir`.
+
+**Passes when.** All checks above hold, including the backlog and named-tenant exercises; first apply creates or adopts the declared shell, the second is unchanged, and
+the differing source and role remain untouched. The APIs independently expose the person and invitation, graph and
+garden records, their relationships and closure actors. Check and unchanged reruns do not write state or ledger; changed
+graph and closure declarations leave the held records untouched. The invariant check exits 0. Report any refusal or
+skipped observation rather than treating it as a pass.
 
 For the lower-level batching and recovery proof, run `uv run pytest tests/test_fixture_persistence.py` from `$MOCK`
 separately. That component test injects failures after the pending ledger write and after the store commit, and observes
