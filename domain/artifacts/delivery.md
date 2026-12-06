@@ -52,8 +52,10 @@ worker node's judgement ([edges](../graphs/edges.md)).
   `check-failed`, `check-inherited`, `checks-pending`, `forge-silent`, `credential`, `land-error`, `foreign-head`,
   `merge-undecided`, `visit-refused`, and `held` — nothing wrong in that repository, another decided the outcome. A
   repository a person must answer gets a section too: `credential` for a refused credential, `branch-rule/other` for a
-  protected branch, otherwise `held`. A poll timeout's findings open with the time waited, then say no check failed only
-  when that is what the pass read, else which checks are red or that no check state was read.
+  protected branch, otherwise `held`. A cause one repository owns is never another's: a repository the ending pass did
+  not reach is `held`, naming what decided, unless the visit ended for a reason no one repository owns — a silent forge,
+  a land error, a refused visit. A poll timeout's findings open with the time waited, then say no check failed only when
+  that is what the pass read, else which checks are red or that no check state was read.
 - **No code to land.** An empty commit set completes without a landing. A submitted repository resolves without a merge
   only when its submitted commit is proven contained in the intended base and its current branch and head are safe; an
   unreadable or refused comparison is not proof. Its durable no-code evidence matches the current declaration, so replay
@@ -94,9 +96,11 @@ worker node's judgement ([edges](../graphs/edges.md)).
 - **A refusal only the branch or settings can clear ends the attempt.** A merge refused by a linear-history rule on a
   branch carrying merge commits, or whose commits cannot be read in full, answers `conflict` at once; with no merge
   commit it is a refusal of that method, and the next allowed method is tried. A signature rule, or any other or
-  unrecognised protection rule, answers `failure` at once. A refusal naming only required checks or review, a stale head
-  or base, or one the forge's answer cannot classify waits, since the next poll can see something different; its cause
-  is named if the poll times out. A refusal naming several rules ends the attempt if any one would. Repositories already
+  unrecognised protection rule, answers `failure` at once; when the refusal names no rule, its cause names one only
+  where the branch's rules say it could have refused — linear history on a branch carrying a merge commit, else
+  signatures — and is `branch-rule/other` otherwise. A refusal naming only required checks or review, a stale head or
+  base, or one the forge's answer cannot classify waits, since the next poll can see something different; its cause is
+  named if the poll times out. A refusal naming several rules ends the attempt if any one would. Repositories already
   landed stay landed.
 - **The policy is the repository's.** How a change lands is a fact about the repository it lands in: each repository
   record carries a landing policy, and the `land` action runs each repository's own. A policy is accepted only on a
