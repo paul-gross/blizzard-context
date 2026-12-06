@@ -356,7 +356,13 @@ to independently confirm source records and project links, including on the unch
 4. Restore the scratch copy from `"$MOCK/fixtures/env/shell.yaml"`. Apply it with `--prefix p1-`, then `--prefix p2-`,
    both with `--env work`. Inspect the forge origins and hub export to confirm distinct prefixed repositories and links.
    Confirm the runner runtime is still absent.
-5. Create a separate shell fixture in the scratch directory with a person and an invitation:
+5. With the scratch copy restored, run `fixture check "$SCRATCH/shell.yaml" --env work --tenant fresh --report json`. It
+   exits 0 and counts one prospective `tenant`, and `curl --noproxy '*' -fsS "$BZ_HUB_URL/api/admin/tenants"` lists no
+   `fresh`. Run `fixture apply` with the same arguments, read `fresh`'s id from that listing, and confirm its export
+   holds the shell; the operator CLI reads `default`'s links under `--tenant <fresh id>`. Rerun the apply: it exits 0
+   with nothing created, and the listing still holds exactly one `fresh`. Then apply without `--tenant`: the first
+   tenant reports unchanged, with no `409`.
+6. Create a separate shell fixture in the scratch directory with a person and an invitation:
 
    ```bash
    cat > "$SCRATCH/people.yaml" <<'YAML'
@@ -379,9 +385,10 @@ to independently confirm source records and project links, including on the unch
    and confirm check and apply report it unreconciled without changing the held role. Restore it, then declare another
    username with the same email; confirm refusal before writes names both usernames.
 
-**Passes when.** All checks above hold, first apply creates or adopts the declared shell, the second is unchanged, and
-the differing source and role remain untouched. The APIs independently expose the person and invitation. Report any
-refusal or skipped observation rather than treating it as a pass.
+**Passes when.** All checks above hold, first apply creates or adopts the declared shell, the second is unchanged,
+the differing source and role remain untouched, `--tenant fresh` creates `fresh` once and applies into it. The APIs
+independently expose the person and invitation. Report any refusal or skipped observation rather than treating it as a
+pass.
 
 For the lower-level batching and recovery proof, run `uv run pytest tests/test_fixture_persistence.py` from `$MOCK`
 separately. That component test injects failures after the pending ledger write and after the store commit, and observes

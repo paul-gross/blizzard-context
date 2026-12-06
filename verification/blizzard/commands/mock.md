@@ -50,10 +50,11 @@ logs the selected ref and commit, and checkout pins that commit.
 
 `uv run pytest -m e2e` — the fleet acceptance proof: a scripted prompt lands a commit the mock forge merges to bare
 `main`. It also runs env-shaped fixture apply checks against a provisioned scratch workspace, real sibling hub and mock
-forge: check/apply, adoption, reruns, differences, prefixes, tenant isolation and partial-failure retry. The fixture
-modules are also marked `needs_blizzard`; a green run must execute them, not skip them. Shell people and invitations are
-read back through the real hub's member and invitation APIs; coverage also exercises username adoption, role
-differences, email conflicts, and retry after pending-ledger and store-commit failure boundaries.
+forge: check/apply, adoption, reruns, differences, prefixes, tenant isolation, applying into a named tenant and
+partial-failure retry. The fixture modules are also marked `needs_blizzard`; a green run must execute them, not skip
+them. Shell people and invitations are read back through the real hub's member and invitation APIs; coverage also
+exercises username adoption, role differences, email conflicts, and retry after pending-ledger and store-commit failure
+boundaries.
 
 ### blizzard-mock:gate
 
