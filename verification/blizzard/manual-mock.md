@@ -664,12 +664,12 @@ to independently confirm source records and project links, including on the unch
     `toy-api` lists `across-api` closed and merged; `git ls-remote` on each origin under `$BZ_FORGE_REPOS_DIR` shows
     each branch at its pull request's `head.sha`. Read the tenant's id from `/api/admin/tenants` as in step 10, then
     `GET /api/chunks` and each chunk's `GET /api/chunks/{chunk_id}`: `across` reads `delivering` at `deliver` with
-    `toy-api` in `landed_repos` and `toy-web`'s pull request in `open_prs`, and `bounced` lists one `conflict` bounce.
-    Apply again: every record is unchanged and the forge lists no further pull request. In `delivery.yaml`, declare
-    `parked`'s pull request `merged`: check and apply exit 3 naming `pull_requests.0.state`, and the forge still holds
-    it open. (The open pull request of `across` cannot be the one: a `delivering` chunk with none open is refused, exit
-    2.) Restore it, then set the bounce's `cause` to `nonsense`: check exits 2 at its line. Restore it and run the
-    invariant check of step 8; it exits 0.
+    `toy-api` in `landed_repos` at its pull request's `merge_commit_sha` and `toy-web`'s pull request in `open_prs`, and
+    `bounced` lists one `conflict` bounce. Apply again: every record is unchanged and the forge lists no further pull
+    request. In `delivery.yaml`, declare `parked`'s pull request `merged`: check and apply exit 3 naming
+    `pull_requests.0.state`, and the forge still holds it open. (The open pull request of `across` cannot be the one: a
+    `delivering` chunk with none open is refused, exit 2.) Restore it, then set the bounce's `cause` to `nonsense`:
+    check exits 2 at its line. Restore it and run the invariant check of step 8; it exits 0.
 
 **Passes when.** All checks above hold, including the backlog, runners, activity and named-tenant exercises; first apply
 creates or adopts the declared shell, the second is unchanged, and the differing source and role remain untouched. The
