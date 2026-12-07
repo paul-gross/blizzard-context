@@ -823,8 +823,9 @@ already fresh store. No crash point stands in for it.
 ## The hosted-runner add
 
 `HostedRunnerService.add` (`blizzard/src/blizzard/runner/hosting/service.py`) judges the runner's name, projects and
-settings before the hub is asked, then mints the runner at the hub under the host's token, then writes its identity,
-first settings revision, hosted row, `added` fact and sealed token in one admission transaction
+settings before the hub is asked, then readies the host's sealing key, so a key that cannot seal refuses the add with
+nothing minted, then mints the runner at the hub under the host's token, then writes its identity, first settings
+revision, hosted row, `added` fact and sealed token in one admission transaction
 (`blizzard/src/blizzard/runner/store/internal/runner_admission_store.py`); a running host starts it at its next tick.
 Two armed crash points bracket the rows. `hostrunner.add.after-mint.before-rows` falls after the hub's mint and before
 the transaction. `hostrunner.add.after-rows.before-start` falls after it commits and before the host starts the runner:
