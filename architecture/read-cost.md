@@ -83,7 +83,8 @@ reason written at the site.
 
 **Do.** `blizzard/src/blizzard/hub/api/chunks.py`'s `list_chunks` is keyset-paged and its statement count is flat across
 fixture sizes. Its batched reads resolve off-page prerequisites by id and narrow live holders to the page's pointers.
-The comment beside `newest_done` explains the fleet-sized walk needed for the board window's done floor.
+The comment beside `newest_done` states when the board window's done floor reads past its page: a project with fewer
+done chunks than the floor, which no index can bound.
 
 **Don't.** A handler that takes `limit` and `cursor`, calls `record.list_all()`, slices the page out of the result, and
 loads each page row's facts through the singular getter — bounded in rows returned, fleet-sized in rows read, and

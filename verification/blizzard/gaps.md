@@ -217,13 +217,15 @@ every component test runs against — that `list_for`'s routine+scope read and `
 `tests/component/hub/store/internal/test_chunk_fact_table_indexes.py` asserts the same shape over the twenty
 `chunk_id`-filtered fact tables' indexes and the hub store's hot-path indexes: the three `(chunk_id, epoch)` composite
 searches, the artifacts/graph-choices/transcript-segments/chunk-work-refs/close-intents hot-path reads, and each of
-`activity_facts_since`'s eighteen per-source ordered reads.
-`tests/component/hub/store/internal/test_chunk_usage_store.py`'s `EXPLAIN QUERY PLAN` case over `usage_total_stmt`
-builder asserts `ix_usage_facts_tenant_recorded_at_id` the same way. `tests/component/test_store_read_index_gate.py`'s
-scan gate classifies its hub and runner census recipes, with non-SQL methods exempted, and
-`tests/component/runner/store/test_indexes.py` pins selected named indexes on the same sqlite backend. No tier runs any
-of these assertions against postgres, so whether the portable index declarations actually earn an index scan under
-postgres's own planner stays unproven.
+`activity_facts_since`'s eighteen per-source ordered reads. The same module asserts the plan `newest_done` issues — both
+arms read in finish order, the project test first — and that the per-chunk terminal probes of the chunk page, the done
+and status counts, the live statuses and the env timeline seek `transitions` by chunk and node, and that a chunk's
+transitions load in recorded order. `tests/component/hub/store/internal/test_chunk_usage_store.py`'s
+`EXPLAIN QUERY PLAN` case over `usage_total_stmt` builder asserts `ix_usage_facts_tenant_recorded_at_id` the same way.
+`tests/component/test_store_read_index_gate.py`'s scan gate classifies its hub and runner census recipes, with non-SQL
+methods exempted, and `tests/component/runner/store/test_indexes.py` pins selected named indexes on the same sqlite
+backend. No tier runs any of these assertions against postgres, so whether the portable index declarations actually earn
+an index scan under postgres's own planner stays unproven.
 
 Standing in for a tier: every index declaration here is `bzh:sql-portable` — ordinary SQLAlchemy `Index()` DDL, not a
 sqlite-specific construct — so a postgres planner choosing a table scan over one would be a planner-statistics anomaly
