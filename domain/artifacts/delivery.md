@@ -95,13 +95,13 @@ worker node's judgement ([edges](../graphs/edges.md)).
   to date by a method that lands; findings without them leave the repair to rebase, which every method lands.
 - **A refusal only the branch or settings can clear ends the attempt.** A merge refused by a linear-history rule on a
   branch carrying merge commits, or whose commits cannot be read in full, answers `conflict` at once; with no merge
-  commit it is a refusal of that method, and the next allowed method is tried. A signature rule, or any other or
-  unrecognised protection rule, answers `failure` at once; when the refusal names no rule, its cause names one only
-  where the branch's rules say it could have refused — linear history on a branch carrying a merge commit, else
-  signatures — and is `branch-rule/other` otherwise. A refusal naming only required checks or review, a stale head or
-  base, or one the forge's answer cannot classify waits, since the next poll can see something different; its cause is
-  named if the poll times out. A refusal naming several rules ends the attempt if any one would. Repositories already
-  landed stay landed.
+  commit it is a refusal of that method, and the next allowed method is tried; a forge that does not answer that read
+  leaves the attempt waiting as `forge-silent`. A signature rule, or any other or unrecognised protection rule, answers
+  `failure` at once; when the refusal names no rule, its cause names one only where the branch's rules say it could have
+  refused — linear history on a branch carrying a merge commit, else signatures — and is `branch-rule/other` otherwise.
+  A refusal naming only required checks or review, a stale head or base, or one the forge's answer cannot classify
+  waits, since the next poll can see something different; its cause is named if the poll times out. A refusal naming
+  several rules ends the attempt if any one would. Repositories already landed stay landed.
 - **The policy is the repository's.** How a change lands is a fact about the repository it lands in: each repository
   record carries a landing policy, and the `land` action runs each repository's own. A policy is accepted only on a
   forge that offers its required capabilities. The policies are:
