@@ -43,19 +43,22 @@ worker node's judgement ([edges](../graphs/edges.md)).
   in the state the ending pass saw them, one not concluded marked unfinished, and each landed revision. A waiting pass,
   `awaiting-merge` included, records neither, so what a reader finds is never an earlier poll's state. Every visit that
   returns the chunk to an agent records its own findings, so a re-entered agent never reads an earlier attempt's; where
-  the action cannot write them — a silent forge on the final pass, an overrun or raised pass, a refused visit — the turn
-  that routes the bounce writes them. Each repository that did not land has a section opening with one line,
-  `` Cause: `<slug>` ``, then the forge's sanitized answer and links; an error's section carries the exception's last
-  line and points at the log, never a traceback.
+  the action cannot write them — a forge silent while the final pass's visit is built, an overrun or raised pass, a
+  refused visit — the turn that routes the bounce writes them. Each repository that did not land has a section opening
+  with one line, `` Cause: `<slug>` ``, then the forge's sanitized answer and links; an error's section carries the
+  exception's last line and points at the log, never a traceback.
 - **Causes are a closed vocabulary.** `merge-conflict`, `unrebaseable`, `method-refused`, `branch-rule/linear-history`,
   `branch-rule/signatures`, `branch-rule/review`, `branch-rule/required-check`, `branch-rule/other`, `behind-base`,
   `check-failed`, `check-inherited`, `checks-pending`, `forge-silent`, `credential`, `land-error`, `foreign-head`,
-  `merge-undecided`, `visit-refused`, and `held` — nothing wrong in that repository, another decided the outcome. A
-  repository a person must answer gets a section too: `credential` for a refused credential, `branch-rule/other` for a
-  protected branch, otherwise `held`. A cause one repository owns is never another's: a repository the ending pass did
-  not reach is `held`, naming what decided, unless the visit ended for a reason no one repository owns — a silent forge,
-  a land error, a refused visit. A poll timeout's findings open with the time waited, then say no check failed only when
-  that is what the pass read, else which checks are red or that no check state was read.
+  `merge-undecided`, `visit-refused`, and `held` — another repository decided the outcome, or the repository's own
+  escalation has no cause here (a closed or timed-out park, forge configuration or capability, missing checks), its
+  section naming the escalation. A repository whose pass asks for a person gets a section too: `credential` for a
+  refused credential, `branch-rule/other` for a protected branch, otherwise `held`. A credential refused or a capability
+  missing while the visit is built escalates with no findings. A cause one repository owns is never another's: a
+  repository the ending pass did not reach is `held`, naming what decided, unless the visit ended for a reason no one
+  repository owns — a silent forge, a land error, a refused visit. A poll timeout's findings open with the time waited,
+  then say no check failed only when that is what the pass read, else which checks are red or that no check state was
+  read.
 - **No code to land.** An empty commit set completes without a landing. A submitted repository resolves without a merge
   only when its submitted commit is proven contained in the intended base and its current branch and head are safe; an
   unreadable or refused comparison is not proof. Its durable no-code evidence matches the current declaration, so replay
