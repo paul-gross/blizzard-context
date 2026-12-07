@@ -75,7 +75,9 @@ request declared in another state unreconciled without writing. The `self` cases
 (`tests/test_fixture_activity_self_e2e.py`) step a live runner around an apply: every `self` chunk keeps its status, no
 ready chunk is claimed, the dashboard and transcript reads serve what was declared, both invariant checks pass, a second
 apply writes nothing, the hub learns of the local pause, the pause is engaged before `config apply`, and a stop on
-either side of each store commit is finished by a rerun.
+either side of each store commit is finished by a rerun. The scale script (`tests/test_fixture_scale_e2e.py`) builds ten
+copies, each with its own project and issues, in a run killed partway and finished by a rerun, and one generated world
+of 1,000 chunks each on its own forge issue; a further rerun of either writes nothing.
 
 ### blizzard-mock:gate
 
