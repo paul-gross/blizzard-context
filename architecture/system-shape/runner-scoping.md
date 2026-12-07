@@ -69,7 +69,8 @@ module:
   question of which runners the store's identity rows name, asked by `init` before any id is configured and by every
   verb that checks it: host start, `--check`, tick and the transcript verbs; the recorded names used by the hosting
   roster; and the shared pool's held reads, `held_workspace_bindings` and `held_workspace_bindings_with_runner`, every
-  runner's held bindings in one workspace's pool, with the latter retaining their owning runner.
+  runner's held bindings in one workspace's pool plus held bindings with no workspace id, conservatively included in
+  every pool; the latter read retains their owning runner.
 
 **Why.** A host table is a door around the runner boundary by design; keeping every such door on one named seam, with
 its exemptions a list a reviewer reads whole, turns "where can one runner's rows leak?" into a question with a short
