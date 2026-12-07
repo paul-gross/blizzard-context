@@ -18,10 +18,9 @@ no action its hub knows — a stored `run:` no migration could translate — or 
 authors. A hub node naming an action its hub's catalogue lacks does not escalate: it routes the node's `failure` choice.
 The hub also escalates when delivery's action is refused by its forge or landing: the repository's credential is
 rejected, its repository is unknown to that credential, the forge lacks a capability the landing needs, a parked change
-is closed or times out, branch protection refuses the branch operation, or the allowed merge methods are exhausted,
-including when none are allowed. The explanation names the allowed set and why each allowed method could not be used.
-Delivery also escalates when its candidate has no CI checks under the repository's landing terms
-([delivery](../artifacts/delivery.md)).
+is closed or times out, or branch protection refuses the branch operation. Exhausted merge methods, including none
+allowed, do not escalate: they bounce. Delivery also escalates when its candidate has no CI checks under the
+repository's landing terms ([delivery](../artifacts/delivery.md)).
 
 ## Why it escalated
 
