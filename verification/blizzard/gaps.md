@@ -289,7 +289,10 @@ per-lane edge/addendum pins; that a worker reads the addendum's repair charge co
 chunk-history check rather than repeating the repair a second time, is not. Nor is whether a `failure` bounce's
 own-defect case is actually triaged `significant` rather than treated as a plain rebase, or whether a repair worker
 reads `delivery-findings` at all. No tier asserts that a repair worker reads a foreign-advance `failure` correctly,
-rather than adopting the foreign commit under `resolved`.
+rather than adopting the foreign commit under `resolved`. Nor does any tier assert that a worker acts on each
+repository's `Cause:` line as `adv-dwf`'s `resolve.from-deliver.md` and each basic lane's `pre-release.from-deliver.md`
+map it — asking a person for a cause only a person can clear, and never answering `broken` or `significant` for
+`checks-pending` alone; `blizzard:unit-test` pins only that every cause appears in the prompt surface.
 
 Every lane's `retrospective.md` verifies landing by the PR's own merge state and its merged sha's reachability from
 base, never the sha pre-release declared — no tier reads this leg back; a worker misreading it (checking the wrong sha,

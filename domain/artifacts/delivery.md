@@ -41,9 +41,24 @@ worker node's judgement ([edges](../graphs/edges.md)).
   hub action contract's to state ([action purity](../../standards/hub-nodes/action-purity.md)).
 - **One record per visit.** A landing visit records its findings and its log once, at its end: each repository's checks
   in the state the ending pass saw them, one not concluded marked unfinished, and each landed revision. A waiting pass,
-  `awaiting-merge` included, records neither, so what a reader finds is never an earlier poll's state. A conflict is
-  named in the findings beside the checks. A visit that ends before any pass runs reads no check and records no
-  findings, and neither does one whose ending pass raises or overruns its bound; its log says what ended it.
+  `awaiting-merge` included, records neither, so what a reader finds is never an earlier poll's state. Every visit that
+  returns the chunk to an agent records its own findings, so a re-entered agent never reads an earlier attempt's; where
+  the action cannot write them — a forge silent while the final pass's visit is built, an overrun or raised pass, a
+  refused visit — the turn that routes the bounce writes them. Each repository that did not land has a section opening
+  with one line, `` Cause: `<slug>` ``, then the forge's sanitized answer and links; an error's section carries the
+  exception's last line and points at the log, never a traceback.
+- **Causes are a closed vocabulary.** `merge-conflict`, `unrebaseable`, `method-refused`, `branch-rule/linear-history`,
+  `branch-rule/signatures`, `branch-rule/review`, `branch-rule/required-check`, `branch-rule/other`, `behind-base`,
+  `check-failed`, `check-inherited`, `checks-pending`, `forge-silent`, `credential`, `land-error`, `foreign-head`,
+  `merge-undecided`, `visit-refused`, and `held` — another repository decided the outcome, or the repository's own
+  escalation has no cause here (a closed or timed-out park, forge configuration or capability, missing checks), its
+  section naming the escalation. A repository whose pass asks for a person gets a section too: `credential` for a
+  refused credential, `branch-rule/other` for a protected branch, otherwise `held`. A credential refused or a capability
+  missing while the visit is built escalates with no findings. A cause one repository owns is never another's: a
+  repository the ending pass did not reach is `held`, naming what decided, unless the visit ended for a reason no one
+  repository owns — a silent forge, a land error, a refused visit. A poll timeout's findings open with the time waited,
+  then say no check failed only when that is what the pass read, else which checks are red or that no check state was
+  read.
 - **No code to land.** An empty commit set completes without a landing. A submitted repository resolves without a merge
   only when its submitted commit is proven contained in the intended base and its current branch and head are safe; an
   unreadable or refused comparison is not proof. Its durable no-code evidence matches the current declaration, so replay
@@ -66,12 +81,12 @@ worker node's judgement ([edges](../graphs/edges.md)).
   parked change remains a person's merge decision.
 - **Automatic method choice.** For GitHub `merge-on-checks`, the forge offers allowed methods in preference order: merge
   commit, rebase-merge, then squash. A method-specific incompatibility permits trying the next allowed method — never
-  for an unlandable head, which bounces (below); exhaustion escalates with the allowed set and reasons. A behind change
-  uses a rebase update when merge commits are disabled. The updated head must be admitted and checked independently
-  before landing: its checks must pass or be neutral, or its successful empty check read must be permitted by
-  `allow_no_ci`. Results from the prior head are not reused. Rebase-merge and squash can produce a different landed
-  revision, which is recorded without another post-landing check. Repository method settings are distinct from adapter
-  and credential capabilities.
+  for an unlandable head, which bounces (below); exhaustion, or no allowed method, answers `failure` at once with the
+  cause `method-refused`, the allowed set and reasons. A behind change uses a rebase update when merge commits are
+  disabled. The updated head must be admitted and checked independently before landing: its checks must pass or be
+  neutral, or its successful empty check read must be permitted by `allow_no_ci`. Results from the prior head are not
+  reused. Rebase-merge and squash can produce a different landed revision, which is recorded without another
+  post-landing check. Repository method settings are distinct from adapter and credential capabilities.
 - **An unlandable head bounces at once.** The first allowed method is the one the repository lands by, and no later
   method stands in for it on a head it cannot land. When that method is rebase-merge and the forge reads the change as
   not rebaseable — typically a head carrying merge commits — `merge-on-checks` answers `conflict` as soon as it reads
@@ -81,6 +96,15 @@ worker node's judgement ([edges](../graphs/edges.md)).
   a `merge-on-checks` bounce it judged — a dirty or unlandable head, a foreign head, failing checks — and of a poll
   timeout whose final pass read the change name the repository's allowed merge methods, so a repair brings the branch up
   to date by a method that lands; findings without them leave the repair to rebase, which every method lands.
+- **A refusal only the branch or settings can clear ends the attempt.** A merge refused by a linear-history rule on a
+  branch carrying merge commits, or whose commits cannot be read in full, answers `conflict` at once; with no merge
+  commit it is a refusal of that method, and the next allowed method is tried; a forge that does not answer that read
+  leaves the attempt waiting as `forge-silent`. A signature rule, or any other or unrecognised protection rule, answers
+  `failure` at once; when the refusal names no rule, its cause names one only where the branch's rules say it could have
+  refused — linear history on a branch carrying a merge commit, else signatures — and is `branch-rule/other` otherwise.
+  A refusal naming only required checks or review, a stale head or base, or one the forge's answer cannot classify
+  waits, since the next poll can see something different; its cause is named if the poll times out. A refusal naming
+  several rules ends the attempt if any one would. Repositories already landed stay landed.
 - **The policy is the repository's.** How a change lands is a fact about the repository it lands in: each repository
   record carries a landing policy, and the `land` action runs each repository's own. A policy is accepted only on a
   forge that offers its required capabilities. The policies are:

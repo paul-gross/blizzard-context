@@ -252,6 +252,13 @@ reads checks writes it again. If none does before the poll deadline, as when the
 timeout escalates `missing-checks` although checks had appeared. Nothing lands and no durable fact is contradicted: the
 escalation names the revision, so an operator reads its checks on the forge and requeues the chunk.
 
+The `delivery-findings` a landing visit's action could not write — a silent forge at the final build, an overrun final
+pass, a build or pass that raised, a refused visit — are written by `HubNodeRouter`
+(`blizzard/src/blizzard/hub/delivery/hub_node.py`) in the transaction that routes the bounce and ends the turn, or, for
+a visit refused at submit, the one that routes its failure choice. No window: a crash before commit leaves neither the
+findings nor the routing durable, so a re-run turn routes from the same state and writes them then. A hub artifact keeps
+its first write per epoch, so findings a pass already wrote stand.
+
 ## The boot recovery of open turns
 
 The hub daemon's startup attempts `FlowDriver.recover_turns` once in each open tenant before serving and before the

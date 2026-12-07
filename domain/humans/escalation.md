@@ -18,10 +18,9 @@ no action its hub knows — a stored `run:` no migration could translate — or 
 authors. A hub node naming an action its hub's catalogue lacks does not escalate: it routes the node's `failure` choice.
 The hub also escalates when delivery's action is refused by its forge or landing: the repository's credential is
 rejected, its repository is unknown to that credential, the forge lacks a capability the landing needs, a parked change
-is closed or times out, branch protection refuses the branch operation, or the allowed merge methods are exhausted,
-including when none are allowed. The explanation names the allowed set and why each allowed method could not be used.
-Delivery also escalates when its candidate has no CI checks under the repository's landing terms
-([delivery](../artifacts/delivery.md)).
+is closed or times out, or branch protection refuses a write to a branch ref (a refused merge does not escalate).
+Exhausted merge methods, including none allowed, do not escalate: they bounce. Delivery also escalates when its
+candidate has no CI checks under the repository's landing terms ([delivery](../artifacts/delivery.md)).
 
 ## Why it escalated
 
@@ -41,12 +40,12 @@ Every escalation records its cause, from a closed vocabulary, and a short detail
 | a hub node names no action its hub knows — a stored `run:` no migration could translate (hub-authored)                                                        | `hub-action-missing`            |
 | a hub node's outcome has no edge its graph authors (hub-authored)                                                                                             | `unroutable-outcome`            |
 | a repository's forge refuses its credential, diagnosed by `forge-auth-refused` and [recovered by a check and a requeue](#a-refused-credential) (hub-authored) | `forge-auth`                    |
-| a repository is unknown to its credential's forge (hub-authored)                                                                                              | `forge-config`                  |
+| a repository is unknown to its credential's forge, or the forge does not offer the capability a merge method needs (hub-authored)                             | `forge-config`                  |
 | the forge lacks a capability a landing needs (hub-authored)                                                                                                   | `forge-capability-missing`      |
 | a parked change was closed without merging (hub-authored)                                                                                                     | `change-closed`                 |
 | a parked change exceeded its review timeout (hub-authored)                                                                                                    | `park-timeout`                  |
 | branch protection refused the required branch operation (hub-authored)                                                                                        | `branch-protected`              |
-| the allowed merge methods are exhausted (hub-authored)                                                                                                        | `merge-method-refused`          |
+| the allowed merge methods were exhausted, history only: delivery now bounces this as `method-refused` (hub-authored)                                          | `merge-method-refused`          |
 | a landing candidate has no CI checks (hub-authored)                                                                                                           | `missing-checks`                |
 
 A missing cause means the cause was not recorded, never that the escalation had none. A worker's ask is never an

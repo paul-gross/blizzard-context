@@ -42,7 +42,9 @@ repository supersedes each such observation of it with a marker named
 
 A parked change merged at a head other than the submitted commit records `delivery-findings/merged-head/<repo>`, a JSON
 object with `repo`, `submitted`, `merged_head`, and, where the forge could compare them, `compared_commits` (the
-revisions between the two). Its neighbours `delivery-findings` and `delivery-findings/foreign-head` are markdown.
+revisions between the two). Its neighbours `delivery-findings` and `delivery-findings/foreign-head` are markdown. Each
+repository section of `delivery-findings` that did not land carries one fixed-form line, `` Cause: `<slug>` ``, naming a
+delivery cause, then the forge's sanitized answer and links; a reader parses that line, never the prose around it.
 
 **Why.** A pass runs on a thread shared by every tenant's passes, beside the process environment that holds the key
 sealing every tenant's secrets. An action that could read the environment, open a process or a socket, write the store,
