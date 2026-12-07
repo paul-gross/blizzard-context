@@ -65,7 +65,13 @@ before writes of a too-recent offline `last_seen` against a raised cutoff, a sub
 a host-less runner's `bindings`; unreconciled presence and brake differences; and an unchanged rerun. Activity chunks
 (`tests/test_fixture_activity_e2e.py`) in each status are read back through the chunks API with their node, runner and
 issue thread, pass the invariant CLI, keep a ready chunk ready in a tenant the env's runner does not serve, report a
-changed status unreconciled, finish an interrupted hub-item adoption, and apply a second time with no writes.
+changed status unreconciled, finish an interrupted hub-item adoption, and apply a second time with no writes. A delivery
+world in a tenant no runner serves reads a two-repository `delivering` chunk back with one repository landed and one
+pull request open, each branch on its origin at the pull request's head, held in place across hub polls; a `done`
+chunk's landing on the base branch; bounces in one chunk's history; and a `bounce-cap` escalation past the cap, with one
+at the cap refused. It passes the invariant CLI before and after the polls, applies a second time with no writes beside
+a codebase fixture for a repository holding a merged pull request, and reports a pull request declared in another state
+unreconciled without writing.
 
 ### blizzard-mock:gate
 
