@@ -290,7 +290,7 @@ byte for byte, and no target is selected or initialized.
 ### `blizzard-mock:manual-fixture-apply`
 
 **Surface.** File-based shell, runners, backlog, graph, gardening and activity fixture check and apply against a real
-hub and mock forge, without a runner daemon but for step 11, whose `runner: self` needs one. This is not whole-world
+hub and mock forge, without a runner daemon but for step 12, whose `runner: self` needs one. This is not whole-world
 seeding. Secret values are write-only: existing names can be adopted, but their plaintext cannot be compared.
 
 **Setup.** Use the lease's private `$BLIZZARD_TMPDIR`, never a hosted hub, another env, or a host runtime. From the
@@ -752,7 +752,7 @@ separately. That component test injects failures after the pending ledger write 
 actual SQL and HTTP operations; it does not replace the live shell check above.
 
 **Teardown.** Exit each subshell to stop only the harness-owned services. Remove only
-`"$BLIZZARD_TMPDIR/fixture-apply-manual"`, step 11's `"$BLIZZARD_TMPDIR/s"` and the two setup scripts after retaining
+`"$BLIZZARD_TMPDIR/fixture-apply-manual"`, step 12's `"$BLIZZARD_TMPDIR/s"` and the two setup scripts after retaining
 sanitized evidence.
 
 ### `blizzard-mock:manual-seeded-board`
