@@ -71,10 +71,11 @@ which the runner's own release never closes a seeded binding. A hub store's `run
 
 `fixture apply` is not a general whole-world seeding surface: it supports a subset of shell, runners, codebase, backlog,
 graphs, gardening, and activity chunks. It uses service APIs for configuration and graphs and direct hub-store writes
-for people, invitations, hosts, runners, chunks with their leases, questions, decisions, escalations and artifacts, and
-historical garden proposals. An activity chunk's `runner: self` also writes the env runner's store and session files and
-leaves its local pause engaged. The `blizzard-mock` repo's `fixtures/guide.md` owns the supported fields and
-reconciliation behavior. `scenario board` and `scenario fleet` remain the one-command preset surfaces for seeded worlds.
+for people, invitations, hosts, runners, chunks with their leases, questions, decisions, escalations, artifacts,
+landings and bounces, and historical garden proposals; a chunk's pull requests go to the mock forge with their branches.
+An activity chunk's `runner: self` also writes the env runner's store and session files and leaves its local pause
+engaged. The `blizzard-mock` repo's `fixtures/guide.md` owns the supported fields and reconciliation behavior.
+`scenario board` and `scenario fleet` remain the one-command preset surfaces for seeded worlds.
 
 ## Seeding an env whose daemons are up
 
