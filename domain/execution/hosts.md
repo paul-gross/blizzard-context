@@ -93,8 +93,8 @@ runner claiming it already knows the one workspace its work will happen in; the 
   never stands in front of another's work. A runner with bindings states the count itself: one stating none halts before
   it registers. A runner serving nothing needs no count.
 - **Agents are not environments.** The count is separate from how many environments a workspace holds: an agent whose
-  next project's workspace has no free environment claims only as one frees, and the runner looks to the projects whose
-  workspaces have one.
+  next project's workspace cannot satisfy the chunk's full environment demand waits until enough are free, and the
+  runner looks to projects whose workspaces can satisfy their work.
 - **Live binding edits are checked before acceptance.** A binding naming a workspace the host does not hold, or a
   subscription outside the host roster, is refused without disturbing the current settings or running work. A valid edit
   affects future claims, not a held binding.

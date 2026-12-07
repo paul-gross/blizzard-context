@@ -6,6 +6,13 @@ accepted and named — exempts it from `bzh:crash-point-registry`, and what stan
 owns the registry, the invariant checker, and the obligation to record a decision here; a runner write inside the
 transcript lane is recorded in [`./transcripts.md`](./transcripts.md) instead.
 
+## Acquired environment bindings
+
+`EnvironmentStore.record_bindings` records every acquired environment and its prepared repository targets in one
+runner-store transaction while the workspace acquisition lock is held. A crash commits the complete set and its targets
+or none of them; there is no partial-write window to arm. The existing `fill.after-env-acquire.before-bind` and
+`fill.after-bind.before-claim` points bracket that transaction.
+
 ## The jti replay cache
 
 The runner store's `jwt_jti_seen(jti PK, aud, expires_at)` table (`blizzard/src/blizzard/runner/store/schema.py`) keeps
