@@ -148,13 +148,15 @@ explains:
   `preempted` closure; recovery re-derives the same preempt off the hub's still-standing fence — the lease closes
   `preempted`, never `reaped` or `failed`, which would spend the retry budget the move exists to protect.
 
-Whole-process cases round out the sweep: `tests/crash/test_kill9_sweep.py`'s own unparametrized test functions signal a
-whole daemon process or process group, a graceful SIGTERM qualifying as readily as a `kill -9`. The whole-process
-scenarios are:
+Whole-process cases round out the sweep: `tests/crash/test_kill9_sweep.py` drives daemon, driver and service lifecycles,
+including:
 
 - an external runner kill mid-flight, both before and after the worker's commit is durably declared;
 - daemon restarts re-attaching an in-flight session in place;
-- a `killpg` of the hub process group mid-delivery between repo pushes, both land graphs swept.
+- a `killpg` of the hub process group mid-delivery between repo pushes, both land graphs swept;
+- an OpenCode 2 daemon kill between the invocation boundary write and driver launch;
+- OpenCode 2 driver kills mid-turn, and forced takeover keeping the attended session running;
+- an OpenCode 2 daemon and driver restart mid-turn, and a service restart mid-turn.
 
 `tests/crash/test_basic_workspace_crash.py` drives the built-in folder provider without a winter fixture or CLI. It arms
 `fill.after-env-acquire.before-bind`, `fill.after-bind.before-claim`, and `abandon.after-release.before-closure` on a

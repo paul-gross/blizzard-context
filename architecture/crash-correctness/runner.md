@@ -90,18 +90,18 @@ full, a token cost rather than a safety break.
 
 ## The escalation and takeover closures
 
-`Pull._reconcile_escalations` (`blizzard/src/blizzard/runner/loop/steps.py`) appends one `escalation_closures` row per
-open local escalation whose chunk the hub reports `stopped`, durable state written from a loop step ahead of
-`pull.before-flush`. `Pull._reconcile_takeovers` (same module) appends one `takeover_ends` row per open takeover whose
-chunk the hub reports terminal, likewise written from a loop step ahead of `pull.before-flush`. Each of the two closure
-writes is a lone insert in its own transaction, with nothing to pair it with atomically.
+`OwnershipReconcile._reconcile_escalations` (`blizzard/src/blizzard/runner/lifecycle/ownership_reconcile.py`) appends
+one `escalation_closures` row per open local escalation superseded by its chunk's hub view.
+`OwnershipReconcile._reconcile_takeovers` (same module) appends one `takeover_ends` row per open takeover whose chunk
+the hub reports terminal. `Pull` runs both ahead of `pull.before-flush`. Each of the two closure writes is a lone insert
+in its own transaction, with nothing to pair it with atomically.
 
-A crash before either closure commits leaves the escalation or takeover open, and the next tick re-reads the same
-still-stopped or still-terminal chunk and writes the same mark; a crash after it commits is already at the intended
-state. Nothing gates a spawn or a claim on `escalation_closures` — it suppresses a display read (`open_escalations`) and
-the `runner requeue` guard, never work admission — so a lost or duplicated row costs one tick of a stale panel row. The
-escalation closure is also a purely local mirror of a fact the hub already holds: the hub's own `chunk.stopped` fact is
-what the two sides agree on, and the row only spares the runner re-deriving it.
+A crash before either closure commits leaves the escalation or takeover open, and the next tick re-reads the chunk's
+view and writes the same mark if it still supersedes the escalation or ends the takeover; a crash after it commits is
+already at the intended state. Nothing gates a spawn or a claim on `escalation_closures` — it suppresses a display read
+(`open_escalations`) and the `runner requeue` guard, never work admission — so a lost or duplicated row costs one tick
+of a stale panel row. The escalation closure is also a purely local mirror of supersession derived from the hub's chunk
+view; the row only spares the runner re-deriving it.
 
 The takeover closure rests on narrower ground, because its correctness matters rather than its freshness: the
 open-takeover fact gates REAP's and ADVANCE's per-tick skip of a taken-over chunk, and a resumed session's worker-verb
