@@ -315,8 +315,6 @@ with FixtureApplyEnvironment(
     mock.parent / "blizzard" / ".venv" / "bin" / "blizzard-hub",
     mock / ".venv/bin/blizzard-mock-forge",
 ) as f:
-    with (f.layout.workspace / ".winter/config.toml").open("a") as config:
-        config.write('BZ_BASE_BRANCH = "main"\n')
     shutil.copy(mock / "fixtures/env/shell.yaml", scratch / "shell.yaml")
     env = {**f.env, "MOCK": str(mock), "SCRATCH": str(scratch)}
     subprocess.run(["bash", "--noprofile", "--norc"], cwd=f.layout.workspace, env=env, check=True)
@@ -571,6 +569,23 @@ to independently confirm source records and project links, including on the unch
     again and confirm every record is unchanged. Change `queued`'s `status` to `not_ready`; check and apply exit 3
     naming `status` and the chunks read is unchanged. Restore it, then set `live`'s `runner` to `self`; check exits 2
     naming `runner`. Restore it and run the invariant check of step 8; it exits 0.
+
+    Then add usage and events to `activity.yaml`: give `live`
+    `usage: [{kind: spawn, node: triage, model: m, input_tokens: 1000, output_tokens: 100, cost_usd: null}]`, give
+    `asked` `usage: {generate: {every: 1h, for: 7d, models: [m], cost_per_call: [0.02, 0.40]}}`, and append:
+
+    ```yaml
+    events:
+      - {kind: attempt-failed, at: -20m, chunk: live}
+      - {key: noted, kind: flow-landed, at: -10m, message: Noted by hand.}
+    generate: {count: 30, over: 2d, severities: {info: 0.6, warning: 0.3, critical: 0.1}}
+    ```
+
+    Check and apply the same `"${WORLD[@]}"` with `--tenant usage-proof`, a fresh tenant no runner serves, and read its
+    id as above. Its `GET /api/chunks` shows `live` cost-partial and `asked` with a cost and not cost-partial. Its
+    `GET /api/events?limit=200` holds 32 events whose `detail` has a `fixture_event`, the one on `live` reading
+    `Attempt failed.`. Apply again: nothing is created. Change `noted`'s `message`; check and apply exit 3 naming
+    `message` and the events read is unchanged. Restore it and run the invariant check of step 8; it exits 0.
 11. Apply a delivery world into `delivery-proof`, another tenant no runner serves, with the scratch shell and step 6's
     people. A project's `repositories` stay listed in sorted order, as the scratch shell lists them: a rerun reports one
     listed otherwise unreconciled as `project` `repositories`.
@@ -722,6 +737,8 @@ to independently confirm source records and project links, including on the unch
         escalation: {cause: retries-exhausted, at: -1h}
         takeover: {by: dana, at: -5m}
         transcript: {generate: {turns: 6}, finalized: true}
+    events:
+      - {key: lost, kind: worker-lost, at: -2m, runner: self}
     YAML
     WORLD=("$SCRATCH"/{shell,self,self-backlog,self-graphs,self-activity}.yaml)
     uv run --project "$MOCK" blizzard-mock-data fixture check "${WORLD[@]}" --env work --report json
@@ -736,8 +753,9 @@ to independently confirm source records and project links, including on the unch
     second creates nothing; both invariant checks exit 0. `GET $BZ_HUB_URL/api/chunks` shows `queued` still `ready` and
     the other two as declared. Under `$RUNNER_HOST/runners/$RID/api`, `/dashboard` shows the ask, the escalation and the
     takeover, and each `self` chunk's `/chunks/{chunk_id}/transcripts` names one segment whose content read holds turns
-    from both sides. Change `held`'s `finalized` to `false`: check and apply exit 3 naming `transcript.finalized`.
-    Restore it, then change `asked`'s `runner` to `other` and check beside a scratch runners fixture declaring
+    from both sides. `GET $BZ_HUB_URL/api/events` holds the `lost` event under `$RID`. Change `held`'s `finalized` to
+    `false`: check and apply exit 3 naming `transcript.finalized`. Restore it, then change `asked`'s `runner` to `other`
+    and check beside a scratch runners fixture declaring
     `{key: other, name: other, presence: online, projects: [default]}`: check exits 2 naming the `transcript` line.
 
 **Passes when.** All checks above hold, including the backlog, runners, activity, `self` and named-tenant exercises;
