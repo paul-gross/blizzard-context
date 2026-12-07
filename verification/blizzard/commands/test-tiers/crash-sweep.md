@@ -64,6 +64,14 @@ explains:
   runner's HTTP route, the kill lands after the decision transaction or after the commands, and an unarmed restart ends
   the interrupted entry. The scenario asserts the worker is dead, the takeover ended, a fresh forced entry admitted and
   the invariant checker green.
+- `binding-recovery.`, the runner's mismatched-binding recovery windows, is swept by
+  `test_kill9_at_binding_recovery_crash_point` over `binding-recovery.after-intent`,
+  `binding-recovery.after-hub-release`, and `binding-recovery.after-binding-release`. The scenario replaces a running
+  chunk's local bindings with stale allocations while leaving its hub route intact, kills the runner at each boundary,
+  and checks the captured recovery intent. After an unarmed restart it checks completion, one lease closure, release of
+  the stale bindings without releasing the original route allocation, no duplicate lease or invocation, and invariants
+  at the kill and after recovery. The `after-hub-release` case also exercises a replacement route claimed before replay,
+  checking that the replacement route and its allocation survive. It is the bounded-CI representative.
 - `declare-commit.`, the worker git-commit declaration's record-before-response window armed on the runner, is swept by
   `test_kill9_at_declare_commit_crash_point`: `attach.`'s sibling on the runner's out-of-band declare endpoint, standing
   up a real runner daemon alone the same way, the kill landing right after the declaration is recorded, the declaration
