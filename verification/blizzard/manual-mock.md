@@ -315,8 +315,6 @@ with FixtureApplyEnvironment(
     mock.parent / "blizzard" / ".venv" / "bin" / "blizzard-hub",
     mock / ".venv/bin/blizzard-mock-forge",
 ) as f:
-    with (f.layout.workspace / ".winter/config.toml").open("a") as config:
-        config.write('BZ_BASE_BRANCH = "main"\n')
     shutil.copy(mock / "fixtures/env/shell.yaml", scratch / "shell.yaml")
     env = {**f.env, "MOCK": str(mock), "SCRATCH": str(scratch)}
     subprocess.run(["bash", "--noprofile", "--norc"], cwd=f.layout.workspace, env=env, check=True)
