@@ -68,8 +68,8 @@ issue thread, pass the invariant CLI, keep a ready chunk ready in a tenant the e
 changed status unreconciled, finish an interrupted hub-item adoption, and apply a second time with no writes. The `self`
 cases (`tests/test_fixture_activity_self_e2e.py`) step a live runner around an apply: every `self` chunk keeps its
 status, no ready chunk is claimed, the dashboard and transcript reads serve what was declared, both invariant checks
-pass, a second apply writes nothing, the local pause precedes every other write, and a stop on either side of each store
-commit is finished by a rerun.
+pass, a second apply writes nothing, the hub learns of the local pause, the pause is engaged before `config apply`, and
+a stop on either side of each store commit is finished by a rerun.
 
 ### blizzard-mock:gate
 

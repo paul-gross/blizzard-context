@@ -574,9 +574,10 @@ to independently confirm source records and project links, including on the unch
     proof, state: open, title: Proof}]` to `live`; check exits 2 naming the
     field. Remove it and run the invariant check of step 8; it exits 0.
 
-11. Exercise `runner: self` in a second harness run, after exiting the first subshell. In a copy of the setup script,
-    set `scratch` to `Path(os.environ["BLIZZARD_TMPDIR"]) / "s"` (a runner's socket path is short) and call
-    `host = f.start_runner()` before the shell, adding `"RUNNER_HOST": host` to its `env`. Inside that shell:
+11. Exercise `runner: self` in a second harness run, after exiting the first subshell. In a copy of the setup script
+    saved as `$BLIZZARD_TMPDIR/fixture-apply-self.py` and run as the first was, set `scratch` to
+    `Path(os.environ["BLIZZARD_TMPDIR"]) / "s"` (a runner's socket path is short) and call `host = f.start_runner()`
+    before the shell, adding `"RUNNER_HOST": host` to its `env`. Inside that shell:
 
     ```bash
     BLIZZARD="$MOCK/../blizzard/.venv/bin/blizzard"
@@ -637,9 +638,9 @@ to independently confirm source records and project links, including on the unch
     Check writes nothing, including to the runner store and `$BZ_TRANSCRIPTS_ROOT`. The first apply exits 0 and the
     second creates nothing; both invariant checks exit 0. `GET $BZ_HUB_URL/api/chunks` shows `queued` still `ready` and
     the other two as declared. Under `$RUNNER_HOST/runners/$RID/api`, `/dashboard` shows the ask, the escalation and the
-    takeover, and each chunk's `/chunks/{chunk_id}/transcripts` names one segment whose content read holds turns from
-    both sides. Change `held`'s `finalized` to `false`: check and apply exit 3 naming `transcript.finalized`. Restore
-    it, then change `asked`'s `runner` to `other` and check beside a scratch runners fixture declaring
+    takeover, and each `self` chunk's `/chunks/{chunk_id}/transcripts` names one segment whose content read holds turns
+    from both sides. Change `held`'s `finalized` to `false`: check and apply exit 3 naming `transcript.finalized`.
+    Restore it, then change `asked`'s `runner` to `other` and check beside a scratch runners fixture declaring
     `{key: other, name: other, presence: online, projects: [default]}`: check exits 2 naming the `transcript` line.
 
 **Passes when.** All checks above hold, including the backlog, runners, activity, `self` and named-tenant exercises;
@@ -653,8 +654,9 @@ For the lower-level batching and recovery proof, run `uv run pytest tests/test_f
 separately. That component test injects failures after the pending ledger write and after the store commit, and observes
 actual SQL and HTTP operations; it does not replace the live shell check above.
 
-**Teardown.** Exit the subshell to stop only the harness-owned services. Remove only
-`"$BLIZZARD_TMPDIR/fixture-apply-manual"` and the setup script after retaining sanitized evidence.
+**Teardown.** Exit each subshell to stop only the harness-owned services. Remove only
+`"$BLIZZARD_TMPDIR/fixture-apply-manual"`, step 11's `"$BLIZZARD_TMPDIR/s"` and the two setup scripts after retaining
+sanitized evidence.
 
 ### `blizzard-mock:manual-seeded-board`
 
