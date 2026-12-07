@@ -62,7 +62,10 @@ checks same-apply relationships, closure actors and proposal states, prefixed co
 CLI. Runners-kind hosts and runners, applied beside a shell, are read back through the real hub's runner and host lists:
 each presence and brake, a host's runners under it, and the declared-roster distinction. Coverage also exercises refusal
 before writes of a too-recent offline `last_seen` against a raised cutoff, a subscription outside the host's roster, and
-a host-less runner's `bindings`; unreconciled presence and brake differences; and an unchanged rerun.
+a host-less runner's `bindings`; unreconciled presence and brake differences; and an unchanged rerun. Activity chunks
+(`tests/test_fixture_activity_e2e.py`) in each status are read back through the chunks API with their node, runner and
+issue thread, pass the invariant CLI, keep a ready chunk ready in a tenant the env's runner does not serve, report a
+changed status unreconciled, finish an interrupted hub-item adoption, and apply a second time with no writes.
 
 ### blizzard-mock:gate
 

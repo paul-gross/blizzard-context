@@ -289,9 +289,9 @@ byte for byte, and no target is selected or initialized.
 
 ### `blizzard-mock:manual-fixture-apply`
 
-**Surface.** File-based shell, runners, backlog, graph and gardening fixture check and apply against a real hub and mock
-forge, without a runner daemon. This is not whole-world seeding. Secret values are write-only: existing names can be
-adopted, but their plaintext cannot be compared.
+**Surface.** File-based shell, runners, backlog, graph, gardening and activity fixture check and apply against a real
+hub and mock forge, without a runner daemon. This is not whole-world seeding. Secret values are write-only: existing
+names can be adopted, but their plaintext cannot be compared.
 
 **Setup.** Use the lease's private `$BLIZZARD_TMPDIR`, never a hosted hub, another env, or a host runtime. From the
 feature env's `blizzard-mock` worktree, with its dependencies and sibling `blizzard` synced, set `WINTER_SOURCE` to the
@@ -529,9 +529,54 @@ to independently confirm source records and project links, including on the unch
    runner's `presence`, and separately add a `fleet_paused` to another; each check and apply exits 3 naming that field,
    and the runners read is unchanged.
 
-**Passes when.** All checks above hold, including the backlog, runners and named-tenant exercises; first apply creates
-or adopts the declared shell, the second is unchanged, and the differing source and role remain untouched. The APIs
-independently expose the person and invitation, the runners and hosts as declared with the two rosters reading
+10. Apply an activity fixture into `activity-proof`, a tenant no runner serves. It applies with the scratch shell, step
+    6's people and step 9's runners as written there, plus one issue for each chunk:
+
+    ```bash
+    cat > "$SCRATCH/activity-backlog.yaml" <<'YAML'
+    fixture: 1
+    kind: backlog
+    name: activity-backlog-proof
+    issues:
+      - {key: queued-work, repo: toy-api, title: Queued work, body: Waiting for a runner., author: dana}
+      - {key: live-work, repo: toy-api, title: Live work, body: Being built., author: dana}
+      - {key: asked-work, repo: toy-api, title: Asked work, body: Needs an answer., author: dana}
+    YAML
+    cat > "$SCRATCH/activity.yaml" <<'YAML'
+    fixture: 1
+    kind: activity
+    name: activity-proof
+    chunks:
+      - {key: queued, work: [queued-work], status: ready}
+      - {key: live, work: [live-work], status: running, node: triage, runner: hosted-1}
+      - key: asked
+        work: [asked-work]
+        status: waiting_on_human
+        node: triage
+        runner: hosted-1
+        questions:
+          - {text: "Which log level?", options: [info, debug]}
+    YAML
+    WORLD=("$SCRATCH/shell.yaml" "$SCRATCH/people.yaml" "$SCRATCH/runners.yaml" "$SCRATCH/activity-backlog.yaml"
+      "$SCRATCH/activity.yaml")
+    uv run --project "$MOCK" blizzard-mock-data fixture check "${WORLD[@]}" --env work --tenant activity-proof --report json
+    uv run --project "$MOCK" blizzard-mock-data fixture apply "${WORLD[@]}" --env work --tenant activity-proof --report json
+    ACTIVITY=$(curl --noproxy '*' -fsS "$BZ_HUB_URL/api/admin/tenants" | python3 -c 'import json,sys
+    d = json.load(sys.stdin)
+    print(next(t["tenant_id"] for t in (d if isinstance(d, list) else d["tenants"]) if t["name"] == "activity-proof"))')
+    curl --noproxy '*' -fsS -H "X-Blizzard-Tenant: $ACTIVITY" "$BZ_HUB_URL/api/chunks"
+    ```
+
+    Each chunk shows its declared status, and the `running` and `waiting_on_human` ones their node and runner. Apply
+    again and confirm every record is unchanged. Change `queued`'s `status` to `not_ready`; check and apply exit 3
+    naming `status` and the chunks read is unchanged. Restore it, then add
+    `pull_requests: [{repo: toy-api, branch:
+    proof, state: open, title: Proof}]` to `live`; check exits 2 naming the
+    field. Remove it and run the invariant check of step 8; it exits 0.
+
+**Passes when.** All checks above hold, including the backlog, runners, activity and named-tenant exercises; first apply
+creates or adopts the declared shell, the second is unchanged, and the differing source and role remain untouched. The
+APIs independently expose the person and invitation, the runners and hosts as declared with the two rosters reading
 differently, graph and garden records, their relationships and closure actors. Check and unchanged reruns do not write
 state or ledger; changed graph and closure declarations leave the held records untouched. The invariant check exits 0.
 Report any refusal or skipped observation rather than treating it as a pass.
