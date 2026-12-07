@@ -290,8 +290,8 @@ byte for byte, and no target is selected or initialized.
 ### `blizzard-mock:manual-fixture-apply`
 
 **Surface.** File-based shell, runners, backlog, graph, gardening and activity fixture check and apply against a real
-hub and mock forge, without a runner daemon. This is not whole-world seeding. Secret values are write-only: existing
-names can be adopted, but their plaintext cannot be compared.
+hub and mock forge, without a runner daemon but for step 11, whose `runner: self` needs one. This is not whole-world
+seeding. Secret values are write-only: existing names can be adopted, but their plaintext cannot be compared.
 
 **Setup.** Use the lease's private `$BLIZZARD_TMPDIR`, never a hosted hub, another env, or a host runtime. From the
 feature env's `blizzard-mock` worktree, with its dependencies and sibling `blizzard` synced, set `WINTER_SOURCE` to the
@@ -574,12 +574,80 @@ to independently confirm source records and project links, including on the unch
     proof, state: open, title: Proof}]` to `live`; check exits 2 naming the
     field. Remove it and run the invariant check of step 8; it exits 0.
 
-**Passes when.** All checks above hold, including the backlog, runners, activity and named-tenant exercises; first apply
-creates or adopts the declared shell, the second is unchanged, and the differing source and role remain untouched. The
-APIs independently expose the person and invitation, the runners and hosts as declared with the two rosters reading
-differently, graph and garden records, their relationships and closure actors. Check and unchanged reruns do not write
-state or ledger; changed graph and closure declarations leave the held records untouched. The invariant check exits 0.
-Report any refusal or skipped observation rather than treating it as a pass.
+11. Exercise `runner: self` in a second harness run, after exiting the first subshell. In a copy of the setup script,
+    set `scratch` to `Path(os.environ["BLIZZARD_TMPDIR"]) / "s"` (a runner's socket path is short) and call
+    `host = f.start_runner()` before the shell, adding `"RUNNER_HOST": host` to its `env`. Inside that shell:
+
+    ```bash
+    BLIZZARD="$MOCK/../blizzard/.venv/bin/blizzard"
+    RID=$(python3 -c 'import sys,tomllib; print(tomllib.load(open(sys.argv[1],"rb"))["runner"][0]["id"])' \
+      "$BZ_RUNNER_RUNTIME/blizzard-host.toml")
+    # The first pass joins and prepares the workspace, which outlasts `runner tick`'s own wait.
+    curl --noproxy '*' -fsS --max-time 240 -X POST "$RUNNER_HOST/runners/$RID/api/ticks"
+    # The host's own tenant need not hold the packaged graphs the starter file also names.
+    grep -v '^packaged:' "$MOCK/fixtures/starter/graphs.yaml" > "$SCRATCH/self-graphs.yaml"
+    cat > "$SCRATCH/self.yaml" <<'YAML'
+    fixture: 1
+    kind: shell
+    name: self-people
+    people:
+      - {key: dana, username: fixture-dana, display_name: Dana, email: fixture-dana@example.test, role: contributor}
+    YAML
+    cat > "$SCRATCH/self-backlog.yaml" <<'YAML'
+    fixture: 1
+    kind: backlog
+    name: self-backlog
+    issues:
+      - {key: queued-work, repo: toy-api, title: Queued work, body: Waiting., author: dana}
+      - {key: asked-work, repo: toy-api, title: Asked work, body: Needs an answer., author: dana}
+      - {key: held-work, repo: toy-api, title: Held work, body: Under a person., author: dana}
+    YAML
+    cat > "$SCRATCH/self-activity.yaml" <<'YAML'
+    fixture: 1
+    kind: activity
+    name: self-activity
+    defaults: {graph: review-gated, project: default, urgency: standard}
+    chunks:
+      - {key: queued, work: [queued-work], status: ready}
+      - key: asked
+        work: [asked-work]
+        status: waiting_on_human
+        node: build
+        runner: self
+        questions: [{text: "Which log level?", options: [info, debug]}]
+        transcript: {generate: {turns: 40}, then: [{role: assistant, text: "Which log level should I use?"}]}
+      - key: held
+        work: [held-work]
+        status: needs_human
+        node: build
+        runner: self
+        escalation: {cause: retries-exhausted, at: -1h}
+        takeover: {by: dana, at: -5m}
+        transcript: {generate: {turns: 6}, finalized: true}
+    YAML
+    WORLD=("$SCRATCH"/{shell,self,self-backlog,self-graphs,self-activity}.yaml)
+    uv run --project "$MOCK" blizzard-mock-data fixture check "${WORLD[@]}" --env work --report json
+    uv run --project "$MOCK" blizzard-mock-data fixture apply "${WORLD[@]}" --env work --report json
+    curl --noproxy '*' -fsS --max-time 240 -X POST "$RUNNER_HOST/runners/$RID/api/ticks"
+    uv run --project "$MOCK" blizzard-mock-data fixture apply "${WORLD[@]}" --env work --report json
+    "$BLIZZARD" dev check-invariants --hub-url "$BZ_HUB_URL"
+    "$BLIZZARD" dev check-invariants --runner-url "$RUNNER_HOST"
+    ```
+
+    Check writes nothing, including to the runner store and `$BZ_TRANSCRIPTS_ROOT`. The first apply exits 0 and the
+    second creates nothing; both invariant checks exit 0. `GET $BZ_HUB_URL/api/chunks` shows `queued` still `ready` and
+    the other two as declared. Under `$RUNNER_HOST/runners/$RID/api`, `/dashboard` shows the ask, the escalation and the
+    takeover, and each chunk's `/chunks/{chunk_id}/transcripts` names one segment whose content read holds turns from
+    both sides. Change `held`'s `finalized` to `false`: check and apply exit 3 naming `transcript.finalized`. Restore
+    it, then change `asked`'s `runner` to `other` and check beside a scratch runners fixture declaring
+    `{key: other, name: other, presence: online, projects: [default]}`: check exits 2 naming the `transcript` line.
+
+**Passes when.** All checks above hold, including the backlog, runners, activity, `self` and named-tenant exercises;
+first apply creates or adopts the declared shell, the second is unchanged, and the differing source and role remain
+untouched. The APIs independently expose the person and invitation, the runners and hosts as declared with the two
+rosters reading differently, graph and garden records, their relationships and closure actors. Check and unchanged
+reruns do not write state or ledger; changed graph and closure declarations leave the held records untouched. The
+invariant check exits 0. Report any refusal or skipped observation rather than treating it as a pass.
 
 For the lower-level batching and recovery proof, run `uv run pytest tests/test_fixture_persistence.py` from `$MOCK`
 separately. That component test injects failures after the pending ledger write and after the store commit, and observes

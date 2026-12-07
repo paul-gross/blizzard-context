@@ -65,7 +65,11 @@ before writes of a too-recent offline `last_seen` against a raised cutoff, a sub
 a host-less runner's `bindings`; unreconciled presence and brake differences; and an unchanged rerun. Activity chunks
 (`tests/test_fixture_activity_e2e.py`) in each status are read back through the chunks API with their node, runner and
 issue thread, pass the invariant CLI, keep a ready chunk ready in a tenant the env's runner does not serve, report a
-changed status unreconciled, finish an interrupted hub-item adoption, and apply a second time with no writes.
+changed status unreconciled, finish an interrupted hub-item adoption, and apply a second time with no writes. The `self`
+cases (`tests/test_fixture_activity_self_e2e.py`) step a live runner around an apply: every `self` chunk keeps its
+status, no ready chunk is claimed, the dashboard and transcript reads serve what was declared, both invariant checks
+pass, a second apply writes nothing, the local pause precedes every other write, and a stop on either side of each store
+commit is finished by a rerun.
 
 ### blizzard-mock:gate
 
