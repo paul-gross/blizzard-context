@@ -82,8 +82,8 @@ never computes `revision + 1`. An unversioned operation invents no revision.
 else's change passes `If-Match` and overwrites it. A baseline fixed at the start is what makes the hub's conflict answer
 mean "this record moved since you began", and keeping the working draft through it loses nothing the operator typed.
 
-**Scope.** Services built on `core/forms`. Existing edit sites that send the live query's revision, such as
-`gardening-cadence-detail.ts`, adopt the rule as each migrates (`decision:ui-toolkit/incremental-replacement`).
+**Scope.** Services built on `core/forms`. An edit site outside them adopts the rule as it migrates
+(`decision:ui-toolkit/incremental-replacement`).
 
 **Detect.** A review question: where the service reads the revision it sends, and whether a refresh or a conflict can
 replace the baseline or the working draft.

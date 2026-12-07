@@ -15,7 +15,9 @@ declarative row in its own daemon's SSE dispatch registry — the hub's board in
 (`hub/src/app/core/live/hub-live-updates.ts`), the runner's local panel in
 `runner/src/app/core/live/runner-live-updates.ts` — never a `case` added to the shared
 `LiveInvalidationSpine.dispatch()` (`fleet/src/lib/sse/live-invalidation-spine.ts`) both registries drive. The two
-daemons' registries never share a line range because they never share a file.
+daemons' registries never share a line range because they never share a file. A hub query whose cache outlives a stream
+reopen, or must be removed on a tenant switch, declares so in its own `meta` (`HubCacheLifetime`,
+`hub/src/app/core/cache-lifetime.ts`); the live updates service and the tenant context never test a feature's key.
 
 Each daemon owns its whole live plane: its query keys (`hub/src/app/core/query-keys.ts`,
 `runner/src/app/core/query-keys.ts`) and its registry sit in its own app. `fleet` keeps only what both daemons reach —
@@ -36,6 +38,8 @@ feature additive, not contended.
 - A live feature's invalidation expressed as anything other than a row in its own daemon's registry — the shared
   `LiveInvalidationSpine.dispatch()` is the one place a `case` could physically be added, and it is private to
   `live-invalidation-spine.ts`; a registry row in one daemon for a query key that belongs to the other.
+- A feature's query key, or a key prefix, named in `hub-live-updates.ts` or `tenant-context.ts` to exempt it from a
+  reopen's invalidation or to remove it on a tenant switch — that lifetime belongs in the query's own `meta`.
 
 **Do.**
 
