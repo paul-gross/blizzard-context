@@ -739,6 +739,8 @@ to independently confirm source records and project links, including on the unch
         escalation: {cause: retries-exhausted, at: -1h}
         takeover: {by: dana, at: -5m}
         transcript: {generate: {turns: 6}, finalized: true}
+    events:
+      - {key: lost, kind: worker-lost, at: -2m, runner: self}
     YAML
     WORLD=("$SCRATCH"/{shell,self,self-backlog,self-graphs,self-activity}.yaml)
     uv run --project "$MOCK" blizzard-mock-data fixture check "${WORLD[@]}" --env work --report json
@@ -753,8 +755,9 @@ to independently confirm source records and project links, including on the unch
     second creates nothing; both invariant checks exit 0. `GET $BZ_HUB_URL/api/chunks` shows `queued` still `ready` and
     the other two as declared. Under `$RUNNER_HOST/runners/$RID/api`, `/dashboard` shows the ask, the escalation and the
     takeover, and each `self` chunk's `/chunks/{chunk_id}/transcripts` names one segment whose content read holds turns
-    from both sides. Change `held`'s `finalized` to `false`: check and apply exit 3 naming `transcript.finalized`.
-    Restore it, then change `asked`'s `runner` to `other` and check beside a scratch runners fixture declaring
+    from both sides. `GET $BZ_HUB_URL/api/events` holds the `lost` event under `$RID`. Change `held`'s `finalized` to
+    `false`: check and apply exit 3 naming `transcript.finalized`. Restore it, then change `asked`'s `runner` to `other`
+    and check beside a scratch runners fixture declaring
     `{key: other, name: other, presence: online, projects: [default]}`: check exits 2 naming the `transcript` line.
 
 **Passes when.** All checks above hold, including the backlog, runners, activity, `self` and named-tenant exercises;
