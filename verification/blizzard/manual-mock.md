@@ -569,10 +569,107 @@ to independently confirm source records and project links, including on the unch
 
     Each chunk shows its declared status, and the `running` and `waiting_on_human` ones their node and runner. Apply
     again and confirm every record is unchanged. Change `queued`'s `status` to `not_ready`; check and apply exit 3
-    naming `status` and the chunks read is unchanged. Restore it, then add
-    `pull_requests: [{repo: toy-api, branch:
-    proof, state: open, title: Proof}]` to `live`; check exits 2 naming the
-    field. Remove it and run the invariant check of step 8; it exits 0.
+    naming `status` and the chunks read is unchanged. Restore it, then set `live`'s `runner` to `self`; check exits 2
+    naming `runner`. Restore it and run the invariant check of step 8; it exits 0.
+11. Apply a delivery world into `delivery-proof`, another tenant no runner serves, with the scratch shell and step 6's
+    people. A project's `repositories` stay listed in sorted order, as the scratch shell lists them: a rerun reports one
+    listed otherwise unreconciled as `project` `repositories`.
+
+    ```bash
+    cat > "$SCRATCH/delivery-graph.yaml" <<'YAML'
+    fixture: 1
+    kind: graphs
+    name: delivery-graph
+    graphs:
+      - definition:
+          name: deliver-proof
+          entry: build
+          nodes:
+            build:
+              executor: runner
+              prompt: Implement the work item.
+              judgement:
+                prompt: Is it built?
+                choices:
+                  built: {description: Built., to: deliver}
+            deliver:
+              executor: hub
+              action: land
+              judgement:
+                choices:
+                  landed: {description: Landed., to: done}
+                  conflict: {description: Conflicts with main., to: build}
+                  failure: {description: Landing failed., to: build}
+                  inherited-failure: {description: Main was already red., to: build}
+    YAML
+    cat > "$SCRATCH/delivery-runners.yaml" <<'YAML'
+    fixture: 1
+    kind: runners
+    name: delivery-runners
+    runners:
+      - {key: box, name: box, presence: online, projects: [default], subscriptions: []}
+    YAML
+    cat > "$SCRATCH/delivery-backlog.yaml" <<'YAML'
+    fixture: 1
+    kind: backlog
+    name: delivery-backlog
+    issues:
+      - {key: across-work, repo: toy-api, title: Across both, body: Two repositories., author: dana}
+      - {key: parked-work, repo: toy-web, title: Parked, body: Escalated at delivery., author: dana}
+      - {key: bounced-work, repo: toy-web, title: Bounced, body: Sent back once., author: dana}
+    YAML
+    cat > "$SCRATCH/delivery.yaml" <<'YAML'
+    fixture: 1
+    kind: activity
+    name: delivery-proof
+    defaults: {graph: deliver-proof, project: default}
+    chunks:
+      - key: across
+        work: [across-work]
+        repositories: [toy-api, toy-web]
+        status: delivering
+        node: deliver
+        runner: box
+        history: [{node: build, at: -3h}]
+        pull_requests:
+          - {repo: toy-api, branch: across-api, state: merged, at: -30m}
+          - {repo: toy-web, branch: across-web, state: open}
+      - key: parked
+        work: [parked-work]
+        status: needs_human
+        node: deliver
+        runner: box
+        history: [{node: build, at: -2h}]
+        escalation: {cause: retries-exhausted, at: -10m}
+        pull_requests: [{repo: toy-web, branch: parked, state: open}]
+      - key: bounced
+        work: [bounced-work]
+        status: running
+        node: build
+        runner: box
+        history: [{node: build, at: -4h}, {node: deliver, at: -3h, choice: conflict}]
+        bounces: [{cause: conflict, at: -2h50m}]
+    YAML
+    DELIVERY=("$SCRATCH/shell.yaml" "$SCRATCH/people.yaml" "$SCRATCH/delivery-graph.yaml"
+      "$SCRATCH/delivery-runners.yaml" "$SCRATCH/delivery-backlog.yaml" "$SCRATCH/delivery.yaml")
+    FORGE=(-H "Authorization: token mock-forge-token")
+    uv run --project "$MOCK" blizzard-mock-data fixture check "${DELIVERY[@]}" --env work --tenant delivery-proof --report json
+    curl --noproxy '*' -fsS "${FORGE[@]}" "$BZ_FORGE_URL/repos/blizzard/toy-web/pulls?state=all"
+    uv run --project "$MOCK" blizzard-mock-data fixture apply "${DELIVERY[@]}" --env work --tenant delivery-proof --report json
+    curl --noproxy '*' -fsS "${FORGE[@]}" "$BZ_FORGE_URL/repos/blizzard/toy-web/pulls"
+    curl --noproxy '*' -fsS "${FORGE[@]}" "$BZ_FORGE_URL/repos/blizzard/toy-api/pulls?state=all"
+    ```
+
+    Check creates no pull request on the forge. After apply, `toy-web` lists `across-web` and `parked` open and
+    `toy-api` lists `across-api` closed and merged; `git ls-remote` on each origin under `$BZ_FORGE_REPOS_DIR` shows
+    each branch at its pull request's `head.sha`. Read the tenant's id from `/api/admin/tenants` as in step 10, then
+    `GET /api/chunks` and each chunk's `GET /api/chunks/{chunk_id}`: `across` reads `delivering` at `deliver` with
+    `toy-api` in `landed_repos` at its pull request's `merge_commit_sha` and `toy-web`'s pull request in `open_prs`, and
+    `bounced` lists one `conflict` bounce. Apply again: every record is unchanged and the forge lists no further pull
+    request. In `delivery.yaml`, declare `parked`'s pull request `merged`: check and apply exit 3 naming
+    `pull_requests.0.state`, and the forge still holds it open. (The open pull request of `across` cannot be the one: a
+    `delivering` chunk with none open is refused, exit 2.) Restore it, then set the bounce's `cause` to `nonsense`:
+    check exits 2 at its line. Restore it and run the invariant check of step 8; it exits 0.
 
 **Passes when.** All checks above hold, including the backlog, runners, activity and named-tenant exercises; first apply
 creates or adopts the declared shell, the second is unchanged, and the differing source and role remain untouched. The
