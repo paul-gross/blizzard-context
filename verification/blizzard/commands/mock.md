@@ -71,7 +71,11 @@ request's merge commit and one pull request open, each branch on its origin at t
 across hub polls; a `done` chunk's landing on the base branch; bounces in one chunk's history; and a `bounce-cap`
 escalation past the cap, with one at the cap refused. It passes the invariant CLI before and after the polls, applies a
 second time with no writes beside a codebase fixture for a repository holding a merged pull request, and reports a pull
-request declared in another state unreconciled without writing.
+request declared in another state unreconciled without writing. The `self` cases
+(`tests/test_fixture_activity_self_e2e.py`) step a live runner around an apply: every `self` chunk keeps its status, no
+ready chunk is claimed, the dashboard and transcript reads serve what was declared, both invariant checks pass, a second
+apply writes nothing, the hub learns of the local pause, the pause is engaged before `config apply`, and a stop on
+either side of each store commit is finished by a rerun.
 
 ### blizzard-mock:gate
 
