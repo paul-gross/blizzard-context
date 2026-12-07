@@ -571,6 +571,23 @@ to independently confirm source records and project links, including on the unch
     again and confirm every record is unchanged. Change `queued`'s `status` to `not_ready`; check and apply exit 3
     naming `status` and the chunks read is unchanged. Restore it, then set `live`'s `runner` to `self`; check exits 2
     naming `runner`. Restore it and run the invariant check of step 8; it exits 0.
+
+    Then add usage and events to `activity.yaml`: give `live`
+    `usage: [{kind: spawn, node: triage, model: m, input_tokens: 1000, output_tokens: 100, cost_usd: null}]`, give
+    `asked` `usage: {generate: {every: 1h, for: 7d, models: [m], cost_per_call: [0.02, 0.40]}}`, and append:
+
+    ```yaml
+    events:
+      - {kind: attempt-failed, at: -20m, chunk: live}
+      - {key: noted, kind: flow-landed, at: -10m, message: Noted by hand.}
+    generate: {count: 30, over: 2d, severities: {info: 0.6, warning: 0.3, critical: 0.1}}
+    ```
+
+    Check and apply the same `"${WORLD[@]}"` with `--tenant usage-proof`, a fresh tenant no runner serves, and read its
+    id as above. Its `GET /api/chunks` shows `live` cost-partial and `asked` with a cost and not cost-partial. Its
+    `GET /api/events?limit=200` holds 32 events whose `detail` has a `fixture_event`, the one on `live` reading
+    `Attempt failed.`. Apply again: nothing is created. Change `noted`'s `message`; check and apply exit 3 naming
+    `message` and the events read is unchanged. Restore it and run the invariant check of step 8; it exits 0.
 11. Apply a delivery world into `delivery-proof`, another tenant no runner serves, with the scratch shell and step 6's
     people. A project's `repositories` stay listed in sorted order, as the scratch shell lists them: a rerun reports one
     listed otherwise unreconciled as `project` `repositories`.

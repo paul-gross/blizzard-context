@@ -77,7 +77,12 @@ ready chunk is claimed, the dashboard and transcript reads serve what was declar
 apply writes nothing, the hub learns of the local pause, the pause is engaged before `config apply`, and a stop on
 either side of each store commit is finished by a rerun. The scale script (`tests/test_fixture_scale_e2e.py`) builds ten
 copies, each with its own project and issues, in a run killed partway and finished by a rerun, and one generated world
-of 1,000 chunks each on its own forge issue; a further rerun of either writes nothing.
+of 1,000 chunks each on its own forge issue; a further rerun of either writes nothing. Usage and the event log are read
+back as a generated week of hourly usage rows with costs in range, a chunk reading cost-partial through the chunks API,
+and written-out and generated events through the events API, told apart by `detail`, with an empty message reading its
+kind's phrase. The same cases cover an unchanged rerun, a changed `message` reported unreconciled, events inserted and
+appended around a keyed one, a copy per prefix, another seed into a fresh tenant, a rerun finishing an apply stopped on
+either side of the store commit without doubling a row, and the invariant CLI.
 
 ### blizzard-mock:gate
 
