@@ -13,21 +13,23 @@ The crash-sweep spoke of the test-tier hub [`../test-tiers.md`](../test-tiers.md
 The tier command is `BLIZZARD_CRASH_SWEEP=1 uv run pytest -n auto -m crash_sweep tests/crash/` (`mise run crash-sweep`)
 — the FULL kill-9 sweep; the crash-correctness contract it enforces is owned by
 [`../../../../architecture/crash-correctness.md`](../../../../architecture/crash-correctness.md). The sweep enumerates
-the crash-point registry (`tests.support.crash_points.discover_crash_points`) and, per point, runs the hub and runner as
-real subprocesses over the mock fleet, arms the point so its owning daemon `SIGKILL`s itself there, then asserts the
-invariant checker (both offline halves of `dev check-invariants`, `blizzard.runner.cli.invariants` and
-`blizzard.hub.cli.invariants`, run in-process over their stores) is green over both stores and the chunk still lands
-exactly once after an unarmed restart — startup is REAP. It needs the sibling `blizzard-mock` worktree and no winter
-source — its runners use the built-in `basic` provider. It is skipped without `BLIZZARD_CRASH_SWEEP=1`.
+the crash-point registry (`tests.support.crash_points.discover_crash_points`). Its generic scenario runs the hub and
+runner as real subprocesses over the mock fleet, arms the owning daemon to `SIGKILL` itself, then checks both offline
+halves of `dev check-invariants` (`blizzard.runner.cli.invariants` and `blizzard.hub.cli.invariants`) over their stores
+and convergence after an unarmed restart — startup is REAP. The work file lands exactly once, except at `spawn.` points,
+where delivery matches surviving declarations: exactly once if declared, absent otherwise. Dedicated scenarios use the
+setup and recovery assertions appropriate to their boundaries, as described below. The sweep needs the sibling
+`blizzard-mock` worktree and no winter source — its runners use the built-in `basic` provider. It is skipped without
+`BLIZZARD_CRASH_SWEEP=1`.
 
 In CI the `push` workflow runs the bounded CI profile —
 `BLIZZARD_CRASH_SWEEP=1 BLIZZARD_CRASH_SWEEP_CI=1 uv run pytest -n auto -m crash_sweep tests/crash/`
 (`mise run crash-sweep-ci`) — one representative point per boundary family plus the whole-process cases and the
 recovery-critical windows, about five minutes of wall time on a GitHub runner, under the ceiling the sweep step's own
 `timeout-minutes` declares. Bounded, but not a fast check. The bounded subset is intersected with the live registry and
-asserts each named point still exists (`bzh:crash-point-registry`), so a rename fails loudly; the FULL sweep stays the
-documented local command above, and `pr` and the tag `release` workflow run it. All three run it as a real gate over a
-two-repo checkout — `blizzard` and `blizzard-mock` as siblings.
+asserts each named subset point still exists (`bzh:crash-point-registry`), so a subset-point rename fails loudly; the
+FULL sweep stays the documented local command above, and `pr` and the tag `release` workflow run it. All three run it as
+a real gate over a two-repo checkout — `blizzard` and `blizzard-mock` as siblings.
 
 The registry groups its points into boundary families by name prefix (`bzh:crash-point-registry`). A family with a
 scenario of its own is named in `_DEDICATED_PREFIXES` in `blizzard/tests/crash/test_kill9_sweep.py`, which owns that
@@ -89,7 +91,7 @@ explains:
   `checks.after-results.before-marker`.
 - `close.`, the close-intent outbox's enqueue-then-drain windows armed on the hub, is swept by
   `test_kill9_at_close_crash_point` over both of its members — `close.after-enqueue.before-drain` and
-  `close.after-close.before-record` — driven entirely through the built-in `hub` work source, no forge involved: the
+  `close.after-close.before-record` — using the built-in `hub` work source and landing through the mock forge: the
   pending intent survives either kill and the item closes exactly once after convergence.
   `blizzard-context/architecture/crash-correctness/hub.md` owns both windows' own ground.
 - `teardown.`, a tenant deletion's windows armed on the hub, is swept by `test_kill9_at_teardown_crash_point` over all

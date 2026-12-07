@@ -7,16 +7,12 @@ the one door to the tables that belong to the host rather than to a runner; the 
 
 A runner store holds two kinds of table. A **runner-scoped** table, declared `info={"scope": "runner"}` in
 `blizzard/src/blizzard/runner/store/schema.py`, holds one runner's rows and carries `runner_id`, the hub-minted id its
-`runner_identity` row names. A **host-scoped** table holds facts about the machine and its runtime directory — the
-workspace prompt, the graph-artifact mirror, the token replay cache, daemon liveness, external usage samples, and a
-registered host's own identity at its hub (`host_identity`), its own fact lane (`host_outbound_buffer`), the mark its
-hub last answered on that lane (`host_high_water_seen`), the runners it took in from other stores (`host_ingests`), each
-runner's sealed hub token (`runner_hub_tokens`), and which runners are the host's (`hosted_runners`, with the
-append-only history of each one's adds and retirements, `hosted_runner_facts`) — and carries no runner key. A host table
-about one runner, as `host_ingests`, `runner_hub_tokens` and the two hosted tables are, names its `runner_id` explicitly
-in its own adapter. Each host table also declares how a runner transfer treats its rows (`info={"transfer": ...}`),
-which `blizzard/tests/unit/runner/store/test_schema_declarations.py` holds every host table to. How a table gains the
-key over rows it already holds is `bzh:keyed-table-migration`'s, in
+`runner_identity` row names. A **host-scoped** table holds facts belonging to the host rather than one runner, such as
+host settings and workspace records, and is not scoped by the bound runner. A host table about one runner, as
+`host_ingests`, `runner_hub_tokens` and the two hosted tables are, names its `runner_id` explicitly in its own adapter.
+Each host table also declares how a runner transfer treats its rows (`info={"transfer": ...}`), which
+`blizzard/tests/unit/runner/store/test_schema_declarations.py` holds every host table to. How a table gains the key over
+rows it already holds is `bzh:keyed-table-migration`'s, in
 [../../standards/persistence.md](../../standards/persistence.md).
 
 ## Adapters hold the bound seam (`bzh:runner-scoped-store`)
@@ -69,11 +65,11 @@ adapter names a runner-scoped one. The member exempt from the runner statement g
 module:
 
 - `runner_audit` (`host_runner_audit.py`) — the cross-runner reads, which cannot carry a runner equality: the invariant
-  checker's audit of every runner's rows at once, and the foreign-store question of which runners the store's identity
-  rows name, asked by `init` before any id is configured and by every verb that checks it: host start, `--check`, tick
-  and the transcript verbs; and the shared pool's held reads, `held_workspace_bindings` and
-  `held_workspace_bindings_with_runner`, every runner's held bindings in one workspace's pool, with the latter retaining
-  their owning runner.
+  checker's audit of every runner's rows at once, including its read of unhosted identities, and the foreign-store
+  question of which runners the store's identity rows name, asked by `init` before any id is configured and by every
+  verb that checks it: host start, `--check`, tick and the transcript verbs; the recorded names used by the hosting
+  roster; and the shared pool's held reads, `held_workspace_bindings` and `held_workspace_bindings_with_runner`, every
+  runner's held bindings in one workspace's pool, with the latter retaining their owning runner.
 
 **Why.** A host table is a door around the runner boundary by design; keeping every such door on one named seam, with
 its exemptions a list a reviewer reads whole, turns "where can one runner's rows leak?" into a question with a short
@@ -87,16 +83,16 @@ transaction, through one handle that carries no `Connection` to the domain: the 
 adapter's binding, and the host half by three host members, each through its own `*_locked` method on the handle: the
 `host_ingests` member (`host_ingest_store.py`), which merges the host rows by each table's declared treatment and
 records an ingest, the `hosted_runners` member (`host_hosted_runner_store.py`), which hosts the moving runner, and the
-`runner_hub_tokens` member (`host_hub_token_store.py`), which writes the moving runner's hub token, sealed under the
+`hub_tokens` member (`host_hub_token_store.py`), which writes the moving runner's hub token, sealed under the
 destination's key, insert-where-absent; none imports another, and none names the other kind's tables. The transfer's
 removal deletes the moving runner's rows from the source with its hosting and token on one source transaction, through
-the `hosted_runners` and `runner_hub_tokens` members' `*_locked` methods on one handle. A runner admission
+the `hosted_runners` and `hub_tokens` members' `*_locked` methods on one handle. A runner admission
 (`blizzard/src/blizzard/runner/store/internal/runner_admission_store.py`) writes one runner's identity row with its
 hosting on one transaction: the full add writes the identity, the first settings revision, the hosted row, the `added`
 fact and the sealed token, and `init`'s join writes the identity and its hosting. It opens the transaction on
 connections bound to the admitted runner and hands it, as one handle, to each member's own `*_locked` method: the
-identity and settings stores for its runner half, and the `hosted_runners` and `runner_hub_tokens` members for its host
-half; no method takes a runner id. A runner host's settings apply
+identity and settings stores for its runner half, and the `hosted_runners` and `hub_tokens` members for its host half;
+no method takes a runner id. A runner host's settings apply
 (`blizzard/src/blizzard/runner/store/internal/host_settings_apply_store.py`) writes the host settings record, host
 records and per-runner settings in one unit of work: it opens the transaction and hands it, as one handle, to the host
 settings record's, the host record stores' and each runner's settings store's own `*_locked` methods, and names no table

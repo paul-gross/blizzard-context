@@ -23,15 +23,16 @@ many environments it may hold (`capacity`), how many one claim may receive (`cla
 (`pool`), and whether it prepares worktrees at a chunk's repository targets (`honors_targets`), in
 `blizzard/src/blizzard/runner/environments/provider.py`; the selection point is the factory registry in
 `runner/environments/factory.py`, whose builders take a `WorkspaceSettings` (built by `HostWorkspace.settings`), not
-`RunnerConfig`. Harnesses are iterated, never named: `blizzard/src/blizzard/runner/harness/wiring.py` holds the cached
-`harness_catalog()` of `IHarnessDeclaration`s and its walks (`declared`, `enabled`, `declared_normalizer_versions`,
-`declared_telemetry_names`, `combined_telemetry_plan`), `declared` and `enabled` pairing each declaration with its
-`HarnessSection` (both in `harness/declaration.py`); each walk takes the `BindingSelection` that picks one declaration
-per harness id, its mechanism owned by `bzh:pluggable-seams`. A binding's own telemetry — the names it arrives under and
-what the runner does with each exporter — is answered by its declaration (`telemetry_names`, `telemetry_plan`), never
-named by the composition root or the tracing receiver. Importing `wiring.py` loads only each adapter's section module;
-an adapter's declaration loads on the catalog's first call. A third harness costs three things, and nothing else outside
-its own package:
+`RunnerConfig`. Harnesses are iterated, never named: `blizzard/src/blizzard/runner/harness/wiring.py` holds
+`harness_catalog()` of `IHarnessDeclaration`s, built from the cached `harness_families()`. Its `declared` and `enabled`
+walks pair each chosen declaration with its `HarnessSection` (both in `harness/declaration.py`), and
+`combined_telemetry_plan` walks enabled bindings; each takes the `BindingSelection` that picks one declaration per
+harness id, its mechanism owned by `bzh:pluggable-seams`. `declared_normalizer_versions` and `declared_telemetry_names`
+walk the whole catalog without a selection. A binding's own telemetry — the names it arrives under and what the runner
+does with each exporter — is answered by its declaration (`telemetry_names`, `telemetry_plan`), never named by the
+composition root or the tracing receiver. Importing `wiring.py` loads only each adapter's section module; the
+declarations load on the first call to `harness_families()`. A third harness costs three things, and nothing else
+outside its own package:
 
 - its declaration and section kind in the catalog (`harness/wiring.py`);
 - its own row in `_RUNNER_PACKAGE_LAYERS` in `blizzard/tests/guards/test_layering.py`, whose edges the unused-edge check
