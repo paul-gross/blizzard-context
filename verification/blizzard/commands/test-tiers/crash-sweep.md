@@ -28,10 +28,10 @@ In CI the `push` workflow runs the bounded CI profile —
 recovery-critical windows, about five minutes of wall time on a GitHub runner, under the ceiling the sweep step's own
 `timeout-minutes` declares. Bounded, but not a fast check. The bounded subset is intersected with the live registry and
 asserts each named subset point still exists (`bzh:crash-point-registry`), so a subset-point rename fails loudly; the
-FULL sweep stays the documented local command above. Ordinary `pr` runs and candidate and patch tag `release` runs gate
-on the full sweep; a qualifying `hotfix/` PR into `master` skips the sweep for the lint-only lane, and a stable
-promotion borrows a green candidate's proof or is refused. The sweep jobs use a two-repo checkout — `blizzard` and
-`blizzard-mock` as siblings.
+FULL sweep stays the documented local command above. Ordinary `pr` runs and candidate tag `release` runs gate on the
+full sweep; a qualifying `hotfix/` PR into `master` skips it for the lint-only lane. A stable tag, including a patch,
+borrows a green same-version candidate's proof when available; without one, a patch runs the sweep and a `.0` promotion
+is refused. The sweep jobs use a two-repo checkout — `blizzard` and `blizzard-mock` as siblings.
 
 The registry groups its points into boundary families by name prefix (`bzh:crash-point-registry`). A family with a
 scenario of its own is named in `_DEDICATED_PREFIXES` in `blizzard/tests/crash/test_kill9_sweep.py`, which owns that
