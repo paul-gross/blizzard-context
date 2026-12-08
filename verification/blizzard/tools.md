@@ -73,7 +73,6 @@ seeded worlds; where a Playwright service spec's state comes from is owned by `b
   runner store under one pinned runner id, so the runner's local panel renders beside it); the exact contents,
   `--stress` included, are owned at `src/blizzard_mock/mock_data/README.md`. `scenario fleet` takes hub and runner
   stores as two independent required targets; neither defaults from the other.
-- `fixture apply` and `fixture check` handle the supported shell, runners, codebase, backlog, graphs, gardening, and
-  activity subset; general whole-world fixture seeding remains unfinished. The `blizzard-mock` repo's
-  `fixtures/guide.md` owns the supported fields and reconciliation behavior. `scenario` is the delivered preset surface
-  for seeded worlds.
+- `fixture schema` prints the fixture JSON Schema, `fixture check` plans fixture files against a feature env without
+  writing, and `fixture apply` writes them; `starter --env <env>` resets the env and applies the starter library. The
+  `blizzard-mock` repo's `fixtures/guide.md` owns the fields, the reconciliation behavior, and what `starter` builds.

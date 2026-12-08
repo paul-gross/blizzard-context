@@ -83,7 +83,12 @@ generated week of hourly usage rows with costs in range, a chunk reading cost-pa
 written-out and generated events through the events API, told apart by `detail`, with an empty message reading its
 kind's phrase. The same cases cover an unchanged rerun, a changed `message` reported unreconciled, events inserted and
 appended around a keyed one, a copy per prefix, another seed into a fresh tenant, a rerun finishing an apply stopped on
-either side of the store commit without doubling a row, and the invariant CLI.
+either side of the store commit without doubling a row, and the invariant CLI. A world setting every field of the
+fixture models (`tests/test_fixture_full_format_e2e.py`) applies beside a live runner and its rerun writes nothing.
+`starter` (`tests/test_fixture_starter_e2e.py`) runs against a scratch env it can reset, with the runner a winter
+service: a census finds each edge state of the starter world through the hub API, the forge and the runner, before and
+after runner ticks and hub polls; a rerun over a changed env repeats the generated text; with the hub, forge or runner
+down it exits 2 naming the service and changes nothing; and the library's files apply one by one.
 
 ### blizzard-mock:gate
 
