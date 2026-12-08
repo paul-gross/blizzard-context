@@ -336,10 +336,11 @@ closure beyond the initial chunk (`web/scripts/bundle-closure.js`).
 
 Its own fixture self-test, `assertBundleCompositionDetectorWorks` — one eager import matching a forbidden pattern, one
 eager import that does not, and a forbidden pattern reached only through a dynamic import; an eager value import of an
-entry or the root caught while a type-only one and `fleet/shell` pass; each heavy package caught in the light kit, a
-type-only, lazy, or core import passing, and an absent entry failing where required; a lazy entry reaching the root
-caught and one reaching only an entry passing — runs before the walk is trusted (`bzh:case-pins-its-own-name`), as does
-`assertLazyClosureReportWorks` over the closure walk and median. The `initial` budget in `angular.json` is the size
+entry or the root caught while a type-only one and `fleet/shell` pass; the forbidden CDK bundles and `@dagrejs/*` caught
+under a `node_modules` inside or outside `web/` while another CDK module passes; each heavy package caught in the light
+kit, a type-only, lazy, or core import passing, and an absent entry failing where required; a lazy entry reaching the
+root caught and one reaching only an entry passing — runs before the walk is trusted (`bzh:case-pins-its-own-name`), as
+does `assertLazyClosureReportWorks` over the closure walk and median. The `initial` budget in `angular.json` is the size
 backstop each app's build enforces. Wired into `gate.yml`'s `frontend` job and `scripts/ci-gate.sh` beside
 `web:structural-gate`.
 
