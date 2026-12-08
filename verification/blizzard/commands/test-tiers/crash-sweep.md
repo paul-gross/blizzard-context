@@ -28,8 +28,10 @@ In CI the `push` workflow runs the bounded CI profile —
 recovery-critical windows, about five minutes of wall time on a GitHub runner, under the ceiling the sweep step's own
 `timeout-minutes` declares. Bounded, but not a fast check. The bounded subset is intersected with the live registry and
 asserts each named subset point still exists (`bzh:crash-point-registry`), so a subset-point rename fails loudly; the
-FULL sweep stays the documented local command above, and `pr` and the tag `release` workflow run it. All three run it as
-a real gate over a two-repo checkout — `blizzard` and `blizzard-mock` as siblings.
+FULL sweep stays the documented local command above. Ordinary `pr` runs and candidate and patch tag `release` runs gate
+on the full sweep; a qualifying `hotfix/` PR into `master` skips the sweep for the lint-only lane, and a stable
+promotion borrows a green candidate's proof or is refused. The sweep jobs use a two-repo checkout — `blizzard` and
+`blizzard-mock` as siblings.
 
 The registry groups its points into boundary families by name prefix (`bzh:crash-point-registry`). A family with a
 scenario of its own is named in `_DEDICATED_PREFIXES` in `blizzard/tests/crash/test_kill9_sweep.py`, which owns that
@@ -155,7 +157,8 @@ including:
 
 - an external runner kill mid-flight, both before and after the worker's commit is durably declared;
 - daemon restarts re-attaching an in-flight session in place;
-- a `killpg` of the hub process group mid-delivery between repo pushes, both land graphs swept;
+- an armed hub kill at `close.after-enqueue.before-drain` between two repository landings, followed by recovery without
+  duplicating either landing;
 - an OpenCode 2 daemon kill between the invocation boundary write and driver launch;
 - OpenCode 2 driver kills mid-turn, and forced takeover keeping the attended session running;
 - an OpenCode 2 daemon and driver restart mid-turn, and a service restart mid-turn.
@@ -169,8 +172,8 @@ also checks the released worktree's repo manifest is empty before restart.
 
 `mise run crash-sweep-ci` runs the bounded profile the `blizzard:crash-sweep` section above describes: one
 representative point per boundary family, the whole-process cases, and the recovery-critical windows. It is the row a
-fleet node binds for a change to crash recovery, where the full sweep is CI's: `pr` and the tag `release` workflow run
-every point (`bzh:ci-job-local-command`).
+fleet node binds for a change to crash recovery; CI runs the full sweep subject to the PR and release conditions above
+(`bzh:ci-job-local-command`).
 
 A green here claims the bounded subset only. A change that adds or moves a crash point outside that subset is proven by
-the full sweep on its pull request.
+the full sweep on an ordinary pull request, or by a local full sweep when the PR takes the hotfix lane.

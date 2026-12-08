@@ -46,8 +46,8 @@ and the hub's per-runner high-water mark, machinery the sweep and the checker al
 local-plus-outbound precedent of `record_local_pause` and `record_usage`, so that branch opens no partial-write window.
 The reassign-abandon branch is deliberately non-atomic: it enqueues its informational event before calling the shared
 `Attempt.abandon` to close the lease. A crash between those writes leaves the event buffered and the lease open.
-Recovery can abandon the lease without another event, or re-enter `Attempt.fail` and enqueue a duplicate; the accepted
-loss is at-most-once event emission, not the closure or the buffered event.
+Recovery can abandon the lease without another event, or re-enter `Attempt.fail` and enqueue a duplicate; event emission
+is not guaranteed exactly once. The closure and the already-buffered event are not lost.
 
 Every escalating close runs through one shared close in `Attempt` (`blizzard/src/blizzard/runner/lifecycle/attempt.py`),
 which composes the escalation before it closes. The escalation payload depends only on reads still valid before the
@@ -412,12 +412,12 @@ runner durably recorded the resume carrying the answer, not that the launch surv
 ## The operator requeue
 
 `record_requeue` (`IWriteRequeueRepository`, `blizzard/src/blizzard/runner/leases/operator_requests.py`) is a
-**no-window** write: one insert into the runner store's `requeues` table, recorded before anything else the requeue
-drives runs, so the hold-clearing fact is durable before claim or spawn reads it. Its consumption writes nothing of its
-own: `_UNCONSUMED_REQUEUE` (`blizzard/src/blizzard/runner/store/internal/requeue_store.py`) derives a mark as consumed
-once a later lease mint for the chunk supersedes it, so there is no second half a crash could separate from the insert.
-A crash before the insert leaves the chunk held and the operator re-runs the requeue; a crash after it is already at the
-intended state.
+**no-window** write: the `requeues` fact and its sequence-counter advance commit in one transaction, before anything
+else the requeue drives runs, so the hold-clearing fact is durable before claim or spawn reads it. Its consumption
+writes nothing of its own: `_UNCONSUMED_REQUEUE` (`blizzard/src/blizzard/runner/store/internal/requeue_store.py`)
+derives a mark as consumed once a later lease mint for the chunk supersedes it, so there is no second half a crash could
+separate from the insert. A crash before the insert leaves the chunk held and the operator re-runs the requeue; a crash
+after it is already at the intended state.
 
 ## The selftest result
 
@@ -646,11 +646,10 @@ loses it, and the restart re-derives it from a fresh check. The check is the hea
 with the configured id, before any other hub call. One function, `tick_scope`
 (`blizzard/src/blizzard/runner/lifecycle/identity_check.py`), then decides from the verdict whether the rest of the tick
 runs every step, the registration alone beside the local steps, or the local steps alone. Until the verdict is
-`MATCHED`, every call through `VerifiedHubClient` (`blizzard/src/blizzard/runner/hub/verified.py`) answers a
-`HubClientError`, so an unchecked loop behaves exactly as it does during a hub outage, taking only the outage paths
-every step already owns. The transcript operator verbs, backfill and reship, open a runner child of their own and run
-the same check once before their first hub call (`backfill_transcripts` and `reship_transcript` in
-`blizzard/src/blizzard/runner/loop_wiring.py`).
+`MATCHED`, calls through `VerifiedHubClient` (`blizzard/src/blizzard/runner/hub/verified.py`) answer a `HubClientError`,
+except registration, which forwards when registration itself checks identity or the verdict is `VERSION_REFUSED`. The
+transcript operator verbs, backfill and reship, open a runner child of their own and run the same check once before
+their first hub call (`backfill_transcripts` and `reship_transcript` in `blizzard/src/blizzard/runner/loop_wiring.py`).
 
 The runner's hub proxy (`blizzard/src/blizzard/runner/api/hub_proxy.py`) is a first contact of its own. While the loop
 has not checked, `ProxyIdentityCheck` (`blizzard/src/blizzard/runner/lifecycle/identity_check.py`) has the proxy ask the
@@ -666,10 +665,10 @@ that does not answer leaves the verdict as it stood. Nothing durable is lost to 
 or hub resumes the runner from what its store already holds.
 
 Every check first compares the revision of the runner's `runner_hub_tokens` row with the one it holds, through
-`HubTokenHolder.refresh` (`blizzard/src/blizzard/runner/hub/held_token.py`), and opens the row only when the revision
-has moved, so a token set again takes effect at the next check without a restart, whether or not the runner was
-refusing. The refresh is one primary-key read and an in-memory swap; it writes nothing. A row that no longer opens
-leaves the runner refusing, never presenting no token.
+`HubTokenHolder.refresh` (`blizzard/src/blizzard/runner/hub/held_token.py`). It opens the row when the revision has
+moved or the held row was unreadable, retrying an unreadable row even at the same revision. A token set again takes
+effect at the next check without a restart. Refresh reads the store and swaps in memory; it writes nothing. A row that
+does not open clears the held token and leaves the runner refusing, with no bearer token presented.
 
 The write owes the invariant checker nothing: the row is the hub's own answer about the token, never derived from other
 facts.

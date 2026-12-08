@@ -109,8 +109,9 @@ naming a host-scoped table, a host adapter naming a runner-scoped one outside th
 runner-unscoped mark spelled anywhere outside its admitted modules; the same module's planted-tree cases prove it
 catches each form. By eye: a second exempt member, or a member added for a read a bound adapter could serve.
 
-**Do.** The invariant checker's `runner:rows-name-registered-runner` reads every runner-scoped row through
-`HostStores.runner_audit`.
+**Do.** The invariant checker's `runner:rows-name-registered-runner` reads runner-scoped rows through
+`HostStores.runner_audit`, except `runner_identity`, which keys itself, and `outbox_counters`, which survives a runner
+reset to preserve its sequence floor.
 
 **Don't.** A `list_all_leases` method on a runner adapter marked runner-unscoped so a status view can show "every
 runner's" leases — it is a standing cross-runner read outside the closed list.
@@ -119,5 +120,4 @@ runner's" leases — it is a standing cross-runner read outside the closed list.
 
 - [./tenancy.md](./tenancy.md) `bzh:tenant-scoped-store` — the hub's tenant seam; the runner guard and builders reuse
   the same key-scoping core (`blizzard/src/blizzard/foundation/store/`), configured for `runner_id`.
-- [../crash-correctness.md](../crash-correctness.md) `bzh:invariant-checker` — the invariant every runner-scoped row is
-  held to.
+- [../crash-correctness.md](../crash-correctness.md) `bzh:invariant-checker` — how invariant checks judge store state.
