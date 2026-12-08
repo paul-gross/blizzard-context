@@ -69,10 +69,6 @@ seeded worlds; where a Playwright service spec's state comes from is owned by `b
   shell, and a re-joined runner — and is the loop walk's first step.
 - `create` has one verb per seedable concept; the root verb `chunk` composes the exact fact rows `derive_chunk_status`
   reads, never a status column; `lease`/`usage` switch composer per `--store` where the schemas differ.
-- `scenario` seeds a whole world per command: `board` (hub store) and `fleet` (composes a board and mirrors it into the
-  runner store under one pinned runner id, so the runner's local panel renders beside it); the exact contents,
-  `--stress` included, are owned at `src/blizzard_mock/mock_data/README.md`. `scenario fleet` takes hub and runner
-  stores as two independent required targets; neither defaults from the other.
 - `fixture schema` prints the fixture JSON Schema, `fixture check` plans fixture files against a feature env without
   writing, and `fixture apply` writes them; `starter --env <env>` resets the env and applies the starter library. The
   `blizzard-mock` repo's `fixtures/guide.md` owns the fields, the reconciliation behavior, and what `starter` builds.

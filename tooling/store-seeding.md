@@ -17,72 +17,51 @@ an ingest goes into). So link the created source to the project the ingest goes 
 
 ## Running it
 
-Every seeding command assumes a provisioned env whose shell vars have been sourced with `source <(winter env <env>)`,
-and runs from the sibling `blizzard-mock` worktree under its own venv, as `uv run blizzard-mock-data …`.
+Every seeding command assumes a provisioned env whose shell vars have been sourced with
+`source <(winter env --resolve <env>)` — plain `winter env <env>` leaves `$BZ_HUB_RUNTIME` and `$BZ_RUNNER_RUNTIME`
+unresolved — and runs from the sibling `blizzard-mock` worktree under its own venv, as `uv run blizzard-mock-data …`.
 `$BZ_HUB_RUNTIME` and `$BZ_RUNNER_RUNTIME` are winter-injected service vars declared in
 `workspace:/.winter/config.toml`, not plain environment variables.
 
-The direct store-seeding verbs except `scenario fleet` name their target store either as `--url <DSN>` (or
-`$DATABASE_URL`) or as `--dir <runtime dir>`, the sugar that reads the runtime config's `db_url`, defaulting to the
-directory's `data/hub.db` or `data/host.db`.
+The direct store-seeding verbs name their target store either as `--url <DSN>` (or `$DATABASE_URL`) or as
+`--dir <runtime dir>`, the sugar that reads the runtime config's `db_url`, defaulting to the directory's `data/hub.db`
+or `data/host.db`. A `--dir` resolves only after `winter service up <env>` has brought that daemon up at least once,
+because the daemon's first start is what writes the `blizzard-hub.toml` or `blizzard-host.toml` it reads `db_url` from.
 
 Run `uv run blizzard-mock-data reset --store hub --dir "$BZ_HUB_RUNTIME"` first whenever the store is not already
-known-clean. When the goal is a clean env rather than one clean store, run `uv run blizzard-mock-data reset --env <env>`
+known-clean. A `reset --store hub` strands the runner, and `winter service restart <env>/runner` re-joins it under a new
+id — `workspace:/context/project/hub-data-modes.md` owns why — so seed its store once the restarted runner's log shows a
+`tick end`. When the goal is a clean env rather than one clean store, run `uv run blizzard-mock-data reset --env <env>`
 instead: it resets the hub store, the fixture ledger, the fixture's origins, and the forge, applies the env shell, and
-re-joins the env's runner itself, which `reset --store hub` leaves stranded.
+re-joins the env's runner itself.
 
 ## Seeding a whole world
 
 When the goal is a world to look at or check against, run `uv run blizzard-mock-data starter --env <env>` with the env
 up: it resets the env, then applies the starter library. When the goal is particular state, write fixture files and run
 `uv run blizzard-mock-data fixture apply <files> --env <env>`. The `blizzard-mock` repo's `fixtures/guide.md` owns both,
-with what each fixture kind holds and how a rerun reconciles. An apply naming the env's own runner leaves its local
-pause engaged; do not clear it.
+with what each fixture kind holds and how a rerun reconciles.
 
-## Seeding a board
-
-`scenario board` seeds a whole board in one command and writes only the hub store:
-
-```sh
-uv run blizzard-mock-data scenario board --chunks 6 --stress --dir "$BZ_HUB_RUNTIME"
-```
-
-Reach for the per-concept `create` verbs individually when a scenario needs one hand-placed concept rather than a whole
-board. `create chunk` prints the minted chunk id, so its output pipes into the sibling verbs that take the chunk as an
+Reach for the per-concept `create` verbs when a check needs one hand-placed concept rather than a whole world.
+`create chunk` prints the minted chunk id, so its output pipes into the sibling verbs that take the chunk as an
 argument.
 
-## Seeding both stores together
-
-`scenario fleet` composes a second, runner-store half from the same chunk ids mirrored under one pinned runner id, so
-the runner's own local panel renders leases, asks, escalations, takeovers, environments, and facts alongside the seeded
-board:
-
-```sh
-uv run blizzard-mock-data scenario fleet --chunks 6 --seed 1 --hub-dir "$BZ_HUB_RUNTIME" --runner-dir "$BZ_RUNNER_RUNTIME"
-```
-
-It names its two stores explicitly and separately, and neither half falls back to `$DATABASE_URL`. A `--dir`-family flag
-resolves only after `winter service up <env>` has brought that daemon up at least once, because the daemon's first start
-is what writes the `blizzard-hub.toml` or `blizzard-host.toml` the flag reads `db_url` from. `--runner-dir` pins the
-runner's id from the host file's one `[[runner]] id`, which only `runner init`'s join with that hub writes, and refuses
-a host file with no runner, a runner with no `id`, or several runners. A `reset --store hub` strands the runner, and
-`winter service restart <env>/runner` re-joins it under a new id — `workspace:/context/project/hub-data-modes.md` owns
-why — so seed once the restarted runner's log shows a `tick end`.
+## How a runner-store row is stamped
 
 Every row seeded into a runner store is stamped with its runner, as the runner's own writes are
-(`bzh:runner-scoped-store`). A row of a table carrying `runner_id`, `runner_identity` aside, takes the id
-`scenario fleet` pins or a `--dir` host file names, else the id the store's own identity row names; the store's required
-`runner_id` refuses a seeded row with none of those. Each outbox row takes its `seq` from the runner's lane in
-`outbox_counters`, advancing it in the same transaction. Each row of a sequenced fact table (leases, env bindings and
-their releases, pause parks and their resumes, requeues) takes its `seq` from `fact_counters` the same way, without
-which the runner's own release never closes a seeded binding. A hub store's `runner_id` columns are data, never stamped.
+(`bzh:runner-scoped-store`). A row of a table carrying `runner_id`, `runner_identity` aside, takes the id a `--dir` host
+file names, else the id the store's own identity row names; the store's required `runner_id` refuses a seeded row with
+neither. Each outbox row takes its `seq` from the runner's lane in `outbox_counters`, advancing it in the same
+transaction. Each row of a sequenced fact table (leases, env bindings and their releases, pause parks and their resumes,
+requeues) takes its `seq` from `fact_counters` the same way, without which the runner's own release never closes a
+seeded binding. A hub store's `runner_id` columns are data, never stamped.
 
 ## Seeding an env whose daemons are up
 
-A running runner daemon rewrites its store every tick, so `scenario fleet`'s mirrored chunks are composed dormant rather
-than as live running leases — an active lease with no worker process behind it is reaped as a stalled attempt within one
-tick. Leave the seeded runner's own local pause engaged and do not clear it from the panel: one click unbrakes FILL,
-which claims the board's `ready` chunks and spawns real workers.
+A running runner daemon rewrites its store every tick, so a seed mirrors its chunks dormant rather than as live running
+leases — an active lease with no worker process behind it is reaped as a stalled attempt within one tick. A seed or
+apply that writes the env's own runner engages its local pause and leaves it engaged; do not clear it from the panel:
+one click unbrakes FILL, which claims the board's `ready` chunks and spawns real workers.
 
 A seed made once the runner has registered survives every later restart or shutdown, daemon up or down: the runner's
 token survives sealed in its host store, so it registers under the same id on every start, and the runner store is never
@@ -99,13 +78,12 @@ itself moved, treat the drift as the actionable signal it is.
 
 ## See also
 
-- The `blizzard-mock` repo's `src/blizzard_mock/mock_data/README.md` — every verb's exact flags and defaults, and what
-  `scenario board` and `--stress` seed.
+- The `blizzard-mock` repo's `src/blizzard_mock/mock_data/README.md` — every verb's exact flags and defaults.
 - [`../verification/blizzard/tools.md`](../verification/blizzard/tools.md) — what `tool:mock-data`'s verb surface makes
   available for verification setup.
 - `blizzard-mock:manual-seeded-board` and `blizzard-mock:manual-seeded-fleet` in
   [`../verification/blizzard.md`](../verification/blizzard.md) — the manual methods that exercise this guide's direct
-  path on a live env, board alone and board plus mirrored runner.
+  path on a live env, the starter world's board and its mirrored runner.
 - [`../domain/execution/fencing.md`](../domain/execution/fencing.md) (`bzh:epoch-fencing`) — the epoch a fresh claim or
   lease carries; [`../architecture/crash-correctness.md`](../architecture/crash-correctness.md) — the gapless
   outbound-buffer sequence invariant governing how the runner's outbound buffer sequences its facts.

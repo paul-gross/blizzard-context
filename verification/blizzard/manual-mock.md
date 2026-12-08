@@ -8,16 +8,21 @@ the `blizzard:` manual methods live in [`./manual.md`](./manual.md).
 
 The seeded-store methods, `blizzard-mock:manual-seeded-board` and `blizzard-mock:manual-seeded-fleet`, are driven by a
 human, or a `frontend-verifier` agent, in a real browser — the pass condition is a rendered view. Both start from a
-freshly provisioned env with its shell vars sourced and its daemons up; for the seeded board, an env never yet seeded:
+provisioned env with its shell vars sourced, its daemons up, and the starter world seeded from its `blizzard-mock`
+worktree:
 
 ```bash
 winter provision alpha
 winter service up alpha --wait
-source <(winter env alpha)
+source <(winter env --resolve alpha)
+cd alpha/blizzard-mock && uv run blizzard-mock-data starter --env alpha
 ```
 
-A plain shell needs that `source <(winter env <env>)` before `$BZ_HUB_RUNTIME` and `$BZ_HUB_WEB_PORT` resolve —
-[`../../tooling/store-seeding.md`](../../tooling/store-seeding.md) §Running it owns why.
+A plain shell needs that `source <(winter env --resolve <env>)` before `$BZ_HUB_RUNTIME` and `$BZ_HUB_WEB_PORT` resolve
+— [`../../tooling/store-seeding.md`](../../tooling/store-seeding.md) §Running it owns why. The `blizzard-mock` repo's
+`fixtures/guide.md` owns what `starter` builds; both methods name a chunk by its work title, from
+`fixtures/starter/backlog.yaml`. `blizzard-mock:e2e`'s starter census already reads every seeded state over the hub and
+runner APIs, leaving these methods only the rendered half.
 
 ### `blizzard-mock:manual`
 
@@ -775,132 +780,70 @@ sanitized evidence.
 
 ### `blizzard-mock:manual-seeded-board`
 
-**Surface.** `blizzard-mock-data scenario board` (`tool:mock-data`, owned by
-[`../../tooling/store-seeding.md`](../../tooling/store-seeding.md)) — a fresh env's hub serving a fully populated board
-from data written straight into its store, with no work source ever configured and the hub daemon never restarted
-between seed and view. `blizzard:service-test`'s `test_mock_data_seeding_service.py` already proves the claim's
-machine-checkable halves — seeder per-chunk status agrees with the hub's own `derive_chunk_status`, and the hub reads
-the seeded rows with no restart — leaving this method only the human-eye half: whether the board renders the seeded
-facts correctly.
-
-**Setup.** Before seeding, confirm the env's hub holds zero work source records — `blizzard hub source list` shows only
-the built-in `hub` source — and that no forge fixture has been minted for the env: `blizzard-mock-fixture` was never run
-against it, so `tool:mock-fleet`'s forge is up but fronts no origins. Confirm too that the tenant holds only its
-`default` project — `blizzard hub project list` shows it alone: the seeder stamps every row whose table requires a
-project with the tenant's only project, so every seeded chunk belongs to `default`, and it refuses a tenant holding
-several, listing them, rather than guess among them.
+**Surface.** The starter world's board (`tool:mock-data`'s `starter`, owned by
+[`../../tooling/store-seeding.md`](../../tooling/store-seeding.md) §Seeding a whole world) — the env's hub serving a
+board of 21 chunks across every derived status, with the hub daemon never restarted between seed and view.
 
 **Steps.**
 
-1. Seed straight into the running env's own hub store:
-
-   ```bash
-   cd alpha/blizzard-mock && uv run blizzard-mock-data scenario board --chunks 9 --stress --dir "$BZ_HUB_RUNTIME"
-   ```
-
-   `--chunks 9` rather than the `--chunks 6` default is deliberate: fewer than nine covers only a prefix of
-   `blizzard-mock/src/blizzard_mock/mock_data/domain/hub/scenario_seed.py`'s `STATUS_ORDER`, and the render check needs
-   every derived status actually seeded.
-
-2. Without restarting the hub, open the board at `http://localhost:${BZ_HUB_WEB_PORT}/` and confirm the seeded chunk
-   cards render across all nine derived statuses.
-
-3. Confirm the cost column shows the cost-partial chunk `scenario board` always seeds — a `NULL cost_usd` usage fact —
-   as partial rather than as `$0.00`.
-
-4. Open the Events tab and confirm the seeded mixed-severity rows render.
-
-5. Open the `ready` chunk's chunk page, census index 0, at `http://localhost:${BZ_HUB_WEB_PORT}/board/chunk/<chunk-id>`
-   and confirm its Artifacts tab shows the seeded artifact; do the same for the `waiting_on_human` chunk, census index
-   3, confirming the spread reaches more than one chunk. The Artifacts and Node history tabs live on the chunk page, not
-   the board's desktop dock — the dock renders one flat Artifacts section and a non-activatable timeline with no
-   per-step panel, while the chunk page is the mobile drill-down whose URL resolves from any viewport.
-
-6. Open the `done` chunk's chunk page, census index 4, and confirm its Artifacts tab shows both seeded artifacts, its
-   Node history tab shows two node-steps, and picking each step in turn shows that step's own artifact —
-   `build.build-log.1` under the `build` step, `deliver.release-commit.1` under the `deliver` step — in the per-step
-   Artifacts panel beside the timeline.
-
-7. Open the multi-question `--stress` chunk's detail dock and confirm its two extra independent question trails render
-   in the dock's trail.
+1. Without restarting the hub, open the board at `http://localhost:${BZ_HUB_WEB_PORT}/` and confirm cards render in all
+   nine derived statuses: `ready`, `not_ready`, `running`, `paused`, `waiting_on_human`, `needs_human`, `delivering`,
+   `done`, `stopped`. The lanes and badges do not spell every one; read a card's `data-status` for the rest.
+2. Confirm "Add rate limiting to /api/search" shows its cost as partial — it carries a usage fact with no `cost_usd` —
+   as `$0.00+`, the trailing `+` being the marker, never a bare `$0.00`.
+3. Open the Events tab and confirm rows of all three severities render: `info`, `warning`, `critical`, each named by its
+   row icon's label.
+4. Open the chunk page of "Checkout returns 500 when the cart holds a discontinued SKU" at
+   `http://localhost:${BZ_HUB_WEB_PORT}/board/chunk/<chunk-id>`. In its Node history tab, pick each step in turn and
+   confirm the per-step Artifacts panel shows `build.commit.1` under the `build` step and `review.review-findings.2`
+   under `review`. The Artifacts and Node history tabs live on the chunk page, not the board's desktop dock, whose
+   timeline has no per-step panel.
+5. Open the chunk page of "Board columns overflow on narrow viewports" and confirm its Artifacts tab shows its one
+   long-named artifact, so the spread reaches a second chunk.
+6. Open "Move the session store from signed cookies to Redis" and confirm its ASKS section renders three unanswered
+   questions.
 
 **Passes when.** Every rendered check holds against the same hub process `service up` started, with no restart, reset,
 or re-init between the seed command and the view.
 
 ### `blizzard-mock:manual-seeded-fleet`
 
-**Surface.** `blizzard-mock-data scenario fleet` (`tool:mock-data`, owned by
-[`../../tooling/store-seeding.md`](../../tooling/store-seeding.md) §Seeding both stores together) — a fresh env's runner
-panel rendering the leases, asks, escalations, takeovers, environments, and facts written straight into the runner
-store, coherent with a hub board seeded in the same invocation, the runner daemon already up. No automated tier covers
-this claim: `blizzard:service-test`'s `test_mock_data_seeding_service.py` exercises only unpinned `scenario board`,
-never `scenario fleet`'s pinned mode — the path where seeder belief and hub derivation can part ways — and the mock's
-own composer tests restate the seeder's belief rather than check it against a live hub; this rendered check is the
-claim's sole check against reality. And there is no never-restarted variant: `blizzard runner host` is the only serve
-mode — reconciliation loop and local API are one process — so the daemon reconciles against exactly this seed every
+**Surface.** The starter world's mirror into the env's own runner (owned by the `blizzard-mock` repo's
+`fixtures/guide.md` §The env's own runner) — the runner panel rendering the leases, asks, takeover, environments, and
+fact the apply wrote into the runner store, coherent with the board, the runner daemon already up. There is no
+never-restarted variant: `blizzard runner host` is the only serve mode, so the daemon reconciles against this seed every
 tick.
-
-**Setup.** Only the provisioned, daemons-up env of the shared preamble. The seed stamps both halves with the tenant's
-only project, as `blizzard-mock:manual-seeded-board`'s Setup describes: every seeded chunk belongs to it, and the seeded
-runner's registration declares it, so the runner serves the chunks the board shows.
 
 **Steps.**
 
-1. From `alpha/blizzard-mock`, reset both stores, then restart the runner so it joins the reset hub:
+1. Before the runner's next `tick end`, open the panel's EVENTS tab at `http://localhost:${BZ_RUNNER_WEB_PORT}/events`
+   and confirm its FACT LOG shows the one seeded fact, `runner.locally_paused`, marked `buffered`. The first `tick end`
+   can follow the daemon's start before the page loads; this is the only step with a window, so if the row already reads
+   `flushed to hub`, note it and carry on.
+2. On the host page at `/host`, confirm the environments grouped by workspace show three held bindings, each naming the
+   runner and the `Default` project, beside the env's own unheld `e1`.
+3. On the board at `/board`, filtered to the runner with the Runner filter, confirm:
+   - "Move the session store from signed cookies to Redis" reads `WAITING · ASK`, and the rail's OPEN ASKS panel shows
+     its three questions;
+   - "Remove the deprecated v1 /orders endpoint" sits at its `signoff` node reading `ENDED · PARKED`. The gate itself
+     renders on the hub board, as that card's `GATE` badge;
+   - "Upgrade to Python 3.13" reads `HUMAN IN SESSION`; selecting it shows an ESCALATED — RESUME SESSION block whose
+     command is a `blizzard runner takeover` of that chunk id, with the lease's session id in its own SESSION field.
+4. Read the transcripts back for the session-redis and python-313 chunks, expecting one segment each, the python-313 one
+   `final`:
 
    ```bash
-   uv run blizzard-mock-data reset --store hub --dir "$BZ_HUB_RUNTIME"
-   uv run blizzard-mock-data reset --store runner --dir "$BZ_RUNNER_RUNTIME"
-   winter service restart alpha/runner
+   curl -fs "http://127.0.0.1:$BZ_RUNNER_PORT/runners/<runner-id>/api/chunks/<chunk-id>/transcripts"
    ```
 
-   Wait for one `tick end` in the runner's log, then seed one coherent fleet:
+   The runner id is `$BZ_RUNNER_RUNTIME/blizzard-host.toml`'s `[[runner]] id`; a chunk id is in its board URL.
 
-   ```bash
-   uv run blizzard-mock-data scenario fleet --chunks 6 --seed 1 --hub-dir "$BZ_HUB_RUNTIME" --runner-dir "$BZ_RUNNER_RUNTIME"
-   ```
+5. Wait for one `tick end` in the runner's log, then re-check: the fact log's `runner.locally_paused` reads
+   `flushed to hub`, the host page shows HUB `CONNECTED` and STATE `PAUSED HERE`, every panel above renders unchanged,
+   and each chunk's status on the hub board at `http://localhost:${BZ_HUB_WEB_PORT}/` is unchanged.
 
-   Seed only after the restarted runner has re-joined the reset hub —
-   [`../../tooling/store-seeding.md`](../../tooling/store-seeding.md) §Seeding both stores together owns why.
+Do not clear the local pause from the panel — [`../../tooling/store-seeding.md`](../../tooling/store-seeding.md)
+§Seeding an env whose daemons are up owns why.
 
-2. Open the board at `http://localhost:${BZ_HUB_WEB_PORT}/`, confirm the six seeded chunks render with their statuses,
-   and note the census.
-
-3. On the runner panel's host page at `http://localhost:${BZ_RUNNER_WEB_PORT}/host`, the environments grouped by
-   workspace show the two held bindings, each naming its runner and project, beside the env's own unheld workspace
-   environment. On the panel's board at `/board`, filtered to the runner with the Runner filter, both mirrored chunks
-   show as `WAITING · ASK` and `HUMAN IN SESSION`, the one parked lease's worker reads `PARKED` — the closed, escalated
-   lease is deliberately absent — and the rail's open-asks panel shows the open ask with its question text.
-
-4. Select the `HUMAN IN SESSION` chunk and confirm the detail pane renders the mirrored escalation — the closed lease
-   and its session id, then an ESCALATED — RESUME SESSION block whose resume command is built from the escalation's own
-   lease session id and the chunk's bound workdir. The mirrored takeover has no rendering of its own in the detail pane;
-   its only rendered trace is the `HUMAN IN SESSION` header label, because the derived status folds an open takeover
-   ahead of the escalation.
-
-5. Open the EVENTS tab and confirm its LOCAL FACT LOG shows the two seeded facts, `question.asked` and
-   `escalation.recorded`, each against its mirrored chunk and ticked as acked.
-
-6. The seeded runner-store `usage_facts` and `transcript_segments` rows have no panel surface —
-   `/runners/<id>/api/dashboard` carries neither, and the per-lease transcript route never reads `transcript_segments` —
-   so check those two tables in the store instead, expecting the same two mirrored chunk ids from both:
-
-   ```bash
-   sqlite3 "$BZ_RUNNER_RUNTIME/data/host.db" 'select chunk_id from usage_facts; select chunk_id from transcript_segments;'
-   ```
-
-7. Wait at least one tick after the seed — watching the runner's log for `tick end` — then re-check every panel, now
-   including the HUB panel: `link` `CONNECTED` and `loop` `PAUSED`, the seeded local brake.
-
-8. Expect the LOCAL FACT LOG to hold more than the two seeded facts: the reset emptied `external_usage_samples`, so on
-   the restarted host's first tick the cadence anchor `max(sampled_at)` was `None` and the interval gate did not apply —
-   the host's usage sampling pass ran unconditionally, landing an `external_subscription_usage.sampled` fact only if a
-   readable access token let it return a snapshot. The two seeded facts must still be there and still ticked.
-
-9. Re-open the board and confirm every chunk's status and the overall census are unchanged.
-
-Do not clear the local pause from the panel: one click unbrakes FILL, which claims the board's `ready` chunk and spawns
-real workers.
-
-**Passes when.** Every checked panel renders populated, every seeded row still renders unchanged after the first tick
-apart from the fact log's daemon-appended rows, and the board's statuses and census are unchanged.
+**Passes when.** Every checked panel renders populated, still renders unchanged after the first tick apart from the
+pause report's ack, and the hub's chunk statuses are unchanged.

@@ -84,33 +84,6 @@
       ]
     },
     {
-      "id": "scenario-seed-statuses",
-      "what": "the derived chunk statuses `scenario board` seeds across",
-      "noun": "statuses",
-      "line_requires": "derived status|seeded|scenario board|spreads",
-      "owner": "blizzard-mock/src/blizzard_mock/mock_data/domain/hub/scenario_seed.py `STATUS_ORDER`",
-      "probe": {
-        "kind": "py-tuple-len",
-        "repo": "blizzard-mock",
-        "file": "src/blizzard_mock/mock_data/domain/hub/scenario_seed.py",
-        "name": "STATUS_ORDER"
-      },
-      "sites": [
-        {
-          "repo": "blizzard-context",
-          "file": "verification/blizzard/manual-mock.md",
-          "role": "allowed",
-          "reason": "a manual method's own step, whose count is the assertion the operator performs — §Exception class 2, applied to a manual method rather than a pinning test"
-        },
-        {
-          "repo": "blizzard-mock",
-          "file": "src/blizzard_mock/mock_data/README.md",
-          "role": "allowed",
-          "reason": "the tool's own user-facing contract doc, whose reader is running the CLI rather than reading STATUS_ORDER — §Exception class 1"
-        }
-      ]
-    },
-    {
       "id": "verification-spokes",
       "what": "the verification/blizzard/ spokes",
       "noun": "spokes?",
