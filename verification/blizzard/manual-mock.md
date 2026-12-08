@@ -782,7 +782,7 @@ sanitized evidence.
 
 **Surface.** The starter world's board (`tool:mock-data`'s `starter`, owned by
 [`../../tooling/store-seeding.md`](../../tooling/store-seeding.md) §Seeding a whole world) — the env's hub serving a
-board of 21 chunks across every derived status, with the hub daemon never restarted between seed and view.
+board of chunks across every derived status, with the hub daemon never restarted between seed and view.
 
 **Steps.**
 

@@ -58,10 +58,12 @@ seeded binding. A hub store's `runner_id` columns are data, never stamped.
 
 ## Seeding an env whose daemons are up
 
-A running runner daemon rewrites its store every tick, so a seed mirrors its chunks dormant rather than as live running
-leases — an active lease with no worker process behind it is reaped as a stalled attempt within one tick. A seed or
-apply that writes the env's own runner engages its local pause and leaves it engaged; do not clear it from the panel:
-one click unbrakes FILL, which claims the board's `ready` chunks and spawns real workers.
+A running runner daemon rewrites its store every tick, so a fixture apply naming the env's own runner, `starter`'s
+included, mirrors its chunks dormant rather than as live running leases — an active lease with no worker process behind
+it is reaped as a stalled attempt within one tick. Such an apply engages the runner's local pause and leaves it engaged;
+do not clear it from the panel: one click unbrakes FILL, which claims the board's `ready` chunks and spawns real
+workers. The `create … --store runner` verbs neither brake it nor mirror dormant: `create lease` mints an open lease,
+and only `create runner-pause` pauses.
 
 A seed made once the runner has registered survives every later restart or shutdown, daemon up or down: the runner's
 token survives sealed in its host store, so it registers under the same id on every start, and the runner store is never
