@@ -68,8 +68,14 @@ stands.
 
 ## Operator-editable properties
 
-The graph pin, the model/effort/harness defaults, the intended migration, and the urgency are plain mutable properties,
-not fact logs.
+The graph pin, the model/effort/harness defaults, demand, the intended migration, and the urgency are plain mutable
+properties, not fact logs.
+
+### Demand
+
+Every chunk carries a positive integer demand, defaulting to one at mint. The operator can edit it while the chunk is
+unclaimed and `not_ready` or `ready`, including a chunk detached back to `ready` mid-graph. Grouping retains the
+survivor's demand.
 
 ### Graph pin
 

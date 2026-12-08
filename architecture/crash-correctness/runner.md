@@ -6,12 +6,19 @@ accepted and named — exempts it from `bzh:crash-point-registry`, and what stan
 owns the registry, the invariant checker, and the obligation to record a decision here; a runner write inside the
 transcript lane is recorded in [`./transcripts.md`](./transcripts.md) instead.
 
+## Acquired environment bindings
+
+`EnvironmentStore.record_bindings` records every acquired environment and its prepared repository targets in one
+runner-store transaction while the workspace acquisition lock is held. A crash commits the complete set and its targets
+or none of them; there is no partial-write window to arm. The existing `fill.after-env-acquire.before-bind` and
+`fill.after-bind.before-claim` points bracket that transaction.
+
 ## The jti replay cache
 
 The runner store's `jwt_jti_seen(jti PK, aud, expires_at)` table (`blizzard/src/blizzard/runner/store/schema.py`) keeps
 a hub-signed federation JWT single-use across a runner restart inside the token's 60-second validity window. Its
-check-not-seen, insert, and mint-session sequence is one transaction under the `jti` primary key, so no interleaving
-admits a replay.
+check-and-insert is one transaction under the `jti` primary key, so no interleaving admits a replay. Session minting
+follows that transaction.
 
 A crash after the jti row commits but before the session is minted loses only the runner-domain session: the row that
 rejects a replay is already durable, so the forced re-bounce through the hub is harmless. The write owes the invariant
@@ -26,8 +33,8 @@ declares it into `git_commit_declarations` (`blizzard/src/blizzard/runner/store/
 belongs to the worker seam (`bzh:git-write-in-worker-seam`,
 [`../system-shape/worker-boundary.md`](../system-shape/worker-boundary.md)).
 
-A `kill -9` anywhere in the git verify loses nothing durable, and the next ADVANCE pass re-reads and re-verifies the
-declaration from scratch, converging on the same result every time.
+Verification failures also enqueue durable command-failure events. A crash can cause a later ADVANCE pass to re-read and
+re-verify the declaration and emit another failure event; the git verification itself writes nothing to git.
 
 ## Event emission
 
@@ -37,17 +44,16 @@ and the hub's per-runner high-water mark, machinery the sweep and the checker al
 
 `Attempt.fail`'s retry event is enqueued in the same transaction as the closure it describes, on the atomic
 local-plus-outbound precedent of `record_local_pause` and `record_usage`, so that branch opens no partial-write window.
-The reassign-abandon branch is deliberately non-atomic, its closure sitting one level down in the shared
-`Attempt.abandon`, and still needs no armed crash point: at-most-once-per-attempt is structural, since `Attempt.fail`
-runs once per attempt and closes, requeues, or escalates the lease, leaving the next tick a different lease state and no
-need of a durable guard fact. A crash between the abandon closure and its enqueue loses at most one informational,
-append-only event, which the next attempt's failure re-emits.
+The reassign-abandon branch is deliberately non-atomic: it enqueues its informational event before calling the shared
+`Attempt.abandon` to close the lease. A crash between those writes leaves the event buffered and the lease open.
+Recovery can abandon the lease without another event, or re-enter `Attempt.fail` and enqueue a duplicate; event emission
+is not guaranteed exactly once. The closure and the already-buffered event are not lost.
 
 Every escalating close runs through one shared close in `Attempt` (`blizzard/src/blizzard/runner/lifecycle/attempt.py`),
 which composes the escalation before it closes. The escalation payload depends only on reads still valid before the
-close, so composing first lets one transaction carry the `ESCALATED` closure, its `event.recorded` row and its
-`escalation.recorded` fact, buffered event-then-escalation in the hub's existing FIFO order. Five sites reach that
-close: the retries-exhausted branch of `Attempt.fail`, `_escalate_owner_unresolvable`, `escalate_no_acceptable_harness`,
+close, so composing first lets one transaction carry the `ESCALATED` closure, its optional `event.recorded` row and its
+`escalation.recorded` fact, buffered event-then-escalation when an event is supplied. Five sites reach that close: the
+retries-exhausted branch of `Attempt.fail`, `_escalate_owner_unresolvable`, `escalate_no_acceptable_harness`,
 `_escalate_harness_version_refused`, and drain's spend-cap escalation. None of them can leave a closed `ESCALATED` lease
 with no escalation buffered, or an escalation buffered for a lease still open.
 
@@ -78,31 +84,31 @@ always implies the prose actually reached the process. A dormant session's own w
 delivering a short wake message rather than a re-rendered preamble, so that path never reads or writes this table at
 all.
 
-A crash that loses the fingerprint leaves the next resume reading `None` and rendering all three preamble layers in
-full, a token cost rather than a safety break.
+A crash that loses the fingerprint leaves the prior fingerprint, if any, standing; otherwise the next resume reads
+`None` and renders all three preamble layers in full. A stale fingerprint causes the next render to compare against the
+older prose.
 
 ## The escalation and takeover closures
 
-`Pull._reconcile_escalations` (`blizzard/src/blizzard/runner/loop/steps.py`) appends one `escalation_closures` row per
-open local escalation whose chunk the hub reports `stopped`, durable state written from a loop step ahead of
-`pull.before-flush`. `Pull._reconcile_takeovers` (same module) appends one `takeover_ends` row per open takeover whose
-chunk the hub reports terminal, likewise written from a loop step ahead of `pull.before-flush`. Each of the two closure
-writes is a lone insert in its own transaction, with nothing to pair it with atomically.
+`OwnershipReconcile._reconcile_escalations` (`blizzard/src/blizzard/runner/lifecycle/ownership_reconcile.py`) appends
+one `escalation_closures` row per open local escalation superseded by its chunk's hub view.
+`OwnershipReconcile._reconcile_takeovers` (same module) appends one `takeover_ends` row per open takeover whose chunk
+the hub reports terminal. `Pull` runs both ahead of `pull.before-flush`. Each of the two closure writes is a lone insert
+in its own transaction, with nothing to pair it with atomically.
 
-A crash before either closure commits leaves the escalation or takeover open, and the next tick re-reads the same
-still-stopped or still-terminal chunk and writes the same mark; a crash after it commits is already at the intended
-state. Nothing gates a spawn or a claim on `escalation_closures` — it suppresses a display read (`open_escalations`) and
-the `runner requeue` guard, never work admission — so a lost or duplicated row costs one tick of a stale panel row. The
-escalation closure is also a purely local mirror of a fact the hub already holds: the hub's own `chunk.stopped` fact is
-what the two sides agree on, and the row only spares the runner re-deriving it.
+A crash before either closure commits leaves the escalation or takeover open, and the next tick re-reads the chunk's
+view and writes the same mark if it still supersedes the escalation or ends the takeover; a crash after it commits is
+already at the intended state. The closure affects `open_escalations`, which is used by the display, the
+`runner requeue` guard, and guards against minting another escalation. It is a local mirror of supersession derived from
+the hub's chunk view.
 
 The takeover closure rests on narrower ground, because its correctness matters rather than its freshness: the
 open-takeover fact gates REAP's and ADVANCE's per-tick skip of a taken-over chunk, and a resumed session's worker-verb
 reach through the worker-authorization resolver. `record_takeover_end` is the same call the CLI's end-PATCH already
 makes on the ordinary hand-back path, so the loop's closure is a second caller of an existing idempotent write. A
-closure row admitted twice is equally harmless — `escalation_closures` reads through an `Unsuperseded` existence test
-and `_OPEN_TAKEOVER` through an `Unclosed` plain `NOT IN`, so N marks read as one — which is also why the loop and the
-CLI's end-PATCH racing to close one takeover is safe rather than conflicting.
+takeover closure row admitted twice is harmless: `_OPEN_TAKEOVER` reads through an `Unclosed` plain `NOT IN`, so N marks
+read as one. Escalation closures instead use their timestamps to supersede escalations; a later duplicate can also
+supersede a newer escalation, so duplicate escalation closures are not equivalent in general.
 
 Neither closure table owes the invariant checker anything: supersession is an ordering comparison and
 closure-by-`NOT IN` an existence comparison, both over append-only rows, not derived cross-fact invariants.
@@ -115,9 +121,9 @@ a running lease's session context, and on a first crossing of the configured `[c
 warning atomically is what makes the crossing report correct rather than merely cheap: a warning buffered without its
 row would re-fire every tick, and a row without its warning would suppress the warning permanently.
 
-`context_samples` is append-only and purely observational, read only by the sampler's own cadence-and-dedupe state
-(`context_sample_state`), so no status derives from it, no spawn is gated on it, and a lost row costs one point on a
-diagnostic curve the next interval re-samples.
+`context_samples` is append-only and observational: the sampler reads it for cadence and dedupe
+(`context_sample_state`), and trace assembly reads it for exported spans. No spawn is gated on it; a lost row costs one
+sample and its trace evidence.
 
 ## Execution observations
 
@@ -134,16 +140,18 @@ introduced, so no invariant-checker assertion is owed.
 
 ## Retention pruning
 
-`Retention` (`blizzard/src/blizzard/runner/loop/steps.py`) runs one prune for each of the append-only lanes named below
-plus the worker-stdout file sweep, on a one-hour floor rather than every tick: `prune_outbound` deletes an acked
-`outbound_buffer` row past its window but only below the lowest still-pending seq, and `prune_heartbeats` /
-`prune_external_usage_samples` each compact their table to every lease's or slug's newest row past a shorter window, as
-`prune_execution_observations` does to each lease's newest row and its newest warning row. The last-pass instant lives
-in memory, on a long-lived holder the loop's composition root builds once, and is recorded once every lane has been
-attempted whatever each one's outcome. A restart forgets it, so the first tick after one runs a full pass. Each prune is
-one `DELETE` statement in its own transaction, so a `kill -9` anywhere around it leaves the table exactly as it was
-before the statement or exactly as it would be after — never a partially-applied delete. That is a **no-window** write:
-there is no second half a crash could separate it from, and so no `bzh:crash-point-registry` entry is owed.
+`Retention` (`blizzard/src/blizzard/runner/loop/steps.py`) runs the store prunes below plus the worker-stdout file
+sweep, on a one-hour floor rather than every tick: `prune_outbound` deletes an acked `outbound_buffer` row past its
+window but only below the lowest still-pending seq, and `prune_heartbeats` / `prune_external_usage_samples` each compact
+their table to every lease's or slug's newest row past a shorter window, as `prune_execution_observations` does to each
+lease's newest row and its newest warning row. Credential-renewal pruning removes superseded old claims and their
+outcomes, retaining the newest claims per slug; subscription and runner usage-limit prunes retain the newest marks and
+clears per slug or runner. The last-pass instant lives in memory, on a long-lived holder the loop's composition root
+builds once, and is recorded once every lane has been attempted whatever each one's outcome. A restart forgets it, so
+the first tick after one runs a full pass. Each store prune runs in its own transaction, so a `kill -9` anywhere around
+it leaves its tables as they were before the transaction or as they would be after — never a partially-applied prune.
+That is a **no-window** write: there is no second half a crash could separate it from, and so no
+`bzh:crash-point-registry` entry is owed.
 
 None of the store prunes can delete a row a live reader still depends on. The outbound prune's pending-floor check keeps
 every row a still-open fact might need, and it also keeps an acked `completion.submitted` or `decision.submitted` row
@@ -166,8 +174,8 @@ and fence fact a retry or the hub's completion check relies on. The `lease.minte
 SSE publishes follow the commit ([§SSE announcement after commit](#sse-announcement-after-commit)).
 
 With no intermediate state to cross, the mint needs no point of its own. The boundary after the transaction is the armed
-`spawn.after-lease-mint.before-spawn`, where a lease is minted and no worker is spawned. REAP's orphan sweep recovers
-it: any lease with no recorded pid or session is failed, as
+`spawn.after-lease-mint.before-spawn`, where a lease is minted and no worker is spawned. REAP's orphan sweep recovers it
+when eligible after registration and the takeover, park, and binding-recovery guards, as
 [§The unresolvable-pool-owner escalation mint](#the-unresolvable-pool-owner-escalation-mint) describes. The sweep
 asserts, on the killed store, that the newest lease carries its owner, its token hash and its buffered `lease.minted`
 fact. `Spawner.preamble` re-mints a token and the session store sets owners through `record_lease_token` and
@@ -208,12 +216,12 @@ named: the response is all it loses, the takeover stays open and entered, and th
 ## The graph-artifact mirror
 
 `Spawner._mint` (`blizzard/src/blizzard/runner/lifecycle/spawn.py`) records a pinned mint's graph-scope declarations
-into the runner's own `graph_artifacts` table, insert-if-absent keyed on `graph_id`, immediately before the mint
+into the host store's `graph_artifacts` table, using a graph-level presence check, immediately before the mint
 transaction (see [§The lease mint](#the-lease-mint)) — ahead of the lease those rows exist to serve. The presence check
 and every insert behind it are one transaction, so a mint's declarations land all or none and the `graph_id`-granular
 check can never mistake a half-written set for a complete one and skip the remainder for that mint's life. A crash
 between the artifact write and the mint transaction leaves at most a complete orphan set keyed to an immutable mint, and
-the retried mint writes identical rows, insert-if-absent making the retry a no-op past the first success. A
+the retried mint writes identical rows, the presence check making the retry a no-op past the first success. A
 `graph_artifacts` row owes the checker nothing because it is a durable fact about an immutable mint, never revised once
 written, so agreement between readers after a crash is structural.
 
@@ -245,14 +253,13 @@ concern applies and this write earns a recorded decision instead of a dedicated 
 
 A `kill -9` between `record_elicitation_relaunch` (pid cleared, a fresh `output_path`, `relaunch_count` incremented) and
 the new process actually starting leaves the in-flight record with `pid` unset — the same shape `Judgement.collect`
-already reads as "not running" on every ordinary poll. The next `Judgement.collect` pass over this lease therefore reads
-the still-empty output at the new path, finds no running process, and calls `_lost` again: it relaunches once more if
-under the staleness bound, or fails the attempt if past it — the exact recovery a live relaunch takes, replayed. The
-write earns **no window at all**: its halves are independently harmless, because the record's own read path already
-treats an unset pid as "not yet running" rather than as evidence a process must exist, so nothing downstream needs the
-two writes to have landed atomically. The one cost a crash in this gap can add is one extra wasted relaunch attempt
-should the killed process have actually started before the crash — bounded by the same staleness threshold
-(`ELICITATION_STALENESS_THRESHOLD`, 15 minutes) every ordinary relaunch already accepts, and never durable in
+already reads as "not running" on every ordinary poll. The next `Judgement.collect` pass classifies the exit, including
+usage-limit and overload checks, before it can treat empty output as lost and relaunch under the staleness bound, or
+fail the attempt if past it. The write earns **no window at all**: its halves are independently harmless, because the
+record's own read path already treats an unset pid as "not yet running" rather than as evidence a process must exist, so
+nothing downstream needs the two writes to have landed atomically. The one cost a crash in this gap can add is one extra
+wasted relaunch attempt should the killed process have actually started before the crash — bounded by the same staleness
+threshold (`ELICITATION_STALENESS_THRESHOLD`, 15 minutes) every ordinary relaunch already accepts, and never durable in
 consequence since the orphaned attempt's own output file is simply never read once a newer `output_path` supersedes it.
 
 ## The elicitation-clear-after-collect ordering
@@ -272,13 +279,12 @@ directly, which kills and clears the record itself as one link in its own closin
 `collect`'s own precedes it — so the only span left is inside `Attempt.fail`
 (`blizzard/src/blizzard/runner/lifecycle/attempt.py`), from the elicitation record's clear to the lease's closure — a
 span the locally-paused escalation deferral, which returns without closing, never ends at all. A crash in that span, or
-that deferral lifting, lands the lease back in the ordinary judge path with no elicitation record, so at most one
-elicitation is spent again, on a fresh baseline, from a point the staleness bound was already past. That is the
-accepted-loss ground: the loss is one re-spent elicitation, tolerable because it is bounded by the same threshold and
-self-healing on the next pass, and its only durable trace is the
-`elicitation past its staleness bound — failing attempt` warning the failing pass logs — the usage ledger cannot show
-it, because a killed elicitation books no `judge` fact and the fresh one records the generation's only `judge` sample.
-It is not a fresh window `bzh:crash-point-registry` owes a point to.
+that deferral lifting, lands the lease back in the ordinary judge path with no elicitation record, so an elicitation can
+be spent again on a fresh baseline from a point the staleness bound was already past. Repeated interruptions or
+deferrals can repeat that cost. The loss is accepted, and the failing pass logs the
+`elicitation past its staleness bound — failing attempt` warning — the usage ledger cannot show it, because a killed
+elicitation books no `judge` fact and the fresh one records the generation's only `judge` sample. It is not a fresh
+window `bzh:crash-point-registry` owes a point to.
 
 ## The pause-park teardown
 
@@ -288,12 +294,11 @@ and to any in-flight elicitation's, then the durable park, which names that elic
 re-signals only a still-live owned group. Completing the teardown is `DormantSession.on_unpause`'s first act
 (`blizzard/src/blizzard/runner/lifecycle/dormant.py`), on every tick the park is open: a group still alive within
 `SHUTDOWN_DRAIN_DEADLINE` of `parked_at` is left alone, one alive past it is SIGKILLed, and a named elicitation that has
-exited books its `judge` usage against the paused generation through the recorder and is then cleared, its files swept —
-the same usage-then-clear order as `Judgement.collect`. Those two writes are the teardown's only durable ones, and
-neither opens a window: the usage write replays as an exact-replay no-op under its `(lease, generation, kind)` key, and
-a crash between it and the clear leaves the record standing for the next tick to book (no-op) and clear again. The
-deadline is read off the durable `parked_at`, so a runner restart resumes the countdown rather than restarting it. This
-is the no-window ground; no registry point is owed.
+exited has usage recorded when its harness resolves, then is cleared and its files swept. The recorder can book both
+worker and judge usage, each replaying under its `(lease, generation, kind)` key. A crash before the clear leaves the
+record standing for the next tick to replay the usage and clear it. The deadline is read off the durable `parked_at`, so
+a runner restart resumes the countdown rather than restarting it. This is the no-window ground; no registry point is
+owed.
 
 The park's named-elicitation column is what the teardown reads to tell two standing records apart. An in-flight
 elicitation record still standing under an open pause park is one of exactly two things: the park's own interrupted
@@ -313,8 +318,8 @@ and completes the park. No brake is engaged on either side of the gap.
 
 ## The identity-failure-mark-before-close gap
 
-`Reap.run`'s provisional-generation branch and `Spawner.spawn`'s `WorkerIdentityError` handler
-(`blizzard/src/blizzard/runner/loop/steps.py`, `blizzard/src/blizzard/runner/lifecycle/spawn.py`) both call
+`ReapSweep.run`'s provisional-generation branch and `Spawner.spawn`'s `WorkerIdentityError` handler
+(`blizzard/src/blizzard/runner/lifecycle/reap.py`, `blizzard/src/blizzard/runner/lifecycle/spawn.py`) both call
 `record_identity_failed` to close a durably-provisional generation as unidentified — the first ahead of `Attempt.fail`'s
 own kill-then-close, the second ahead of re-raising `HarnessSpawnError` with the lease left open for REAP's next pass.
 `record_identity_failed` is its own transaction, so in either caller a `kill -9` right after it commits, and before what
@@ -323,9 +328,9 @@ follows it completes, is a real span.
 Both halves are independently harmless. `record_identity_failed` finds the lease's newest still-open `lease_spawns` row
 (`session_id IS NULL`) and stamps `identity_failed_at`; re-running it after a crash re-stamps the same row with a later
 timestamp, never a second row. The lease itself sits open with `pid` set and `session_id` still `NULL` in the interim —
-the exact shape `Reap.run`'s own provisional-generation branch re-scans on every tick, and the module's own contract
-already promises to recover: "every step is idempotent... a crash mid-tick and a restart re-run the tick harmlessly;
-startup recovery is REAP running first." A crash before `Attempt.fail` closes the lease leaves REAP's next pass
+the shape `ReapSweep.run`'s provisional-generation branch re-scans when eligible, and the loop module's contract already
+promises to recover: "every step is idempotent... a crash mid-tick and a restart re-run the tick harmlessly; startup
+recovery is REAP running first." A crash before `Attempt.fail` closes the lease leaves a later eligible REAP pass
 re-entering the identical branch, re-marking (harmlessly) and completing the close; a crash inside the spawn handler
 leaves the same reapable shape, which REAP's ordinary sweep reaches on its own schedule whether or not the handler's own
 marking landed first. `NoUnownedLiveLeaseProcess` inspects only CLOSED leases, so the open-but-marked or
@@ -347,16 +352,16 @@ minted; worker not spawned" shape a `HarnessSpawnError`'d ordinary mint already 
 `spawn.` family coverage already exercises structurally. No distinct crash point is warranted — this mint is one more
 caller of a window already armed.
 
-A crash in that window is recovered by REAP's ordinary orphan sweep (`Reap.run`,
-`blizzard/src/blizzard/runner/loop/steps.py`): any lease with no recorded pid or session is `Attempt.fail`'d regardless
-of why it was minted. This lease's session is `None` (never spawned), so `_owner_block` finds nothing to short-circuit
-the retry check on; its `retries_max` is pinned to `0`, so `retried (0) < retries_max (0)` is false and the retry branch
-never fires; the ordinary exhausted-retries path runs through the shared escalating close, composing the escalation and
-committing it with the `ESCALATED` closure in one transaction — composing no takeover, the same "escalated before any
-worker session existed" shape any other never-spawned lease reaches. A later re-entry of the same node — this same
-`enter_node` call replayed, or a genuine post-recovery retry — costs nothing beyond `open_escalation_for_chunk`'s own
-read: an already-open escalation short-circuits `_escalate_unresolvable_resume_owner` before it mints again, and
-supersession (a later lease minted for the chunk) is the only way that escalation ever closes.
+A crash in that window is recovered by REAP's ordinary orphan sweep (`ReapSweep.run`,
+`blizzard/src/blizzard/runner/lifecycle/reap.py`), after registration and when the lease is not held by a takeover,
+parked, or under binding recovery. This lease's session is `None` (never spawned), so `_owner_block` finds nothing to
+short-circuit the retry check on; its `retries_max` is pinned to `0`, so the prior retry count is not less than it and
+the retry branch never fires; the ordinary exhausted-retries path runs through the shared escalating close, composing
+the escalation and committing it with the `ESCALATED` closure in one transaction — composing no takeover, the same
+"escalated before any worker session existed" shape any other never-spawned lease reaches. A later re-entry of the same
+node — this same `enter_node` call replayed, or a genuine post-recovery retry — costs nothing beyond
+`open_escalation_for_chunk`'s own read: an already-open escalation short-circuits `_escalate_unresolvable_resume_owner`
+before it mints again. A later lease or an escalation-closure mark can supersede the escalation.
 
 The synchronous, no-crash path closes this same mint through `escalate_owner_unresolvable` directly rather than through
 `fail`, so it takes that method's own detached/paused precedence (mirroring `fail`'s) instead: a chunk the hub no longer
@@ -381,11 +386,12 @@ top of the first.
 changed version once, and raises `LaunchVersionRefusedError` when the relaunch is refused too; each launch entry point
 then closes the lease through `Attempt.escalate_harness_version_refused`
 (`blizzard/src/blizzard/runner/lifecycle/attempt.py`), under the unspent `harness-version-refused` reason. No durable
-write sits between the refusal and that close — the refusal precedes the request write and the launch — and the close is
-the shared escalating close the `escalate.*` family already arms, so the window earns no crash point of its own. A
-`kill -9` in it leaves one of two states. A fresh spawn leaves the minted, never-spawned lease REAP's ordinary orphan
-sweep already recovers; that costs a retry, the only residue that does, and the relaunch after the reap is refused and
-escalates. A resume or judgement leaves its pending state unchanged, and the next tick drives it again and escalates.
+launch request or process sits between the refusal and that close, though earlier prelaunch records may already be
+durable; the close is the shared escalating close the `escalate.*` family already arms, so the window earns no crash
+point of its own. A `kill -9` in it leaves one of two states. A fresh spawn leaves the minted, never-spawned lease
+REAP's ordinary orphan sweep already recovers; that costs a retry, the only residue that does, and the relaunch after
+the reap is refused and escalates. A resume or judgement leaves its pending state unchanged, and the next tick drives it
+again and escalates.
 
 ## The answer-delivered mark
 
@@ -406,22 +412,22 @@ runner durably recorded the resume carrying the answer, not that the launch surv
 ## The operator requeue
 
 `record_requeue` (`IWriteRequeueRepository`, `blizzard/src/blizzard/runner/leases/operator_requests.py`) is a
-**no-window** write: one insert into the runner store's `requeues` table, recorded before anything else the requeue
-drives runs, so the hold-clearing fact is durable before claim or spawn reads it. Its consumption writes nothing of its
-own: `_UNCONSUMED_REQUEUE` (`blizzard/src/blizzard/runner/store/internal/requeue_store.py`) derives a mark as consumed
-once a later lease mint for the chunk supersedes it, so there is no second half a crash could separate from the insert.
-A crash before the insert leaves the chunk held and the operator re-runs the requeue; a crash after it is already at the
-intended state.
+**no-window** write: the `requeues` fact and its sequence-counter advance commit in one transaction, before anything
+else the requeue drives runs, so the hold-clearing fact is durable before claim or spawn reads it. Its consumption
+writes nothing of its own: `_UNCONSUMED_REQUEUE` (`blizzard/src/blizzard/runner/store/internal/requeue_store.py`)
+derives a mark as consumed once a later lease mint for the chunk supersedes it, so there is no second half a crash could
+separate from the insert. A crash before the insert leaves the chunk held and the operator re-runs the requeue; a crash
+after it is already at the intended state.
 
 ## The selftest result
 
 `SelfTestService._finish` (`blizzard/src/blizzard/runner/selftest/service.py`) writes a completed selftest run's
-terminal outcome — status and error only — as one `selftest_results` row
-(`blizzard/src/blizzard/runner/store/schema.py`), read back by `harness_id`, newest row wins. Run *state*, per-check
-results included, is a process-local, restart-erased resource (`SelfTestRun`, held only in `SelfTestService`'s own
-in-memory dict); nothing durable reads a run's own checks back, so they ride no further than that. Only the *terminal
-outcome* of a completed run is durable, so the harness-health evaluator's daemon-start recalculation can see the last
-completed result across a restart rather than treating every boot as a never-run selftest.
+terminal outcome — status and error only — as one `selftest_results` row when a result repository is wired and the write
+succeeds (`blizzard/src/blizzard/runner/store/schema.py`), read back by `harness_id`, newest row wins. Run *state*,
+per-check results included, is a process-local, restart-erased resource (`SelfTestRun`, held only in `SelfTestService`'s
+own in-memory dict); nothing durable reads a run's own checks back, so they ride no further than that. Only the
+*terminal outcome* of a completed run is eligible for durable recording, so the harness-health evaluator's daemon-start
+recalculation can see the last recorded result across a restart. A failed write still resolves the run in memory.
 
 The write is one insert (`SelfTestResultStore.record_selftest_result`), so a `kill -9` either leaves the previous
 recorded result standing or the new one complete — never a half-written row. This is a **no-window** write: there is no
@@ -461,24 +467,25 @@ cross-fact invariant a second writer could disagree with.
 ## The external-usage sampling pass
 
 `ExternalUsageSamplePass` (`blizzard/src/blizzard/runner/usage/external_usage_sample.py`) runs on the host tick in
-`runner host`, never in a runner's tick, over every `[[subscription]]` the host declares. Per slug it gates on the
-newest attempt's cadence, samples, and records the attempt with its report in one transaction. Which lane is
-`ExternalUsageAttemptLane`'s rule, beside the pass in `runner/usage/`. An unregistered host records through its first
-registered runner's attempt handle — `record_external_usage_attempt` over that runner's bound connections — whose report
-lands in that runner's `outbound_buffer`; a registered host records through
-`HostLaneStore.record_host_external_usage_attempt`, whose report lands in `host_outbound_buffer`. Both are **no-window**
-writes: a `kill -9` commits the attempt and its report or neither, and the next pass re-samples a slug whose attempt did
-not commit.
+`runner host`, never in a runner's tick, over every `[[subscription]]` the host declares. Per slug with a sampler it
+gates on the newest attempt's cadence or an early trigger, samples, and records the attempt with its report in one
+transaction. Which lane is `ExternalUsageAttemptLane`'s rule, beside the pass in `runner/usage/`. An unregistered host
+records through its first registered runner with an open scope's attempt handle — `record_external_usage_attempt` over
+that runner's bound connections — whose report lands in that runner's `outbound_buffer`. If no such runner exists it
+records no attempt; a registered host records through `HostLaneStore.record_host_external_usage_attempt`, whose report
+lands in `host_outbound_buffer`. Both are **no-window** writes: a `kill -9` commits the attempt and its report or
+neither, and the next pass re-samples a slug whose attempt did not commit.
 
 ## The host's lane
 
 `HostLaneDrain` (`blizzard/src/blizzard/runner/lifecycle/host_lane_drain.py`) is a host-tick step on a registered host —
 one holding a host token — and a lane (`bzh:lane-contract`) whose only sink is the hub. It pushes at most a fixed number
-of the oldest `host_outbound_buffer` rows to `POST /api/fleet/host/events`, then records the mark the hub answers
-through `HostLaneStore.record_host_high_water` (`blizzard/src/blizzard/runner/store/internal/host_lane_store.py`), which
-writes `host_high_water_seen` and deletes every buffered row at or below the mark in one transaction. It drains only
-while the host's latest report was answered with the host's own identity, so against a hub that refuses the host,
-predates hosts, or answers as another host, the facts wait in the buffer and never ride a runner's lane.
+of the oldest `host_outbound_buffer` rows to `POST /api/fleet/host/events`, then records the maximum of the hub's
+high-water mark and its rejected sequence numbers through `HostLaneStore.record_host_high_water`
+(`blizzard/src/blizzard/runner/store/internal/host_lane_store.py`), which writes `host_high_water_seen` and deletes
+every buffered row at or below the mark in one transaction. It drains only while the host's latest report was answered
+with the host's own identity, so against a hub that refuses the host, predates hosts, or answers as another host, the
+facts wait in the buffer and never ride a runner's lane.
 
 The window between the hub applying a push and the mark landing is a **real window**, registered as
 `hostlane.after-push.before-mark` and swept by `tests/crash/test_kill9_sweep.py`. A crash there leaves the pushed rows
@@ -502,8 +509,8 @@ tenant is refused, held as a refusal of the host's credential, not an update. Th
 
 The step's other outputs are held only in the process — its latest outcome and each runner's standing under the host,
 folded into that runner's identity verdict — and are re-derived by the next report after a restart. The host reports
-once before any runner ticks, so a runner its hub no longer holds is halted before it can claim across a restart. The
-row owes the invariant checker nothing: it is the hub's own answer about the token.
+once before any runner ticks, but an unanswered report does not establish that a runner is no longer held. The row owes
+the invariant checker nothing: it is the hub's own answer about the token.
 
 ## The credential-renewal window
 
@@ -520,16 +527,16 @@ file, driven as a bounded one-shot subprocess
 writing (`bzh:subscriptions-no-write`).
 
 The window runs from the claim, through the vendor's rewrite, to the outcome. It is a **real window**, and its loss is
-**accepted**, an exemption rather than a crash point. A `kill -9` inside it loses only the outcome row. The claim is
-already durable, so the slug's newest renewal reads as *unrecorded* in the runner-local diagnostics. The claim also
-anchors the slug's renewal cadence, so the renewal is never repeated within that cadence. A claim that fails to commit
-fires no renewal at all, and an outcome write that fails leaves the same standing claim a crash does. The credential
-file is the vendor's own atomic, lock-guarded write either way, so a renewed token is on disk regardless, and the slug's
-next sample reads it.
+**accepted**, an exemption rather than a crash point. A `kill -9` inside it loses the outcome row and may also leave the
+credential unrenewed, including when it falls after the claim and before renewal starts. The claim is already durable,
+so the slug's newest renewal reads as *unrecorded* in the runner-local diagnostics. The claim also anchors the slug's
+renewal cadence, so the renewal is never repeated within that cadence. A claim that fails to commit fires no renewal at
+all, and an outcome write that fails leaves the same standing claim a crash does. The credential file is the vendor's
+own atomic, lock-guarded write; the slug's next sample reads whatever credential is on disk.
 
 A renewal still in flight when `runner host` shuts down is the same case. The driver's `stop()` waits a bounded time,
-then abandons the pass. The vendor child leads its own session and finishes its own atomic write, and the outcome it
-would have recorded is lost, reading as unrecorded.
+then abandons the pass. The vendor child leads its own session; if the pass does not finish before shutdown, its outcome
+is lost, reading as unrecorded. The child may finish its write, but a successful renewal is not guaranteed.
 
 The writes owe the invariant checker nothing: both are append-only facts, and the outcome is never cross-checked against
 the credential file it describes.
@@ -569,8 +576,8 @@ exporter, then appends a runner `trace_cursor` row recording how far it told. It
 `leasetrace.after-export.before-cursor` (the exporter accepted the batch; the cursor row that records it is not yet
 appended), swept by one dedicated scenario against an in-test OTLP sink (`tests/crash/test_kill9_sweep.py`). A crash
 there leaves the cursor unmoved, so the next pass re-reads and re-sends the same leases under the same span ids —
-delivery is at-least-once, and a backend deduplicates on span id. A crash before the exporter accepts loses nothing
-durable.
+delivery is at-least-once, and stable span ids enable a backend to deduplicate. A crash before the exporter accepts
+loses nothing durable.
 
 Its other writes earn **no window at all**:
 
@@ -603,14 +610,15 @@ turns the verdict to a mismatch. The check judges the token's runner against the
 and writes only to fill in the tenant a matching answer names. `init` writes the row from the hub's answer whether it
 added the runner or kept it, so a configured runner has its row before it writes anything. Nothing ever overwrites the
 id: `init` writes the host file's `id` only into an entry that has none, or over a stale one under `--allow-readd` with
-a store that is fresh (set aside for the re-add) or names only the joined runner; a held token naming another runner
-than the configured id stops `init` before it writes a token, host-file id or identity row (the store itself may already
-have been adopted or migrated by then), and a start, `host --check` or `tick` over a store `host_store_verdict` judges
-foreign — one whose identity rows name a runner neither its hosted runners nor the file account for — refuses that
-runner untouched. The bound runner's row is updated in place, or inserted when none exists, in one transaction, so a
-`kill -9` leaves the previous row or the new one, never neither and never both. The in-process identity holder is
-updated only after the row commits, and is restart-erased and reseeded from the row at boot. This is a **no-window**
-write: a lost write is made again by the next registration or matching check.
+a store that is fresh (set aside for the re-add) or names only the joined runner; without `--allow-readd`, a held token
+naming another runner than the configured id stops `init` before it writes a token, host-file id or identity row (the
+store itself may already have been adopted or migrated by then). A start, `host --check` or `tick` over a store
+`host_store_verdict` judges foreign refuses that runner untouched. A store with hosted runners is foreign if an identity
+names a runner it never hosted, or a nonempty file roster shares no id with the hosted roster; a store with no hosted
+runners is judged against the file roster. The bound runner's row is updated in place, or inserted when none exists, in
+one transaction, so a `kill -9` leaves the previous row or the new one, never neither and never both. The in-process
+identity holder is updated only after the row commits, and is restart-erased and reseeded from the row at boot. This is
+a **no-window** write: a lost write is made again by the next registration or matching check.
 
 `Registration.run` follows the row with the runner's settings seed, a second transaction through `RunnerSettingsSeed`
 (`blizzard/src/blizzard/runner/settings/seed.py`), on every registration that records the identity; the check seeds
@@ -631,17 +639,17 @@ row accounts for it, so it never trips the wrong-store guard, and a `[[runner]]`
 read.
 
 The verdict the row is checked against is held only in the process: `IdentityVerdictHolder`
-(`blizzard/src/blizzard/runner/hub/identity.py`) is either `UNCHECKED`, `MATCHED` or `MISMATCHED`, and starts every
-process `UNCHECKED`. A crash therefore loses it, and the restart re-derives it from a fresh check. The check is the head
-of every tick (`blizzard/src/blizzard/runner/loop/tick.py`): it asks the hub which runner the token belongs to and
-compares that id with the row's, before any other hub call. One function, `tick_scope`
+(`blizzard/src/blizzard/runner/hub/identity.py`) holds an `IdentityState`: `UNCHECKED`, `MATCHED`, `MISMATCHED`,
+`REFUSED`, `NOT_HELD`, `TENANT_DIFFERS`, or `VERSION_REFUSED`. It starts every process `UNCHECKED`. A crash therefore
+loses it, and the restart re-derives it from a fresh check. The check is the head of every tick
+(`blizzard/src/blizzard/runner/loop/tick.py`): it asks the hub which runner the token belongs to and compares that id
+with the configured id, before any other hub call. One function, `tick_scope`
 (`blizzard/src/blizzard/runner/lifecycle/identity_check.py`), then decides from the verdict whether the rest of the tick
 runs every step, the registration alone beside the local steps, or the local steps alone. Until the verdict is
-`MATCHED`, every call through `VerifiedHubClient` (`blizzard/src/blizzard/runner/hub/verified.py`) answers a
-`HubClientError`, so an unchecked loop behaves exactly as it does during a hub outage, taking only the outage paths
-every step already owns. The transcript operator verbs, backfill and reship, open a runner child of their own and run
-the same check once before their first hub call (`backfill_transcripts` and `reship_transcript` in
-`blizzard/src/blizzard/runner/loop_wiring.py`).
+`MATCHED`, calls through `VerifiedHubClient` (`blizzard/src/blizzard/runner/hub/verified.py`) answer a `HubClientError`,
+except registration, which forwards when registration itself checks identity or the verdict is `VERSION_REFUSED`. The
+transcript operator verbs, backfill and reship, open a runner child of their own and run the same check once before
+their first hub call (`backfill_transcripts` and `reship_transcript` in `blizzard/src/blizzard/runner/loop_wiring.py`).
 
 The runner's hub proxy (`blizzard/src/blizzard/runner/api/hub_proxy.py`) is a first contact of its own. While the loop
 has not checked, `ProxyIdentityCheck` (`blizzard/src/blizzard/runner/lifecycle/identity_check.py`) has the proxy ask the
@@ -657,10 +665,10 @@ that does not answer leaves the verdict as it stood. Nothing durable is lost to 
 or hub resumes the runner from what its store already holds.
 
 Every check first compares the revision of the runner's `runner_hub_tokens` row with the one it holds, through
-`HubTokenHolder.refresh` (`blizzard/src/blizzard/runner/hub/held_token.py`), and opens the row only when the revision
-has moved, so a token set again takes effect at the next check without a restart, whether or not the runner was
-refusing. The refresh is one primary-key read and an in-memory swap; it writes nothing. A row that no longer opens
-leaves the runner refusing, never presenting no token.
+`HubTokenHolder.refresh` (`blizzard/src/blizzard/runner/hub/held_token.py`). It opens the row when the revision has
+moved or the held row was unreadable, retrying an unreadable row even at the same revision. A token set again takes
+effect at the next check without a restart. Refresh reads the store and swaps in memory; it writes nothing. A row that
+does not open clears the held token and leaves the runner refusing, with no bearer token presented.
 
 The write owes the invariant checker nothing: the row is the hub's own answer about the token, never derived from other
 facts.
@@ -684,7 +692,7 @@ point.
 host file are each written whole to a temporary file and renamed over the original, so a crash leaves the old file or
 the new one. A crash between any two steps leaves a state running `init` again completes, keeping the runner the token
 names; a stale configured id is rewritten only under `--allow-readd`, with a store that is fresh or names only that
-runner, and any other mismatch is refused with nothing written. This is a **no-window** write.
+runner. Without that flag a held-token mismatch is refused. This is a **no-window** write.
 
 ## The host store adoption
 
@@ -736,16 +744,17 @@ old name.
 This is a **no-window** write. Each rename is atomic, and after the checkpoint the database moves whole in its one
 rename, so a crash between renames leaves a sibling behind that holds nothing a fresh store at the old name would
 replay. A crash before the fresh store is migrated leaves a store the daemon's startup revision guard refuses, naming
-the migrate command. Either way the old store is already whole under its stamped name, and re-running the reset, or the
-migrate it names, completes the job.
+the migrate command. Before the database rename, the old store remains under its original name; after it, the old store
+is whole under its stamped name. Re-running the reset, or the migrate it names, completes the job.
 
 `store reset --runner <name|id>` resets one runner alone through `Runtime.reset_runner`
 (`blizzard/src/blizzard/runner/runtime.py`). It migrates a new archive store under a temporary name beside the host's,
 copies the runner's rows into it in one transaction, folds the archive into one file, and renames it to
 `<store>.<runner>.<UTC stamp>`. Only then does it delete the runner's rows from the host store, in one transaction that
-keeps its outbox counters. This is a **no-window** write. Before the rename no archive name exists, and a re-run removes
-the temporary file and starts again. After the rename and before the delete, the archive is complete and the rows are
-still in place, so a re-run writes another archive and deletes them, losing nothing.
+keeps its outbox counters. This is a **no-window** write. Before the rename no archive name exists; the temporary name
+includes the timestamp, so a later run may leave the earlier temporary file behind. After the rename and before the
+delete, the archive is complete and the rows are still in place; a run with a new timestamp writes another archive and
+deletes them, while one with the same timestamp refuses the existing archive.
 
 ## The ingest
 
@@ -773,9 +782,10 @@ The re-run is keyed on the record, not on the files: a runner whose identity row
 runner gets only its move-aside. A moved stamp refuses, naming both stores, since the source ran after the copy. Two
 windows are **real windows**, each an armed crash point. `ingest.after-copy.before-config` falls after step 1, with the
 rows in both stores and no configuration here yet. `ingest.after-config.before-removal` falls after step 5, with the
-token sealed here, and the rows, the source's token row among them, still in the source. Without its token the source
-cannot run this runner, but a source host serving other runners still moves its host-wide stamp, and the re-run then
-refuses; the recovery is `store reset --runner` here, then a fresh ingest.
+token sealed here, and the rows, the source's token row among them, still in the source. Removing the source `.env`
+token does not remove its sealed token row, so the source may still be able to run the runner. A source host serving
+other runners can also move its host-wide stamp, and the re-run then refuses; the recovery is `store reset --runner`
+here, then a fresh ingest.
 
 ## The seed's token import
 

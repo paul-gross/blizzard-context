@@ -7,16 +7,12 @@ the one door to the tables that belong to the host rather than to a runner; the 
 
 A runner store holds two kinds of table. A **runner-scoped** table, declared `info={"scope": "runner"}` in
 `blizzard/src/blizzard/runner/store/schema.py`, holds one runner's rows and carries `runner_id`, the hub-minted id its
-`runner_identity` row names. A **host-scoped** table holds facts about the machine and its runtime directory — the
-workspace prompt, the graph-artifact mirror, the token replay cache, daemon liveness, external usage samples, and a
-registered host's own identity at its hub (`host_identity`), its own fact lane (`host_outbound_buffer`), the mark its
-hub last answered on that lane (`host_high_water_seen`), the runners it took in from other stores (`host_ingests`), each
-runner's sealed hub token (`runner_hub_tokens`), and which runners are the host's (`hosted_runners`, with the
-append-only history of each one's adds and retirements, `hosted_runner_facts`) — and carries no runner key. A host table
-about one runner, as `host_ingests`, `runner_hub_tokens` and the two hosted tables are, names its `runner_id` explicitly
-in its own adapter. Each host table also declares how a runner transfer treats its rows (`info={"transfer": ...}`),
-which `blizzard/tests/unit/runner/store/test_schema_declarations.py` holds every host table to. How a table gains the
-key over rows it already holds is `bzh:keyed-table-migration`'s, in
+`runner_identity` row names. A **host-scoped** table holds facts belonging to the host rather than one runner, such as
+host settings and workspace records, and is not scoped by the bound runner. A host table about one runner, as
+`host_ingests`, `runner_hub_tokens` and the two hosted tables are, names its `runner_id` explicitly in its own adapter.
+Each host table also declares how a runner transfer treats its rows (`info={"transfer": ...}`), which
+`blizzard/tests/unit/runner/store/test_schema_declarations.py` holds every host table to. How a table gains the key over
+rows it already holds is `bzh:keyed-table-migration`'s, in
 [../../standards/persistence.md](../../standards/persistence.md).
 
 ## Adapters hold the bound seam (`bzh:runner-scoped-store`)
@@ -69,10 +65,12 @@ adapter names a runner-scoped one. The member exempt from the runner statement g
 module:
 
 - `runner_audit` (`host_runner_audit.py`) — the cross-runner reads, which cannot carry a runner equality: the invariant
-  checker's audit of every runner's rows at once, and the foreign-store question of which runners the store's identity
-  rows name, asked by `init` before any id is configured and by every verb that checks it: host start, `--check`, tick
-  and the transcript verbs; and the shared pool's held read, `held_workspace_bindings`, every runner's held bindings in
-  one workspace's pool.
+  checker's audit of every runner's rows at once, including its read of unhosted identities, and the foreign-store
+  question of which runners the store's identity rows name, asked by `init` before any id is configured and by every
+  verb that checks it: host start, `--check`, tick and the transcript verbs; the recorded names used by the hosting
+  roster; and the shared pool's held reads, `held_workspace_bindings` and `held_workspace_bindings_with_runner`, every
+  runner's held bindings in one workspace's pool plus held bindings with no workspace id, conservatively included in
+  every pool; the latter read retains their owning runner.
 
 **Why.** A host table is a door around the runner boundary by design; keeping every such door on one named seam, with
 its exemptions a list a reviewer reads whole, turns "where can one runner's rows leak?" into a question with a short
@@ -113,8 +111,9 @@ a class of a `host_*` module outside `host_stores` and the registered provider a
 calling `build_runner_audit` outside `host_stores`. The same module's planted-tree cases prove it catches each form. By
 eye: a second exempt member, or a member added for a read a bound adapter could serve.
 
-**Do.** The invariant checker's `runner:rows-name-registered-runner` reads every runner-scoped row through
-`HostStores.runner_audit`.
+**Do.** The invariant checker's `runner:rows-name-registered-runner` reads runner-scoped rows through
+`HostStores.runner_audit`, except `runner_identity`, which keys itself, and `outbox_counters`, which survives a runner
+reset to preserve its sequence floor.
 
 **Don't.** A `list_all_leases` method on a runner adapter marked runner-unscoped so a status view can show "every
 runner's" leases — it is a standing cross-runner read outside the closed list.
@@ -123,5 +122,4 @@ runner's" leases — it is a standing cross-runner read outside the closed list.
 
 - [./tenancy.md](./tenancy.md) `bzh:tenant-scoped-store` — the hub's tenant seam; the runner guard and builders reuse
   the same key-scoping core (`blizzard/src/blizzard/foundation/store/`), configured for `runner_id`.
-- [../crash-correctness.md](../crash-correctness.md) `bzh:invariant-checker` — the invariant every runner-scoped row is
-  held to.
+- [../crash-correctness.md](../crash-correctness.md) `bzh:invariant-checker` — how invariant checks judge store state.

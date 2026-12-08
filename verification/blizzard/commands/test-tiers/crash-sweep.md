@@ -13,21 +13,25 @@ The crash-sweep spoke of the test-tier hub [`../test-tiers.md`](../test-tiers.md
 The tier command is `BLIZZARD_CRASH_SWEEP=1 uv run pytest -n auto -m crash_sweep tests/crash/` (`mise run crash-sweep`)
 — the FULL kill-9 sweep; the crash-correctness contract it enforces is owned by
 [`../../../../architecture/crash-correctness.md`](../../../../architecture/crash-correctness.md). The sweep enumerates
-the crash-point registry (`tests.support.crash_points.discover_crash_points`) and, per point, runs the hub and runner as
-real subprocesses over the mock fleet, arms the point so its owning daemon `SIGKILL`s itself there, then asserts the
-invariant checker (both offline halves of `dev check-invariants`, `blizzard.runner.cli.invariants` and
-`blizzard.hub.cli.invariants`, run in-process over their stores) is green over both stores and the chunk still lands
-exactly once after an unarmed restart — startup is REAP. It needs the sibling `blizzard-mock` worktree and no winter
-source — its runners use the built-in `basic` provider. It is skipped without `BLIZZARD_CRASH_SWEEP=1`.
+the crash-point registry (`tests.support.crash_points.discover_crash_points`). Its generic scenario runs the hub and
+runner as real subprocesses over the mock fleet, arms the owning daemon to `SIGKILL` itself, then checks both offline
+halves of `dev check-invariants` (`blizzard.runner.cli.invariants` and `blizzard.hub.cli.invariants`) over their stores
+and convergence after an unarmed restart — startup is REAP. The work file lands exactly once, except at `spawn.` points,
+where delivery matches surviving declarations: exactly once if declared, absent otherwise. Dedicated scenarios use the
+setup and recovery assertions appropriate to their boundaries, as described below. The sweep needs the sibling
+`blizzard-mock` worktree and no winter source — its runners use the built-in `basic` provider. It is skipped without
+`BLIZZARD_CRASH_SWEEP=1`.
 
 In CI the `push` workflow runs the bounded CI profile —
 `BLIZZARD_CRASH_SWEEP=1 BLIZZARD_CRASH_SWEEP_CI=1 uv run pytest -n auto -m crash_sweep tests/crash/`
 (`mise run crash-sweep-ci`) — one representative point per boundary family plus the whole-process cases and the
 recovery-critical windows, about five minutes of wall time on a GitHub runner, under the ceiling the sweep step's own
 `timeout-minutes` declares. Bounded, but not a fast check. The bounded subset is intersected with the live registry and
-asserts each named point still exists (`bzh:crash-point-registry`), so a rename fails loudly; the FULL sweep stays the
-documented local command above, and `pr` and the tag `release` workflow run it. All three run it as a real gate over a
-two-repo checkout — `blizzard` and `blizzard-mock` as siblings.
+asserts each named subset point still exists (`bzh:crash-point-registry`), so a subset-point rename fails loudly; the
+FULL sweep stays the documented local command above. Ordinary `pr` runs and candidate tag `release` runs gate on the
+full sweep; a qualifying `hotfix/` PR into `master` skips it for the lint-only lane. A stable tag, including a patch,
+borrows a green same-version candidate's proof when available; without one, a patch runs the sweep and a `.0` promotion
+is refused. The sweep jobs use a two-repo checkout — `blizzard` and `blizzard-mock` as siblings.
 
 The registry groups its points into boundary families by name prefix (`bzh:crash-point-registry`). A family with a
 scenario of its own is named in `_DEDICATED_PREFIXES` in `blizzard/tests/crash/test_kill9_sweep.py`, which owns that
@@ -64,6 +68,21 @@ explains:
   runner's HTTP route, the kill lands after the decision transaction or after the commands, and an unarmed restart ends
   the interrupted entry. The scenario asserts the worker is dead, the takeover ended, a fresh forced entry admitted and
   the invariant checker green.
+- `binding-recovery.`, the runner's mismatched-binding recovery windows, is swept by
+  `test_kill9_at_binding_recovery_crash_point` over `binding-recovery.after-intent`,
+  `binding-recovery.after-hub-release`, and `binding-recovery.after-binding-release`. The scenario replaces a running
+  chunk's local bindings with stale allocations while leaving its hub route intact, kills the runner at each boundary,
+  and checks the captured recovery intent. After an unarmed restart it checks completion, one lease closure, release of
+  the stale bindings without releasing the original route allocation, no duplicate lease or invocation, and invariants
+  at the kill and after recovery. The `after-hub-release` case also exercises a replacement route claimed before replay,
+  checking that the replacement route and its allocation survive. It is the bounded-CI representative.
+- `release.`, the throttle-release windows armed on the runner, is swept by `test_kill9_at_release_crash_point`. For
+  `release.binding-after-release`, the basic provider admits only one environment per claim, so the fixture explicitly
+  creates a second basic allocation and seeds it into the running chunk's local bindings and hub route. The kill lands
+  after the first binding's release: the test checks the other binding and its active allocation survive, with the
+  release intent incomplete. An unarmed restart releases the survivor and completes the intent while the gate remains
+  closed; reopening it lets the chunk land once. Invariants are checked at the kill, after recovery and after
+  convergence.
 - `declare-commit.`, the worker git-commit declaration's record-before-response window armed on the runner, is swept by
   `test_kill9_at_declare_commit_crash_point`: `attach.`'s sibling on the runner's out-of-band declare endpoint, standing
   up a real runner daemon alone the same way, the kill landing right after the declaration is recorded, the declaration
@@ -81,7 +100,7 @@ explains:
   `checks.after-results.before-marker`.
 - `close.`, the close-intent outbox's enqueue-then-drain windows armed on the hub, is swept by
   `test_kill9_at_close_crash_point` over both of its members — `close.after-enqueue.before-drain` and
-  `close.after-close.before-record` — driven entirely through the built-in `hub` work source, no forge involved: the
+  `close.after-close.before-record` — using the built-in `hub` work source and landing through the mock forge: the
   pending intent survives either kill and the item closes exactly once after convergence.
   `blizzard-context/architecture/crash-correctness/hub.md` owns both windows' own ground.
 - `teardown.`, a tenant deletion's windows armed on the hub, is swept by `test_kill9_at_teardown_crash_point` over all
@@ -140,13 +159,16 @@ explains:
   `preempted` closure; recovery re-derives the same preempt off the hub's still-standing fence — the lease closes
   `preempted`, never `reaped` or `failed`, which would spend the retry budget the move exists to protect.
 
-Whole-process cases round out the sweep: `tests/crash/test_kill9_sweep.py`'s own unparametrized test functions signal a
-whole daemon process or process group, a graceful SIGTERM qualifying as readily as a `kill -9`. The whole-process
-scenarios are:
+Whole-process cases round out the sweep: `tests/crash/test_kill9_sweep.py` drives daemon, driver and service lifecycles,
+including:
 
 - an external runner kill mid-flight, both before and after the worker's commit is durably declared;
 - daemon restarts re-attaching an in-flight session in place;
-- a `killpg` of the hub process group mid-delivery between repo pushes, both land graphs swept.
+- an armed hub kill at `close.after-enqueue.before-drain` between two repository landings, followed by recovery without
+  duplicating either landing;
+- an OpenCode 2 daemon kill between the invocation boundary write and driver launch;
+- OpenCode 2 driver kills mid-turn, and forced takeover keeping the attended session running;
+- an OpenCode 2 daemon and driver restart mid-turn, and a service restart mid-turn.
 
 `tests/crash/test_basic_workspace_crash.py` drives the built-in folder provider without a winter fixture or CLI. It arms
 `fill.after-env-acquire.before-bind`, `fill.after-bind.before-claim`, and `abandon.after-release.before-closure` on a
@@ -157,8 +179,8 @@ also checks the released worktree's repo manifest is empty before restart.
 
 `mise run crash-sweep-ci` runs the bounded profile the `blizzard:crash-sweep` section above describes: one
 representative point per boundary family, the whole-process cases, and the recovery-critical windows. It is the row a
-fleet node binds for a change to crash recovery, where the full sweep is CI's: `pr` and the tag `release` workflow run
-every point (`bzh:ci-job-local-command`).
+fleet node binds for a change to crash recovery; CI runs the full sweep subject to the PR and release conditions above
+(`bzh:ci-job-local-command`).
 
 A green here claims the bounded subset only. A change that adds or moves a crash point outside that subset is proven by
-the full sweep on its pull request.
+the full sweep on an ordinary pull request, or by a local full sweep when the PR takes the hotfix lane.
