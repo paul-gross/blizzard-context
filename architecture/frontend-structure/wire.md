@@ -75,9 +75,9 @@ a type or object literal whose only members are `kind: 'unknown'` and `raw`, pro
 [`../../verification/blizzard/commands/web/static-checks.md`](../../verification/blizzard/commands/web/static-checks.md)
 owns each check's scope, report, and self-test.
 
-Whether a translator re-derives a judgment a wire field already carries, whether a domain function judges only what the
-frontend holds, and whether an `Open` declaration takes the usual form are review questions, as are a bare `'unknown'`
-literal in a union and an `interface` declaring the two members.
+Whether a translator re-derives a judgment a wire field already carries, and whether a domain function judges only what
+the frontend holds, are review questions, as are a bare `'unknown'` literal in a union and an `interface` declaring the
+two members.
 
 **Do.**
 

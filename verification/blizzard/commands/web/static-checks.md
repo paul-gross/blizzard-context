@@ -37,7 +37,7 @@ only members are `kind: 'unknown'` and `raw`, in either order, `as const` includ
 ([`../../../../architecture/frontend-structure/wire.md`](../../../../architecture/frontend-structure/wire.md)
 `bzh:frontend-domain-boundary`). It is registered under its own name the same way, and exempts specs and
 `open-vocabulary.domain.ts`, not stories. `web/scripts/open-unknown-lint-probe.js` checks the refused forms, that a
-frame with a third member, a `rawKind` arm, and the exempt files pass, and that `open-vocabulary.domain.ts` keeps the
+frame with a third member, a `rawKind` arm, another discriminant key or word, and the exempt files pass, and that `open-vocabulary.domain.ts` keeps the
 clock ban, under the hub, runner, fleet, and exemplar configs, when run with Node from `web/`.
 
 The HTML template `no-restricted-syntax` selector rejects native `<button>`, `<select>`, and `<input>` outside
