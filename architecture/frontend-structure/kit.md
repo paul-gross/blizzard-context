@@ -41,6 +41,29 @@ count is `KitTab`'s `count`, and a failed gesture's inline line is `KitErrorLine
 **Don't.** A new panel pasting another `.panel { background: linear-gradient(...); border: 1px solid var(--bezel); }`
 block.
 
+## A stylesheet styles only its own template (`bzh:frontend-own-styles`)
+
+**Rule.** A component's stylesheet styles only elements its own template renders. Restyle a child through an input it
+offers, a custom property it reads, or a rule on its host element — adding the input or the property to the child when
+it offers neither.
+
+**Why.** A rule that reaches into another component's markup breaks without warning when that markup changes, applies to
+every instance under the host, and can tie on specificity with the child's own rule, leaving the stylesheets' load order
+to decide the look.
+
+**Exception.** The kit dialog's header slot: `KitDialog` gives the heading a caller projects into it the dialog title's
+look, listed with its reason in the sweep's `DEEP_SELECTOR_EXEMPT` (`blizzard/web/scripts/deep-selector-sweep.js`).
+
+**Scope.** Component stylesheets, the kit's own included. An app's global stylesheets are outside it.
+
+**Detect.** `web:structural-gate`'s deep-selector sweep, which refuses `::ng-deep` and its spellings in a `.css` file. A
+deep selector in an inline `styles:` is a review question.
+
+**Do.** A page wanting a fact list's values in plain text sets `--kit-fact-value-color` on the list's host, which
+`KitFactList` reads.
+
+**Don't.** `:host ::ng-deep .kv dd { color: var(--text); }`.
+
 ## A kit part arrives with its stories (`bzh:frontend-kit-stories`)
 
 **Rule.** Every component or directive the kit exports has stories beside it, showing each meaningful state at the
