@@ -74,7 +74,9 @@ field emitted as null where the release omits it can break an older client even 
 **Rule.** A hub client — the hub CLI, the runner CLI, the runner's hub proxy, the board — reads a refusal through its
 language's one problem-details reader and dispatches on `type`. It shows the operator the refusal's `detail`, or its
 `title` when there is none. It never derives a refusal from the HTTP status or from prose. A hub refusal that any client
-reads is a declared, registered problem; `blizzard/docs/versioning.md` owns the representation and the legacy fields.
+reads is a declared, registered problem, and so is a refusal of a runner's local API that a runner verb reads; a refusal
+of either with no `type`, or one the verb does not know, is shown in its own words. `blizzard/docs/versioning.md` owns
+the representation and the legacy fields.
 
 **Why.** A client that matches status or text breaks when the hub rewords a refusal or reuses a status for a second
 meaning, and cannot tell an unknown refusal from a known one.
@@ -86,10 +88,12 @@ stand in for an absent `type`: the invariant-check `409` in `blizzard/src/blizza
 the `403` forbidden in `blizzard/src/blizzard/hub/cli/context.py`, and the old-hub runner-add with no host ID in
 `blizzard/src/blizzard/hub/cli/runner.py`. Each keeps its reasoned `cli-refusal-body-confined` suppression;
 `blizzard/docs/versioning.md` owns their deprecation and removal. A new caller, a typed problem, or a new fallback stays
-forbidden.
+forbidden. A route missing from an older host is not a refusal: the `404` from a host too old to serve `/api/flags`, in
+`blizzard/src/blizzard/runner/cli/flag_gate.py`, keeps its own reasoned suppression and is no fallback.
 
 **Detect.** `cli-refusal-body-confined` (`blizzard:structural-gate`) fails a CLI-tree read of `resp.json()["detail"]`, a
-status-code read of a response the function also passes to `refusal_of`, and a `resp.json()` re-read inside a
+status-code read of a response the function also passes to `refusal_of`, a status-code comparison on a response assigned
+from a runner-local send (`daemon.send`, `daemon.send_to_host`, `daemon.client`), and a `resp.json()` re-read inside a
 `refusal_of`-dispatching `if`; search the client trees for a status map or any other read of the refusal body outside
 the reader; compare each client-read refusal with the operation's declared problem variants and its observation test.
 
