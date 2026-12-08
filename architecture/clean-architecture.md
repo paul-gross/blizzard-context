@@ -17,6 +17,9 @@ Protocol.
 dishka, filesystem, or network — with frameworks, stores, and transports outside it, depending inward. The registry
 interface (`blizzard.foundation.registry.interface`) is not a framework: an area's `wiring.py`, under `hub/domain/` or
 in a runner concept package, imports it to declare the area's ports and services, and never dishka itself.
+`runner/hosting/`, which runs the host's runners, may also hold the registry's `OwnedChild` Protocol, to store and close
+a runner's child; it never reads the child's `.resolver`, and takes nothing else of the registry outside its
+`wiring.py`.
 
 **Why.** A domain core free of outward dependencies is unit-testable with no store or server, and survives a framework
 swap untouched.
@@ -159,7 +162,8 @@ graph, and each kind keeps its place:
 - **Service bags and locators** never: no hub services bag, `RunnerWiring`, `HostedServices`, generic resolver or
   process handle (`Resolver`, `HubProcess`, `TenantContainers`, `OwnedChild`), however wrapped.
 - **Lifecycle owners** — `HostProcess`, `RunnerProcess`, `LiveRunner`, `StartingRunner` — are held only by the roots
-  that open and close them, never taken by a provider.
+  that open and close them and, for the last three, by the runner lifecycle in `runner/hosting/`; never taken by a
+  provider.
 - **Typed driver contexts** — `LoopContext` and the store bundles it is assembled from — are taken only by the loop
   driver's providers (`bzh:narrow-seams`).
 - **Borrowed values** are lent into a scope by its opener, which alone closes them: the host config, the carrier's
@@ -247,7 +251,7 @@ The ast-grep rules in `blizzard/contracts/ast-grep/rules/` hold the boundary in 
   scope opens only through the registry's `open_child`.
 - `runtime-owner-params` fails a parameter or field typed by `HostProcess` or `RunnerProcess`, bare, wrapped or quoted,
   outside the lifecycle roots `runner/composition.py`, `runner/host_root.py`, `runner/app.py` and
-  `runner/cli/runtime.py`.
+  `runner/cli/runtime.py`, and the runner lifecycle's `runner/hosting/ports.py` and `runner/hosting/reconcile.py`.
 - `runner-cli-retired-entrypoints` fails, under `runner/cli/`, a call to or an import of a retired store-factory
   entrypoint, such as `read_stores` or `build_runner_transfer`.
 - `cli-httpx-confined` fails any httpx2 import under `cli/`, `hub/cli/` and `runner/cli/` other than
@@ -310,19 +314,21 @@ The runner host:
   so an adapter never resolves the host's unbound connections. A new runner store is born there, through
   `_register_bound` or a factory over the bound connections, and the area owning its ports aliases them onto it in that
   area's `register_runner_store_ports`.
-- `HostRunnerSet` (`runner/composition.py`) alone opens and closes runner children, one per start attempt; it is the one
-  registered service taking an `OwnedChild`, handed the process scope through `bind`, and resolves nothing through it.
-  It hands a runner's child, through `child_of`, only to the typed per-runner accessor `RunnerServices[T]`
-  (`runner/composition.py`), which resolves one fixed key from that child and yields `None` for a closing one; a host
-  pass reaches a runner's service only through such an accessor, never through a roster entry's fields. A runner's
-  identity client, spawner, harness sets and trace export are resources of its child, torn down in reverse order. A
-  child builds its roster entry, `RunnerProcess`, and what it is composed from (`RUNNER_EAGER`) as it opens, and a
-  served runner its route services (`_SERVED` in `runner/app.py`) as it is wired, so a bad entry fails the start.
+- `HostRunnerSet` (`runner/hosting/reconcile.py`) alone opens and closes runner children, one per start attempt, through
+  the `IRunnerChildren` its `bind` hands it. `ScopedRunnerChildren` (`runner/composition.py`) implements it: it holds
+  the process scope, opens each child, and resolves the child's eager types and its roster entry. The set stores and
+  closes a child and resolves nothing through it. It hands a runner's child, through `child_of`, only to the typed
+  per-runner accessor `RunnerServices[T]` (`runner/composition.py`), which resolves one fixed key from that child and
+  yields `None` for a closing one; a host pass reaches a runner's service only through such an accessor, never through a
+  roster entry's fields. A runner's identity client, spawner, harness sets and trace export are resources of its child,
+  torn down in reverse order. A child builds its roster entry, `RunnerProcess`, and what it is composed from
+  (`RUNNER_EAGER`) as it opens, and a served runner its route services (`_SERVED` in `runner/app.py`) as it is wired, so
+  a bad entry fails the start.
 - What stays outside the container is lifecycle state: `HostProcess` holds the infrastructure scope and engine it owns;
-  `LiveRunner` and `StartingRunner` hold a runner's entry, child, resume hooks and drivers. The roster
-  `HostRunnerRoster` is the borrowed host-scope value the infrastructure opens with, and `HostAttachments` the
-  registered service naming the roots attached to it. A root outside the container resolves a host service from the
-  infrastructure scope's resolver.
+  `LiveRunner` and `StartingRunner` (`runner/hosting/reconcile.py`) hold a runner's entry, child, resume hooks and
+  drivers. The roster `HostRunnerRoster` is the borrowed host-scope value the infrastructure opens with, and
+  `HostAttachments` the registered service naming the roots attached to it. A root outside the container resolves a host
+  service from the infrastructure scope's resolver.
 - A host service that exists only on some hosts is registered as `T | None` on every graph the app serves from, and the
   route that reaches it refuses by name. An app built without a host root serves from `open_host_free`, which opens a
   runner child per served runner over leaf inputs only — the store engine when it has one, clocks, tracing settings and
