@@ -270,7 +270,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   without squeezing its options, keyboard focus scrolls the last option into view, and a short list keeps its natural
   height without scrolling. An option carrying a swatch colour draws its labelled swatch in the open list at 390px,
   inside the option's box, and a chosen one draws it on the trigger within the viewport; a swatch-less option draws
-  none.
+  none. Real keys open the popup, move by type-ahead and pick with `Enter`, focus returns to the trigger untouched, and
+  one `Tab` away then touches once.
 - `kit-option-group.shell-sweep.spec.ts` covers `KitOptionGroup` as one native same-name radio group: real `ArrowDown`
   and `ArrowUp` move the check and set the bound form value, and a disabled group cannot take focus.
 - `kit-form-chrome.shell-sweep.spec.ts` covers `KitForm`, `KitField`, `KitNumberInput`, and `KitOrDefault` composed:
