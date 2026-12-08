@@ -86,16 +86,16 @@ transaction, through one handle that carries no `Connection` to the domain: the 
 adapter's binding, and the host half by three host members, each through its own `*_locked` method on the handle: the
 `host_ingests` member (`host_ingest_store.py`), which merges the host rows by each table's declared treatment and
 records an ingest, the `hosted_runners` member (`host_hosted_runner_store.py`), which hosts the moving runner, and the
-`runner_hub_tokens` member (`host_hub_token_store.py`), which writes the moving runner's hub token, sealed under the
+`hub_tokens` member (`host_hub_token_store.py`), which writes the moving runner's hub token, sealed under the
 destination's key, insert-where-absent; none imports another, and none names the other kind's tables. The transfer's
 removal deletes the moving runner's rows from the source with its hosting and token on one source transaction, through
-the `hosted_runners` and `runner_hub_tokens` members' `*_locked` methods on one handle. A runner admission
+the `hosted_runners` and `hub_tokens` members' `*_locked` methods on one handle. A runner admission
 (`blizzard/src/blizzard/runner/store/internal/runner_admission_store.py`) writes one runner's identity row with its
 hosting on one transaction: the full add writes the identity, the first settings revision, the hosted row, the `added`
 fact and the sealed token, and `init`'s join writes the identity and its hosting. It opens the transaction on
 connections bound to the admitted runner and hands it, as one handle, to each member's own `*_locked` method: the
-identity and settings stores for its runner half, and the `hosted_runners` and `runner_hub_tokens` members for its host
-half; no method takes a runner id. A runner host's settings apply
+identity and settings stores for its runner half, and the `hosted_runners` and `hub_tokens` members for its host half;
+no method takes a runner id. A runner host's settings apply
 (`blizzard/src/blizzard/runner/store/internal/host_settings_apply_store.py`) writes the host settings record, host
 records and per-runner settings in one unit of work: it opens the transaction and hands it, as one handle, to the host
 settings record's, the host record stores' and each runner's settings store's own `*_locked` methods, and names no table
@@ -108,8 +108,10 @@ stands for — appears only in `runner/store/scoped.py`, the guard, the exempt m
 
 **Detect.** The host-store check in `blizzard/tests/guards/test_layering.py` fails the unit tier on a runner adapter
 naming a host-scoped table, a host adapter naming a runner-scoped one outside the admitted cross-kind write, and the
-runner-unscoped mark spelled anywhere outside its admitted modules; the same module's planted-tree cases prove it
-catches each form. By eye: a second exempt member, or a member added for a read a bound adapter could serve.
+runner-unscoped mark spelled anywhere outside its admitted modules. It also fails `runner/store/wiring.py` constructing
+a class of a `host_*` module outside `host_stores` and the functions it registers as providers, or calling
+`build_runner_audit` outside `host_stores`. The same module's planted-tree cases prove it catches each form. By eye: a
+second exempt member, or a member added for a read a bound adapter could serve.
 
 **Do.** The invariant checker's `runner:rows-name-registered-runner` reads every runner-scoped row through
 `HostStores.runner_audit`.

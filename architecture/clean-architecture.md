@@ -214,11 +214,12 @@ the enumerator does not: every route's `FromDishka` dependency resolves at the l
 an async route takes only `HOST_EAGER` services, and the host-free graph resolves or refuses as absent every one); every
 registered verb's declared collaborators are registered; a runner-lifetime provider takes no unbound connections; a
 wiring module imports no other area's wiring and no adapter, other than an adapter package's own `wiring.py` naming its
-`internal/`, and a runner area's wiring only the registry interface and its own package; dishka is imported only under
-`foundation/registry/internal/` and, from `dishka.integrations.fastapi`, under `hub/api/`, `runner/api/` and
-`runner/app.py`. The `*_imports.py` unit tests under `tests/unit/hub/cli/`, `tests/unit/runner/cli/` and
-`tests/unit/cli/` load each verb in a fresh interpreter and fail one that loads another group's module, another area's
-wiring, or a store, composition or guard module its path does not need.
+`internal/`, and a runner area's wiring only the registry interface and its own package; under `runner/`, only area
+wiring and the process roots import a registration name (`Registry`, `Ref`, `port`) or the registry interface module
+whole; dishka is imported only under `foundation/registry/internal/` and, from `dishka.integrations.fastapi`, under
+`hub/api/`, `runner/api/` and `runner/app.py`. The `*_imports.py` unit tests under `tests/unit/hub/cli/`,
+`tests/unit/runner/cli/` and `tests/unit/cli/` load each verb in a fresh interpreter and fail one that loads another
+group's module, another area's wiring, or a store, composition or guard module its path does not need.
 
 `tests/guards/test_layering.py` fails the unit tier on any of:
 
@@ -384,20 +385,21 @@ never stands in for that Protocol.
 tell from the signature which state a change can reach. A narrow seam states the dependency in the type, so pyright
 fails any caller that supplies less and any member the collaborator starts reading without declaring it.
 
-**Scope.** The bundles are the runner's store bundles — `RunnerStores`, `RunnerReadStores`, and the `IReadRunnerStore` /
-`IWriteRunnerStore` Protocols they satisfy, all in `blizzard/src/blizzard/runner/stores.py` — and the loop's
-`LoopContext`. `runner/store/wiring.py` assembles `RunnerStores` from the adapters it registers, and
-`runner/loop_wiring.py`'s loop-context factory and stepper are the providers that take it. A route names each service it
-calls. The loop driver is `runner/loop/context.py`, `runner/loop/tick.py`, and `runner/loop/steps.py`; the edges are
-everything under `runner/api/` and `runner/cli/`. On the hub, every module is in scope, with no roster: each takes every
-service through the container and holds no bag. Tests are out of scope: they act as their own roots.
+**Scope.** The bundles are the runner's store bundles — `RunnerStores`, `RunnerReadStores`, the `IReadRunnerStore` /
+`IWriteRunnerStore` Protocols they satisfy, `HostStores` and `HostReadStores`, all in
+`blizzard/src/blizzard/runner/stores.py` — and the loop's `LoopContext`. `runner/store/wiring.py` assembles
+`RunnerStores` and `HostStores` from the adapters it registers, and `runner/loop_wiring.py`'s loop-context factory and
+stepper are the providers that take it. A route names each service it calls. The loop driver is
+`runner/loop/context.py`, `runner/loop/tick.py`, and `runner/loop/steps.py`; the edges are everything under
+`runner/api/` and `runner/cli/`. On the hub, every module is in scope, with no roster: each takes every service through
+the container and holds no bag. Tests are out of scope: they act as their own roots.
 
 **Detect.** A step or domain service typed by a bundle while its body reads a handful of the bundle's members.
 `tests/guards/test_layering.py` fails the unit tier on each of these, and plants a temporary tree to prove each check
 fires:
 
 - `LoopContext` named, in any form, under `blizzard/src/blizzard/` outside the loop driver and the composition roots.
-- A store-bundle name under `runner/` outside `stores.py`, `store/wiring.py`, which assembles the bundle, the loop
+- A store-bundle name under `runner/` outside `stores.py`, `store/wiring.py`, which assembles the bundles, the loop
   driver, the composition roots, `runner/api/`, and `runner/cli/`.
 - A composition root placed under `runner/loop/`, or a `runner/loop/` module importing `blizzard.runner.composition`.
 - A `ctx` parameter or `ctx:` field under `runner/`, outside the driver, roots, and edges, not typed by a `Protocol` its
