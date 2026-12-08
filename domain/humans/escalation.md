@@ -139,7 +139,8 @@ session predating that record gets a bare command rather than a guessed one.
 - **Escalate choice taken** — the hub writes the escalation, so it carries operator guidance in place of the raw
   command. Reached through a worker's own live transition, the session behind it is real and reachable through the
   ordinary takeover check; reached through a gate's resolved choice, no such session guarantee holds
-  ([./gates.md](./gates.md)). No transition is recorded, and a requeue re-runs the node.
+  ([./gates.md](./gates.md)). No transition is recorded, and a requeue re-runs the node — or, at a human-judged node,
+  opens its decision again ([./gates.md](./gates.md)).
 
 ## Whether a takeover can enter
 
@@ -153,7 +154,8 @@ the harness-owner entry condition in [takeover's Entering section](./takeover.md
 
 An escalation closes by supersession, never resolution — no resolved fact exists to write. What supersedes one:
 
-- a requeue making the chunk leasable again;
+- a requeue, which makes the chunk leasable again or, at a human-judged node, returns it to waiting on its decision
+  ([./gates.md](./gates.md));
 - the next attempt's lease minted on the chunk;
 - an operator's restart ([../work/restart.md](../work/restart.md)) handing the work back at its own fresh epoch;
 - the chunk ending, stopped or done.
