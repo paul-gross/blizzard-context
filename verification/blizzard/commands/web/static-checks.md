@@ -32,6 +32,14 @@ The `fleet-root/no-root-import` rule (`web/eslint.fleet-root.js`) refuses `'flee
 replaces no other block's options. `web/scripts/fleet-root-lint-probe.js` checks that each form is refused and an entry
 import passes, under the hub, runner, fleet, and exemplar configs, when run with Node from `web/`.
 
+The `open-unknown/no-hand-spelled-member` rule (`web/eslint.open-unknown.js`) refuses a type or object literal whose
+only members are `kind: 'unknown'` and `raw`, in either order, `as const` included
+([`../../../../architecture/frontend-structure/wire.md`](../../../../architecture/frontend-structure/wire.md)
+`bzh:frontend-domain-boundary`). It is registered under its own name the same way, and exempts specs and
+`open-vocabulary.domain.ts`, not stories. `web/scripts/open-unknown-lint-probe.js` checks the refused forms, that a
+frame with a third member, a `rawKind` arm, and the exempt files pass, and that `open-vocabulary.domain.ts` keeps the
+clock ban, under the hub, runner, fleet, and exemplar configs, when run with Node from `web/`.
+
 The HTML template `no-restricted-syntax` selector rejects native `<button>`, `<select>`, and `<input>` outside
 `fleet/src/lib/kit/` (`bzh:frontend-kit-floor`), including a control with fresh CSS classes. A genuinely distinct native
 interaction uses a reasoned, element-level ESLint suppression; `web/scripts/kit-control-lint-probe.js` checks the AST
