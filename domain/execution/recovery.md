@@ -26,8 +26,8 @@ was started, so it is relaunched once on the version just observed, and a refuse
 
 Requeue names two operations. The hub's supersedes the escalation and releases the route. A chunk requeued at a runner
 node returns to the queue for the next claimant; one requeued at a hub-executed node is taken again by the hub's flow
-driver; one requeued at a human-judged node waits on a person instead, on the terms
-[../humans/gates.md](../humans/gates.md) owns. The hub's requeue records who requeued, and may carry their note
+driver; one requeued at a human-judged node runs no step there, and whether it waits on a person is
+[../humans/gates.md](../humans/gates.md)'s. The hub's requeue records who requeued, and may carry their note
 ([../humans/asks.md#a-persons-note](../humans/asks.md#a-persons-note)). The holding runner's own — the hand-back after a
 takeover ([../humans/takeover.md](../humans/takeover.md)) — keeps route, environments, and tenure, re-attempting the
 current node in place against its existing retry budget, and carries no note. The runner refuses its own requeue of a

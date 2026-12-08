@@ -3,8 +3,8 @@
 A gate's decision is a durable multiple-choice ask written where a worker-judged node would have written its transition;
 it is the gate's parking row — the chunk parks `waiting_on_human` until a person resolves it. A runner-configured gate's
 decision opens at the step's exit and carries the step's artifacts for the deciding human; a graph gate's opens on the
-chunk's arrival at the human-judged node, before any step has run there, or again on a requeue there, so it carries
-none. Spoke of the human-entry hub, [../humans.md](../humans.md).
+chunk's arrival at the human-judged node, before any step has run there, or on a requeue there that finds none
+unconsumed, so it carries none. Spoke of the human-entry hub, [../humans.md](../humans.md).
 
 A decision's choices are exactly the node's judgement choices, owned by [../graphs/edges.md](../graphs/edges.md). A
 runner-configured gate on a node declaring `checks:` runs them at the step's exit, so the decision carries the step's

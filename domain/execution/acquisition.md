@@ -75,10 +75,11 @@ release supersedes any of them. What detach, the requeue, and the release each a
 
 Two gate waits give tenure back rather than keeping it: a transition-born cross-graph migration landing on a
 human-judged runner node, which releases the departing claim and opens the destination visit's decision in the same
-write, and a hub requeue at a human-judged node. Either way the chunk waits `waiting_on_human` with no live claim. It is
-not claimable until the decision resolves, and then takes a fresh claim; meanwhile it reserves no runner or environment,
-and the release promises no filesystem cleanup. Every other gate wait keeps the claim. Which decision the next claimant
-carries is [../humans/gates.md](../humans/gates.md)'s.
+write, and a hub requeue that leaves a human-judged node's decision waiting ([../humans/gates.md](../humans/gates.md)).
+Either way the chunk waits `waiting_on_human` with no live claim. It is not claimable until the decision resolves, and
+then takes a fresh claim; meanwhile it reserves no runner or environment, and the release promises no filesystem
+cleanup. Every other gate wait keeps the claim. Which decision the next claimant carries is
+[../humans/gates.md](../humans/gates.md)'s.
 
 Stop releases the route terminally — no next claim to fence — and a hub node landing the chunk's terminal releases it
 too.
