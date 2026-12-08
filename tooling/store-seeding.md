@@ -31,6 +31,14 @@ known-clean. When the goal is a clean env rather than one clean store, run `uv r
 instead: it resets the hub store, the fixture ledger, the fixture's origins, and the forge, applies the env shell, and
 re-joins the env's runner itself, which `reset --store hub` leaves stranded.
 
+## Seeding a whole world
+
+When the goal is a world to look at or check against, run `uv run blizzard-mock-data starter --env <env>` with the env
+up: it resets the env, then applies the starter library. When the goal is particular state, write fixture files and run
+`uv run blizzard-mock-data fixture apply <files> --env <env>`. The `blizzard-mock` repo's `fixtures/guide.md` owns both,
+with what each fixture kind holds and how a rerun reconciles. An apply naming the env's own runner leaves its local
+pause engaged; do not clear it.
+
 ## Seeding a board
 
 `scenario board` seeds a whole board in one command and writes only the hub store:
@@ -68,15 +76,6 @@ Every row seeded into a runner store is stamped with its runner, as the runner's
 `outbox_counters`, advancing it in the same transaction. Each row of a sequenced fact table (leases, env bindings and
 their releases, pause parks and their resumes, requeues) takes its `seq` from `fact_counters` the same way, without
 which the runner's own release never closes a seeded binding. A hub store's `runner_id` columns are data, never stamped.
-
-`fixture apply` is not a general whole-world seeding surface: it supports a subset of shell, runners, codebase, backlog,
-graphs, gardening, and activity chunks. It uses service APIs for configuration and graphs and direct hub-store writes
-for people, invitations, hosts, runners, chunks with their leases, questions, decisions, escalations, artifacts,
-landings, bounces and usage, the event log, and historical garden proposals; a chunk's pull requests go to the mock
-forge with their branches. An activity chunk's `runner: self` also writes the env runner's store and session files and
-leaves its local pause engaged; an event naming `self` engages the pause too. The `blizzard-mock` repo's
-`fixtures/guide.md` owns the supported fields and reconciliation behavior. `scenario board` and `scenario fleet` remain
-the one-command preset surfaces for seeded worlds.
 
 ## Seeding an env whose daemons are up
 

@@ -290,8 +290,8 @@ byte for byte, and no target is selected or initialized.
 ### `blizzard-mock:manual-fixture-apply`
 
 **Surface.** File-based shell, runners, backlog, graph, gardening and activity fixture check and apply against a real
-hub and mock forge, without a runner daemon but for step 12, whose `runner: self` needs one. This is not whole-world
-seeding. Secret values are write-only: existing names can be adopted, but their plaintext cannot be compared.
+hub and mock forge, without a runner daemon but for step 12, whose `runner: self` needs one. Secret values are
+write-only: existing names can be adopted, but their plaintext cannot be compared.
 
 **Setup.** Use the lease's private `$BLIZZARD_TMPDIR`, never a hosted hub, another env, or a host runtime. From the
 feature env's `blizzard-mock` worktree, with its dependencies and sibling `blizzard` synced, set `WINTER_SOURCE` to the
