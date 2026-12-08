@@ -3,8 +3,8 @@
 A gate's decision is a durable multiple-choice ask written where a worker-judged node would have written its transition;
 it is the gate's parking row — the chunk parks `waiting_on_human` until a person resolves it. A runner-configured gate's
 decision opens at the step's exit and carries the step's artifacts for the deciding human; a graph gate's opens on the
-chunk's arrival at the human-judged node, before any step has run there, so it carries none. Spoke of the human-entry
-hub, [../humans.md](../humans.md).
+chunk's arrival at the human-judged node, before any step has run there, or on a requeue there that finds none
+unconsumed, so it carries none. Spoke of the human-entry hub, [../humans.md](../humans.md).
 
 A decision's choices are exactly the node's judgement choices, owned by [../graphs/edges.md](../graphs/edges.md). A
 runner-configured gate on a node declaring `checks:` runs them at the step's exit, so the decision carries the step's
@@ -21,11 +21,17 @@ Each arrival at a human-judged node opens one decision for that visit's epoch, w
 operator restart landed it, including a restart back onto the same node. The arrival and decision commit together; a
 replayed arrival opens no second decision. This does not impose a graph gate on a worker-judged runner node.
 
+A hub requeue ([../execution/recovery.md](../execution/recovery.md#requeue)) of a chunk standing at a human-judged node
+opens a new decision in the same visit, since no step there is a worker's to re-run. The requeue and the decision commit
+together. A visit still holding an unconsumed decision gets no second one: a waiting one keeps waiting, and a resolved
+one is carried by the next claimant. The decision an escalation closed authorizes nothing further.
+
 A decision belongs to its node visit, not to the claim or lease that opened it. A visit's lifetime does not make the
-decision's stamp equal the arrival's: a graph gate's decision is stamped at the arrival's epoch, and a runner-configured
-gate's at its producing attempt's exit, which can be later. A visit holds at most one unconsumed decision: a fresh gate
-submission while the visit already holds one is refused and appends nothing — no decision, no artifacts. A visit found
-holding more than one refuses every exit and gate, naming them, rather than choosing between them.
+decision's stamp equal the arrival's: a graph gate's decision is stamped at the arrival's epoch, one a requeue opens at
+the chunk's latest epoch, and a runner-configured gate's at its producing attempt's exit; the last two can be later. A
+visit holds at most one unconsumed decision: a fresh gate submission while the visit already holds one is refused and
+appends nothing — no decision, no artifacts. A visit found holding more than one refuses every exit and gate, naming
+them, rather than choosing between them.
 
 A decision records whether the graph declared its gate or a named runner's configuration imposed it. A runner declares
 its gate set to the hub, which reports it and never enforces it.
