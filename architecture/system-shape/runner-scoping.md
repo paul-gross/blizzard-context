@@ -109,9 +109,9 @@ stands for — appears only in `runner/store/scoped.py`, the guard, the exempt m
 **Detect.** The host-store check in `blizzard/tests/guards/test_layering.py` fails the unit tier on a runner adapter
 naming a host-scoped table, a host adapter naming a runner-scoped one outside the admitted cross-kind write, and the
 runner-unscoped mark spelled anywhere outside its admitted modules. It also fails `runner/store/wiring.py` constructing
-a class of a `host_*` module outside `host_stores` and the functions it registers as providers, or calling
-`build_runner_audit` outside `host_stores`. The same module's planted-tree cases prove it catches each form. By eye: a
-second exempt member, or a member added for a read a bound adapter could serve.
+a class of a `host_*` module outside `host_stores` and the registered provider annotated to return that class, or
+calling `build_runner_audit` outside `host_stores`. The same module's planted-tree cases prove it catches each form. By
+eye: a second exempt member, or a member added for a read a bound adapter could serve.
 
 **Do.** The invariant checker's `runner:rows-name-registered-runner` reads every runner-scoped row through
 `HostStores.runner_audit`.
