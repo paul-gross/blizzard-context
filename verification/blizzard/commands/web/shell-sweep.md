@@ -179,9 +179,10 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   routine name. At 1280px, 390px, and 320px the header's slug, state, Edit, and Retire must be on screen, a generated
   `·` must lead the state, and neither the panel's `scrollWidth` nor the related-routines list's may exceed its
   `clientWidth`, with no page error. With the description's edit dialog open, the dialog, its text area, and Save must
-  stay on screen at the same widths with no horizontal overflow of the dialog. Gardening sits in the hub's mobile bottom tab bar, so the narrow
-  widths bind (`bzh:narrow-viewport-tier-rule`). With a project marker the header leads with the project's swatch, named
-  for the project and on screen with no header overflow at 1280px, 390px, and 320px, and none without one.
+  stay on screen at the same widths with no horizontal overflow of the dialog. Gardening sits in the hub's mobile bottom
+  tab bar, so the narrow widths bind (`bzh:narrow-viewport-tier-rule`). With a project marker the header leads with the
+  project's swatch, named for the project and on screen with no header overflow at 1280px, 390px, and 320px, and none
+  without one.
 - `cadence-panel.shell-sweep.spec.ts` covers the gardening tab's cadence panel (`FleetCadencePanel`), stood up alone
   with `canEdit` on and a chore whose routine slug and scope list are long. At 1280px and 390px the facts, the attention
   list, and each chore must genuinely stack — distinct `top`s — with its one next moment listed, no horizontal overflow
