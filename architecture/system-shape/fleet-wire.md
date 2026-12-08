@@ -74,18 +74,19 @@ field emitted as null where the release omits it can break an older client even 
 **Rule.** A hub client — the hub CLI, the runner CLI, the runner's hub proxy, the board — reads a refusal through its
 language's one problem-details reader and dispatches on `type`. It shows the operator the refusal's `detail`, or its
 `title` when there is none. It never derives a refusal from the HTTP status or from prose. A hub refusal that any client
-reads is a declared, registered problem, and so is a refusal of a runner's local API that a runner verb reads; a refusal
-of either with no `type`, or one the verb does not know, is shown in its own words. `blizzard/docs/versioning.md` owns
-the representation and the legacy fields.
+reads is a declared, registered problem, and so is a refusal of a runner's local API that a runner verb dispatches on; a
+runner verb shows any other refusal of that API in the refusal's own words. `blizzard/docs/versioning.md` owns the
+representation and the legacy fields.
 
 **Why.** A client that matches status or text breaks when the hub rewords a refusal or reuses a status for a second
 meaning, and cannot tell an unknown refusal from a known one.
 
 **Scope.** Refusals the CLI verbs, the proxy and the board read. A response outcome that is not a refusal (`202`, `410`
-on a deletion) keeps its status. A refusal whose `type` is absent comes from a hub before problem details; the reader
-falls back to the legacy `detail.code` for that case only. Exactly four retained old-hub fallbacks may let a status
-stand in for an absent `type`: the invariant-check `409` in `blizzard/src/blizzard/cli/dev.py`, the `401` login hint and
-the `403` forbidden in `blizzard/src/blizzard/hub/cli/context.py`, and the old-hub runner-add with no host ID in
+on a deletion) keeps its status. A refusal whose `type` is absent comes from a hub, or a runner host, that predates
+problem types; the reader falls back to the legacy `detail.code` for that case only. Exactly four retained old-hub
+fallbacks may let a status stand in for an absent `type`: the invariant-check `409` in
+`blizzard/src/blizzard/cli/dev.py`, the `401` login hint and the `403` forbidden in
+`blizzard/src/blizzard/hub/cli/context.py`, and the old-hub runner-add with no host ID in
 `blizzard/src/blizzard/hub/cli/runner.py`. Each keeps its reasoned `cli-refusal-body-confined` suppression;
 `blizzard/docs/versioning.md` owns their deprecation and removal. A new caller, a typed problem, or a new fallback stays
 forbidden. A route missing from an older host is not a refusal: the `404` from a host too old to serve `/api/flags`, in
@@ -123,3 +124,11 @@ model.
 **Do.** A verb gets the `(raw, value)` pair from the wrapper, prints `raw` under `--json`, and formats from `value`.
 
 **Don't.** A verb indexes `resp.json()["rows"]`, or casts the body to a `TypedDict` that mirrors a wire model.
+
+## Known debt
+
+Each is a site a rule above names as a violation, standing until a change brings it under the rule:
+
+- **`artifact get` reads a refusal's status** (`bzh:clients-read-problem-types`). `_is_not_found`
+  (`blizzard/src/blizzard/runner/cli/artifact.py`) takes a `404` status to mean the artifact is not found, and only then
+  looks for the name in the staged set.
