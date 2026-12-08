@@ -54,7 +54,8 @@ to decide the look.
 **Exception.** The kit dialog's header slot: `KitDialog` gives the heading a caller projects into it the dialog title's
 look, listed with its reason in the sweep's `DEEP_SELECTOR_EXEMPT` (`blizzard/web/scripts/deep-selector-sweep.js`).
 
-**Scope.** Component stylesheets, the kit's own included. An app's global stylesheets are outside it.
+**Scope.** Component stylesheets, the kit's own included. An app's global stylesheets are outside the rule, since
+nothing encapsulates them; the sweep reads them all the same, as a deep selector there matches nothing.
 
 **Detect.** `web:structural-gate`'s deep-selector sweep, which refuses `::ng-deep` and its spellings in a `.css` file. A
 deep selector in an inline `styles:` is a review question.
