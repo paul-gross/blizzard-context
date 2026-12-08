@@ -17,7 +17,8 @@ wire type; every other file — a domain file, form, service, model, component, 
   an unforeseen wire value is handled (`bzh:frontend-open-vocabulary`). A scalar vocabulary's domain type — a known word
   or an unknown raw one, with nothing else beside it — is `fleet/core`'s `Open<K>`, built with `openUnknown` and read
   with `openWord` (`fleet/src/lib/core/open-vocabulary.domain.ts`). A payload-bearing union, such as a transcript turn
-  or an event frame, keeps its own discriminated shape and is not folded into `Open`.
+  or an event frame, keeps its own discriminated shape and is not folded into `Open`; an arm of it that holds only an
+  unknown raw word is `fleet/core`'s `Unknown`.
 - A judgment the wire already carries, such as a chunk's `terminal` or a member's `revocable`, is translated from its
   field, never re-derived from raw values.
 - A judgment the frontend makes from what it holds is a pure function in a `*.domain.ts`, pinned by its spec.
@@ -68,12 +69,15 @@ backend-citation and client-call halves bind every hand-written `.ts` except spe
 **Detect.** `web:structural-gate` checks symbol origins, test-transport reach, backend citations, client-call placement,
 and the retired projection inventory. `DOMAIN_BOUNDARY_EXEMPT` is empty. `web:lint` refuses Angular and the query
 library in a `*.domain.ts` or `*.translate.ts` and every Angular import but `@angular/forms/signals` in a `*.form.ts`,
-proven by `web/scripts/boundary-imports-lint-probe.js`.
+proven by `web/scripts/boundary-imports-lint-probe.js`. It also refuses, outside specs and `open-vocabulary.domain.ts`,
+a type or object literal whose only members are `kind: 'unknown'` and `raw`, proven by
+`web/scripts/open-unknown-lint-probe.js`.
 [`../../verification/blizzard/commands/web/static-checks.md`](../../verification/blizzard/commands/web/static-checks.md)
 owns each check's scope, report, and self-test.
 
 Whether a translator re-derives a judgment a wire field already carries, and whether a domain function judges only what
-the frontend holds, are review questions.
+the frontend holds, are review questions, as are a bare `'unknown'` literal in a union and an `interface` declaring the
+two members.
 
 **Do.**
 
