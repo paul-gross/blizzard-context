@@ -57,7 +57,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
 - `app-nav.shell-sweep.spec.ts` covers the runner's top tab strip (`AppNav`) with its Runner and Project filters. Its
   `KitTabStrip`/`KitTab` chrome is unclamped flex, so from a wide monitor down to 320px the Board, Events, Host and
   Settings tabs stay on-screen and the filters over a host's worth of long-named, braked runners and several projects
-  never force the strip past the viewport — each filter's chips scroll inside it instead.
+  never force the strip past the viewport — each filter's chips scroll inside it instead. Each chip stays on one line at
+  its full content width, and at 390px and 320px each filter has more to scroll to.
 - `host-page.shell-sweep.spec.ts` covers the runner panel's host page (`/host`): a host of two runners — one halted with
   a long reason, one serving two long-named bindings and holding a chunk — two workspaces whose held environment names
   its runner and project, and subscriptions naming their spenders. A runner row's facts sit beside its held chunks at
@@ -127,8 +128,9 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   surface the narrow-viewport tier rule actually names. With five work items on a card, at 390px and 320px the
   `.items .item` lines must genuinely stack — distinct `top`s per line — with no horizontal overflow and no page error,
   and a multi-paragraph ask renders on its own lines without overflowing. At 390px a running worker's state must render
-  as a kit badge in `--amber`, and a chunk waiting on an ask in a tone distinct from amber. The desktop board is
-  `app-panel-layout.shell-sweep.spec.ts`'s.
+  as a kit badge in `--amber`, and a chunk waiting on an ask in a tone distinct from amber. With a chunk open at 390px
+  and 320px, the back row's button spans the screen with no padding, border or background, and keyboard focus draws a
+  1px inset `--cyan` ring. The desktop board is `app-panel-layout.shell-sweep.spec.ts`'s.
 - `chunk-page-runner-layout.shell-sweep.spec.ts` covers the runner's chunk page (the shared fleet `ChunkPage`): at 390px
   and 320px it walks all four tabs — General, Node history, Artifacts, Transcripts — each checked for no horizontal
   overflow, exercising the General tab's `@media (min-width: 720px)` collapse and a long unbroken artifact key. Only
@@ -422,7 +424,7 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   per width opens the ⋮ menu's panel — a real CDK overlay attached to `document.body`, not the header's flex row — and
   sweeps that Pause, Detach, Complete, and Delete each stay on-viewport. Both cases assert their swept selector list
   against an exact count, so the known IDs in each selector list are counted, but an unrelated added control is not
-  detected.
+  detected. At 800px and 390px the ⋮ trigger and the close button are 30px squares with a 3px radius.
 - `chunk-delivery.shell-sweep.spec.ts` mounts the board, detail dock, and General tab directly with both a PR and a
   landed repository at 1280px and 390px. All outbound anchors stay within the viewport and outside the card's select
   button, while the dock and General tab both show the explicit human-merge wait.
@@ -432,11 +434,13 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   composition stacks at every swept width. It checks horizontal bounds, the drawer's bounded height, independent column
   scroll ownership when split, and drawer-owned scrolling when stacked. After scrolling the owning pane, the final
   history entry must be fully visible inside it and the shell, with a non-zero height and a hit-testable center. A
-  failed work line stays inside its phone card and its row at 390px and 320px.
+  failed work line stays inside its phone card and its row at 390px and 320px. The full-page screen's header wraps its
+  sub-line and a long chunk id with nothing clipped at 390px and 320px, while the 1280px drawer keeps each on one line.
 - `machine-detail-header.shell-sweep.spec.ts` covers the machine detail dock's header: clicking Pause opens a
   confirmation dialog, and the identity and action clusters stay inside the header with a long chunk id and runner name
   at 390px, 320px, and a `LocalPanelLayout` desktop width. At 1024px and 390px the status label renders as a kit badge
-  in its tone's colour, with node text after it.
+  in its tone's colour, with node text after it. The ⋯ trigger and the close button are 30px squares with a 3px radius
+  at each width.
 - `chunk-artifact-structured.shell-sweep.spec.ts` covers the two structured readings of a garden asset artifact —
   `ChunkArtifactDelta` and `ChunkArtifactSurvey` — mounted through `ChunkArtifactBody` inside a height-capped flex
   column. Each must bound itself at the cap and scroll its own overflow (`.rd-body`'s `scrollHeight` exceeding its
@@ -555,3 +559,10 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
 - `mobile-titlebar.shell-sweep.spec.ts` covers the mobile titlebar under a project lens: at 430px, 390px, 360px, and
   320px a long project name stays inside the bar, the project's name keeping a visible share, with the live dot and the
   menu on screen and hit-testable.
+- `hub-setting-field.shell-sweep.spec.ts` covers a hub setting's controls at 1280px, 390px, and 320px: the text, number
+  and unit-select controls are 37px tall at `--fs-md` with `8px 12px` padding, the unit text is `--fs-md`, the select's
+  trigger button — not only its host — is at least 7rem wide and fills the host, and nothing overflows.
+- `account-view.shell-sweep.spec.ts` covers the account page's profile values at 1280px and 390px: each computes to the
+  `--text` colour, while a fact list setting no `--kit-fact-value-color` keeps `--amber`.
+- `kit-skeleton.shell-sweep.spec.ts` covers `KitSkeleton`'s shimmer: each running animation's keyframes hold only
+  `transform`, on a `::before` layer four bars wide that its bar clips.

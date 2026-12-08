@@ -122,6 +122,15 @@ classes (`KitPanel`'s `.panel`/`.p-hdr`/`.p-body`/`.lbl`, `KitAsyncState`'s `.st
 with its reason in `KIT_FLOOR_EXEMPT_SITES`, the `REAL_TIMER_EXEMPT_FILES` idiom. Its own fixture self-test,
 `assertKitFloorDetectorWorks`, runs alongside `assertRealTimerDetectorWorks` before either sweep does.
 
+The same script also runs the deep-selector sweep (`web/scripts/deep-selector-sweep.js`;
+[`../../../../architecture/frontend-structure/kit.md`](../../../../architecture/frontend-structure/kit.md)
+`bzh:frontend-own-styles`): every `.css` under `web/projects/`, the kit's included, fails on a selector holding
+`::ng-deep`, `>>>`, or `/deep/`, reported with its file and line; CSS comments and quoted strings are ignored, and an
+inline `styles:` in a `.ts` file is not read. The only exemption is the `[fleetKitDialogHeader]` slot selectors in
+`kit-dialog.css`, listed with their reason in `DEEP_SELECTOR_EXEMPT`; an entry that matches nothing fails as stale. Its
+fixture self-test, `assertDeepSelectorDetectorWorks`, must-catch an app file, a non-exempt kit file, each alias, and a
+stale entry, and must-pass a comment mention and the dialog slot; it runs before any sweep does.
+
 The same script also sweeps the kit's stories
 ([`../../../../architecture/frontend-structure/kit.md`](../../../../architecture/frontend-structure/kit.md)
 `bzh:frontend-kit-stories`): every class a kit entry (`fleet/src/entries/kit.ts` and `entries/kit/*.ts`) exports as a
