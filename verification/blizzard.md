@@ -231,8 +231,8 @@ under verification is to that claim — a probe whose steps merely pass through 
 | `blizzard-mock:manual`                                    | The winter-wired mock forge and an isolated persistent forge across restart and reset |
 | `blizzard-mock:manual-fixture-schema`                     | The offline fixture schema CLI and checked-in schema                                  |
 | `blizzard-mock:manual-fixture-apply`                      | File-based fixture check and apply against an isolated hub and forge                  |
-| `blizzard-mock:manual-seeded-board`                       | A realistic board rendered from a direct store seed                                   |
-| `blizzard-mock:manual-seeded-fleet`                       | A seeded runner panel beside a seeded board                                           |
+| `blizzard-mock:manual-seeded-board`                       | The starter world's board rendered                                                    |
+| `blizzard-mock:manual-seeded-fleet`                       | The starter world's runner panel beside its board                                     |
 
 ## Tools
 

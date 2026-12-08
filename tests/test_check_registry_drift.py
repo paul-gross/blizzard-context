@@ -843,13 +843,13 @@ class CheckE1Tests(unittest.TestCase):
         findings = self._e("its crash-tier companion is `test_kill9_sweep.py`")
         self.assertEqual([f for f in findings if f.check == "E1a"], [])
 
-    def test_fenced_scenario_command_silent(self):
-        text = "prose before\n\n```bash\nblizzard-mock-data scenario board --chunks 6\n```\n"
+    def test_fenced_spec_command_silent(self):
+        text = "prose before\n\n```bash\nuv run pytest -k spec --maxfail 1\n```\n"
         findings = self._e(text)
         self.assertEqual([f for f in findings if f.check == "E1a"], [])
 
-    def test_inline_span_scenario_command_silent(self):
-        text = "run `blizzard-mock-data scenario board --chunks 9` directly."
+    def test_inline_span_spec_command_silent(self):
+        text = "run `uv run pytest -k spec --maxfail 9` directly."
         findings = self._e(text)
         self.assertEqual([f for f in findings if f.check == "E1a"], [])
 

@@ -69,9 +69,8 @@ that state. Whether a fleet seed itself renders coherently beside the board is
 **Setup.** The shared preamble above; the panel is one app across the host's runners at
 `http://localhost:${BZ_RUNNER_WEB_PORT}/`, its pages `board`, `board/chunk/<chunk-id>`, `events`, `host`, and `settings`
 at the root, narrowed to one runner by the Runner filter (`?runner=<id>`) and to one project by the Project filter. Seed
-the runner store with `tool:mock-data`'s `scenario fleet`, after the daemons are up —
-[`../../tooling/store-seeding.md`](../../tooling/store-seeding.md) §Seeding both stores together owns the command and
-why the order matters.
+the env with `tool:mock-data`'s `starter`, after the daemons are up —
+[`../../tooling/store-seeding.md`](../../tooling/store-seeding.md) §Seeding a whole world owns the command.
 
 **Steps.**
 
