@@ -76,6 +76,13 @@ explains:
   the stale bindings without releasing the original route allocation, no duplicate lease or invocation, and invariants
   at the kill and after recovery. The `after-hub-release` case also exercises a replacement route claimed before replay,
   checking that the replacement route and its allocation survive. It is the bounded-CI representative.
+- `release.`, the throttle-release windows armed on the runner, is swept by `test_kill9_at_release_crash_point`. For
+  `release.binding-after-release`, the basic provider admits only one environment per claim, so the fixture explicitly
+  creates a second basic allocation and seeds it into the running chunk's local bindings and hub route. The kill lands
+  after the first binding's release: the test checks the other binding and its active allocation survive, with the
+  release intent incomplete. An unarmed restart releases the survivor and completes the intent while the gate remains
+  closed; reopening it lets the chunk land once. Invariants are checked at the kill, after recovery and after
+  convergence.
 - `declare-commit.`, the worker git-commit declaration's record-before-response window armed on the runner, is swept by
   `test_kill9_at_declare_commit_crash_point`: `attach.`'s sibling on the runner's out-of-band declare endpoint, standing
   up a real runner daemon alone the same way, the kill landing right after the declaration is recorded, the declaration
