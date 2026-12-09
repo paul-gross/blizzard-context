@@ -12,7 +12,9 @@ A node-scope artifact accumulates as an append-only, versioned series per node a
 - **Append, never overwrite** — re-running a node adds new entries under the new attempt, and earlier entries remain as
   history.
 - **Reads resolve to the newest entry** — a later node fetching a node-scope artifact by name gets the newest entry
-  under that name, ordered by epoch, then by when it was produced, while the shadowed history stays available.
+  under that name, while the shadowed history stays available. Newest is by epoch, then by when the entry was produced,
+  except that production time never orders one node's repeated writes of a name within one epoch: the first written
+  stands for that epoch and is the one a read serves, never a later one.
 - **A name several nodes produced resolves across all of them** — the newest entry wins whichever node wrote it, so a
   node several paths converge on reads the one name each branch publishes and gets whichever branch wrote last. Naming a
   producing node is an optional narrowing: the read then resolves to the newest entry in that node's series alone.

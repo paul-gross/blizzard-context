@@ -58,11 +58,9 @@ together.
 
 ## Claim order is not a third ranked list
 
-The `ready` queue's rank is not the order a runner is offered work in. Claim order groups the same ready chunks by their
-urgency's place in the tenant's set, most urgent first, keeping rank within a group
-([./urgency.md](./urgency.md#claim-order), [../execution/acquisition.md](../execution/acquisition.md)). It is derived on
-every read from the rank and the set's order and never stored, so no reorder writes it and `bzh:ranking-is-per-list`
-still holds: the queue is ranked once, and claim order only reads it.
+The `ready` queue's rank is not the order a runner is offered work in: that is claim order, which
+[./urgency.md](./urgency.md#claim-order) defines. Claim order writes no rank and no reorder writes it, so
+`bzh:ranking-is-per-list` still holds: the queue is ranked once, and claim order only reads it.
 
 ## See also
 

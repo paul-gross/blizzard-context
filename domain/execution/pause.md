@@ -3,7 +3,9 @@
 What an operator's pause stops, what keeps running, and what happens to the claim. Spoke of the
 [execution hub](../execution.md).
 
-Operator controls are declarative state, not commands: pausing appends a fact, and there is no directive queue.
+Operator controls are declarative state, not commands: pausing appends a fact, and there is no directive queue. The
+runner's own brake is the one lever that records nothing when it is already in force
+([Runner-level pause](#runner-level-pause)).
 
 ## Runner-level pause
 
@@ -29,6 +31,11 @@ ceiling window reaches the configured ceiling, the reason naming the ceiling, th
 and the ceiling are its only engagers — a subscription's usage limit holds the runner back without braking it
 ([./throttling.md](./throttling.md)). Either way only an operator clears the brake; the runner never lifts it on its
 own, even once the window's spend has fallen back under the ceiling.
+
+Engaging the runner's own brake while it is already engaged records nothing, whoever engages it: the standing pause
+stays as it was recorded. So an operator's pause over a brake the ceiling engaged keeps the ceiling's reason and records
+no operator pause, and a second operator pause adds nothing to the first. Clearing a brake that is not engaged records
+nothing either.
 
 ## Per-chunk pause
 
