@@ -17,9 +17,10 @@ state message) lands once.
 element; and a site that genuinely should not convert, on the kit-floor sweep's reasoned exemption list. The shared kit
 (`fleet/src/lib/kit/`) itself remains the only general exemption.
 
-**Scope.** The kit depends only on `@angular/core`, `@angular/cdk`, `@angular/aria`, `@angular/forms/signals`, and the
-token CSS (`core/design/tokens.css`) — no query, mutation, or client injection — keeping it presentational, testable by
-plain inputs, and at the bottom of the dependency graph; nothing in it may depend upward on a feature.
+**Scope.** The kit depends only on `@angular/core`, `@angular/common` for its template directives (`NgTemplateOutlet`),
+`@angular/cdk`, `@angular/aria`, `@angular/forms/signals`, and the token CSS (`core/design/tokens.css`) — no query,
+mutation, or client injection — keeping it presentational, testable by plain inputs, and at the bottom of the dependency
+graph; nothing in it may depend upward on a feature.
 
 **Detect.** A native control in an application template outside the kit is tooled by `web:lint`
 ([`../../verification/blizzard/commands/web/static-checks.md`](../../verification/blizzard/commands/web/static-checks.md)

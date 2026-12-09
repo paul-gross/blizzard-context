@@ -801,10 +801,11 @@ and before the next one's import. A `kill -9` at either leaves each runner with 
 the next start completes the import: an imported runner keeps its row, and the deprecated source still holds the token
 of one not yet imported. A token row derives no cross-fact invariant, so it owes the invariant checker no assertion.
 
-Before that import, seed step 4 hosts every identified `[[runner]]` of the file that the store does not yet host — its
-hosted row and `added` fact — in one transaction, under the `seed` door, so a `kill -9` leaves every file runner hosted
-or none, and the next start writes the same transaction again. A `[[runner]]` naming a retired runner is not hosted
-again: the seed warns of it and skips it. It is a **no-window** write.
+Before that import, `HostFileRunners.host` (`blizzard/src/blizzard/runner/host_file_runners.py`) hosts every identified
+`[[runner]]` of the file that the store does not yet host — its hosted row and `added` fact — in one transaction, under
+the `seed` door, so a `kill -9` leaves every file runner hosted or none, and the next start writes the same transaction
+again. A `[[runner]]` naming a retired runner is not hosted again: the seed warns of it and skips it. It is a
+**no-window** write.
 
 ## The add-then-write-token window
 

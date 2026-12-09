@@ -10,10 +10,11 @@ slot skeleton owned by `winter-canon:/rule-shape.md` (`canon:rule-shape`).
 
 ## A steppable loop (`bzh:steppable-loop`)
 
-**Rule.** The daemon loop's phases — the runner's REAP, PULL, FILL, ADVANCE, and the hub's coordinator loop — are
-individually callable step functions, each a pure function of (store, clock, seam clients); the tick timer is merely one
-driver of them. A runner host started with `loop = "stepped"` starts no timer, and `POST /runners/{runner_id}/api/ticks`
-and `POST /api/host/ticks` are the loop's handle from outside: each runs one pass and answers once it has finished.
+**Rule.** The daemon loop's phases — the runner's REAP, RESUME, PULL, FILL and ADVANCE, in tick order, and the hub's
+coordinator loop — are individually callable step functions, each a pure function of (store, clock, seam clients); the
+tick timer is merely one driver of them. A runner host started with `loop = "stepped"` starts no timer, and
+`POST /runners/{runner_id}/api/ticks` and `POST /api/host/ticks` are the loop's handle from outside: each runs one pass
+and answers once it has finished.
 
 **Why.** Tests drive the same step functions directly, one at a time, stopping exactly at a boundary — which is how
 boundary-order and recovery logic get cheap in-process coverage and how the sweep arms a precise crash point. A loop
@@ -22,14 +23,13 @@ welded to its timer can only be tested by waiting on wall-clock ticks and cannot
 **Detect.** Loop phases reachable only through the tick timer or a `while True`; a step that reads the clock or a seam
 from a module global rather than its parameters.
 
-**Do.** `def fill(store, clock, seams) -> None` callable standalone; the tick driver calls `reap`, `pull`, `fill`,
-`advance` in turn.
+**Do.** `def fill(store, clock, seams) -> None` callable standalone; the tick driver calls each phase's step in turn.
 
-**Don't.** A single `tick()` that inlines all four phases with no separately callable boundary — no test can stop
-between FILL and ADVANCE.
+**Don't.** A single `tick()` that inlines every phase with no separately callable boundary — no test can stop between
+FILL and ADVANCE.
 
 **See also.** [`./lanes.md`](./lanes.md) `bzh:probe-gated-pass` — what a converging pass or a pruning tick step checks
-before it rescans; a phase that reacts within a tick, as each of REAP, PULL, FILL, and ADVANCE does, is outside it.
+before it rescans; a phase that reacts within a tick, as each of the runner's does, is outside it.
 [`./clean-architecture.md`](./clean-architecture.md) `bzh:narrow-seams` — what a runner step's context is typed by.
 
 ## An injected clock (`bzh:injected-clock`)

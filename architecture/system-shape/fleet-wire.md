@@ -1,7 +1,8 @@
 # Fleet wire
 
-This spoke owns what a hub change may do to the wire a runner reaches across a version-skewed deploy; the macro-shape
-hub is [../system-shape.md](../system-shape.md). Every rule here follows the slot skeleton owned by
+This spoke owns the wire a daemon serves, from both ends: what a hub change may do to the wire a runner reaches across a
+version-skewed deploy, and how every client reads a daemon's refusal or answer. The macro-shape hub is
+[../system-shape.md](../system-shape.md). Every rule here follows the slot skeleton owned by
 `winter-canon:/rule-shape.md` (`canon:rule-shape`).
 
 ## A hub change to the runner-reached wire is additive, or acknowledged (`bzh:fleet-wire-additive`)
