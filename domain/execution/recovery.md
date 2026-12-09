@@ -16,7 +16,9 @@ delivery time, catching what the errored exit failed to produce regardless of ex
 
 An exit the harness's own provider itself reports as overloaded is neither reaped nor judged: it resumes the same
 session in place after a bounded, growing wait, spending no retry — until a bounded streak of consecutive overloads on
-the one lease is reached, at which point it falls through to an ordinary judged exit.
+the one lease is reached, at which point it falls through to an ordinary judged exit. Unpausing the chunk ends the wait:
+a per-chunk pause that lands during it parks the session, and lifting that pause resumes the session at once, however
+much of the wait remained ([./pause.md](./pause.md#per-chunk-pause)).
 
 A launch the harness refuses because its version changed since the runner advertised it is not left for reap: nothing
 was started, so it is relaunched once on the version just observed, and a refused relaunch escalates the chunk

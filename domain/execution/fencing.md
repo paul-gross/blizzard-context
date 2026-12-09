@@ -19,12 +19,12 @@ state-advancing write is checked against.
 
 ## The stale-attempt rule (`bzh:epoch-fencing`)
 
-Every state-advancing write for a chunk (transition, decision, artifacts) carries an epoch; a write below the chunk's
-newest epoch is rejected, never recorded; a write a runner submits is rejected too unless its attempt owns that epoch —
-with [one exception](#carrying-a-restarted-gates-decision); and a terminal fact (stopped, delivered) rejects every later
-state-advancing write regardless of epoch. Each epoch has one owner — the hub for an epoch it mints itself, a runner for
-an epoch its claim reserved or its lease took — the first one recorded, and that owner keeps it for good. The epoch is
-ordinarily the producing lease's, but the fence belongs to the chunk, not any lease — an operator restart
+Every state-advancing write for a chunk (transition, decision, artifacts, migration) carries an epoch; a write below the
+chunk's newest epoch is rejected, never recorded; a write a runner submits is rejected too unless its attempt owns that
+epoch — with [one exception](#carrying-a-restarted-gates-decision); and a terminal fact (stopped, delivered) rejects
+every later state-advancing write regardless of epoch. Each epoch has one owner — the hub for an epoch it mints itself,
+a runner for an epoch its claim reserved or its lease took — the first one recorded, and that owner keeps it for good.
+The epoch is ordinarily the producing lease's, but the fence belongs to the chunk, not any lease — an operator restart
 ([../work/restart.md](../work/restart.md)) mints a hub-owned epoch with no attempt or lease behind it, and a claim
 reserves the next epoch for its claimant before that claimant mints any lease, each a fencing write setting the new
 floor the instant it lands, so the displaced attempt cannot still advance.
@@ -44,8 +44,10 @@ How an epoch is minted, owned, and read:
 - Only the runner holding the chunk's live route takes a fresh epoch — one above the newest, still unowned; any other
   mint lands only on an epoch its own runner already owns. The route here only refuses, never admits.
 - A transition is never accepted because its submitter still holds the route — route tenure is not attempt fencing.
-- A runner's write is refused, never recorded, when its attempt does not own the write's epoch — a hub-owned epoch, or
-  one another runner owns — save [a restarted gate's decision](#carrying-a-restarted-gates-decision).
+- A runner's state-advancing write — a transition, a decision, the artifacts either carries, or a migration — is
+  refused, never recorded, when its attempt does not own the write's epoch — a hub-owned epoch, or one another runner
+  owns — save [a restarted gate's decision](#carrying-a-restarted-gates-decision). A release is not one: it is judged
+  without ownership ([Route authorization](#route-authorization)).
 - An attempt owns a runner-owned epoch when the runners match, and the lease is compared only when the write names one
   and the epoch was taken under one: a write naming a lease other than the one the epoch was taken under is refused,
   while a write naming no lease, or one at an epoch taken under no named lease, is judged on its runner alone.
