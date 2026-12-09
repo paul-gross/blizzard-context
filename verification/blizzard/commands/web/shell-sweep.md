@@ -397,10 +397,10 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   assertion uses 1440px at both widths, so it does not directly establish the narrow viewport bound.
 - `step-drawer-view.shell-sweep.spec.ts` mounts `StepDrawerView` with plain inputs and a step whose executor the build's
   generated vocabulary does not list (`bzh:frontend-open-vocabulary`), at 1280px and 1024px: the `executor <raw>` label
-  renders inside the Transcript section head, the transcript viewer still mounts, and neither the head nor the drawer
-  overflows horizontally (`bzh:visual-change-needs-a-render`). The drawer docks under the desktop `BoardPage` alone —
-  the mobile shell routes `/board` to the glance board — so no phone width reaches it. Proven able to fail by dropping
-  the unlisted-executor branch from `step-drawer-view.html`.
+  renders inside the Transcript section head, no transcript viewer mounts, and neither the head nor the drawer overflows
+  horizontally (`bzh:visual-change-needs-a-render`). The drawer docks under the desktop `BoardPage` alone — the mobile
+  shell routes `/board` to the glance board — so no phone width reaches it. Proven able to fail by dropping the
+  unlisted-executor branch from `step-drawer-view.html`.
 - `gardening-page.shell-sweep.spec.ts` covers a project's garden page: a bare `/p/{project}/gardening` lands on the
   Proposals tab; the gardening strip wears the kit's sub-strip — 30px tall on desktop, on `--panel-deep`, its active tab
   cyan on `--overlay-30` with a `--cyan-dim` underline — beneath the app's own strip; the Proposals count turns
