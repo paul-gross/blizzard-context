@@ -50,8 +50,8 @@ stable-id scheme:
   [standards/persistence.md](./standards/persistence.md) owns what to point at instead.
 - Read `winter-canon:/principles.md` before authoring or editing any file here, and follow every principle it states —
   the canon owns that list, so this is a read-trigger rather than a copy to re-sync.
-- A new rule or routing change is a harness change: run the cold-spawn eval it is owed before pushing
-  (`winter-canon:/evaluating-harness-changes.md`).
+- A new rule or routing change is a harness change: run what [Pre-release expectations](#pre-release-expectations) says
+  it owes before pushing.
 
 ## Pre-release expectations
 
@@ -62,10 +62,13 @@ pass criteria; what belongs here is only *which* a change owes:
 - `blizzard-context:markdown-format`, `blizzard-context:markdown-lint`, and `blizzard-context:markdown-prose-lint` —
   every change: the mechanical style gates every markdown file here is held to.
 - `blizzard-context:reference-lint` and `blizzard-context:reference-lint-tests` — every change.
+- `blizzard-context:lint-script-tests` — every change, as CI already runs it.
+- `blizzard-context:ci-workflows` — a change to a workflow file.
 - A change to a standard an exemplar instantiates owes its companion change to `blizzard/exemplars/`
   (`bzh:exemplar-conformance`), proven there by blizzard's own gates.
 - `blizzard-context:manual-reference-check` — every change: the by-hand pass covering what no tool here runs.
-- `blizzard-context:manual-cold-eval` — a rule addition, a trigger broadening, or a routing change (`canon:cold-eval`).
+- `blizzard-context:manual-cold-eval` — a rule addition, a trigger broadening, or a routing change (`canon:cold-eval`);
+  a copyedit that changes no claim owes none.
 
 ## Delivery
 

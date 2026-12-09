@@ -54,9 +54,9 @@ and [`verifiability.md`](./verifiability.md) for how a change *here* is verified
 Convention repos rot quietly — a rule drifts from the code it governs and nothing fails. So this one ships gates of its
 own, run before every push; [`verifiability.md`](./verifiability.md) owns what each one checks and how it runs.
 
-Beyond the mechanical passes, a rule addition or a routing change owes a **cold-spawn eval** — put the change in front
-of a fresh agent context and see whether it actually routes there. `winter-canon:/evaluating-harness-changes.md` owns
-that procedure.
+Beyond the mechanical passes, some changes owe a **cold-spawn eval** — put the change in front of a fresh agent context
+and see whether it actually routes there. [CONTRIBUTING.md](./CONTRIBUTING.md) §Pre-release expectations owns which
+changes; `winter-canon:/evaluating-harness-changes.md` owns the procedure.
 
 ## Building your own
 
