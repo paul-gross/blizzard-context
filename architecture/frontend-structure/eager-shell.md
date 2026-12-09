@@ -23,10 +23,11 @@ menu and the mobile titlebar, with the CDK menu stack behind them — is `@defer
 - **The runner.** Its `shell/` folder (the same parts) and the `core/` modules they reach (the host, lease, and status
   reads, the session and its recovery, the live stream, and the panel reads) import through `fleet/shell` for what both
   apps read and through `fleet/runner-shell` (`projects/fleet/src/runner-shell-api.ts`) for what only the runner does —
-  the runner API and client and its live-stream vocabulary. Both apps' live services read the live plane `fleet` keeps
-  through `fleet/shell`; `bzh:frontend-disjoint-diffs` ([`./disjoint-diffs.md`](./disjoint-diffs.md)) owns what that
-  plane holds. The runner's exports sit in a second file because esbuild keeps every module a re-export names, so the
-  same exports in `shell-api.ts` would grow the hub's initial chunk.
+  the runner API and client and its live-stream vocabulary. Both apps' live services read what `fleet` keeps of the live
+  plane through `fleet/shell`, except the runner stream's vocabulary and translator, which come through
+  `fleet/runner-shell`; `bzh:frontend-disjoint-diffs` ([`./disjoint-diffs.md`](./disjoint-diffs.md)) owns what `fleet`
+  keeps. The runner's exports sit in a second file because esbuild keeps every module a re-export names, so the same
+  exports in `shell-api.ts` would grow the hub's initial chunk.
 
 **Why.** esbuild keeps every decorated module a barrel on the eager path names, whether or not the shell reads its
 export, so one weight-class entry in the app root ships all of that entry's members before the board renders.

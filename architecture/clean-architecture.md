@@ -304,9 +304,10 @@ The runner host:
 - `runner/edge_wiring.py` is the edge registrar, a permanent composition root: it registers the edge providers through
   the one function each of the production and stand-in host graphs calls. It admits a provider whose signature names an
   edge input — a type of a top-level `runner/` module, as `BuiltRunner`, `RunnerConfig`, `HostConfig` and the
-  `RunnerCompose` options are, or of `runner/api/` — or two areas' types, and one that takes no parameter, as a provider
-  opening a thread pool does. Admission does not claim a provider for the registrar: an area's wiring registers its own
-  service over another area's port, as `runner/hosting/wiring.py` does `hub_noticed_retirement` over the hub area's, and
+  `RunnerCompose` options are, or of `runner/api/` — or two areas' types; one that takes no parameter, as a provider
+  opening a thread pool does; and one narrowing an input every app graph is handed, as `app_controlled_clock` narrows
+  the clock. Admission does not claim a provider for the registrar: an area's wiring registers its own service over
+  another area's port, as `runner/hosting/wiring.py` does `hub_noticed_retirement` over the hub area's, and
   `runner/wiring.py` reads `HostConfig` for the host infrastructure. An edge provider is defined in
   `runner/composition.py`, with two exceptions: one that builds or takes a type `runner/loop_wiring.py` defines is
   defined there, and the registrar defines three itself — the host's runner reconcile and pass stepper
