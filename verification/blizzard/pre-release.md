@@ -100,9 +100,8 @@ wrote.
 **Why.** `npm run lint` and `npm run test` type-check and unit-test different surfaces and neither exercises codegen, so
 substituting them for a red drift step reports coverage the gate never ran and leaves the drift unguarded.
 
-**Do.** `web:client-drift` and the OpenAPI half of `blizzard:gate` diff the working tree against the index rather than
-against `HEAD`, so `git add` the regenerated `openapi/` and `web/` output before running the gate — an unstaged
-regeneration is what fails, not an uncommitted one.
+**Do.** `git add` the regenerated `openapi/` and `web/` output before running the gate; the drift mechanism is owned by
+[`web:client-drift`](./commands/web/static-checks.md#webclient-drift).
 
 **Don't.** Answer a red `web:client-drift` with `npm run lint && npm run test` passing — the regenerated client is still
 unstaged, and the drift ships behind two greens that never looked at it.

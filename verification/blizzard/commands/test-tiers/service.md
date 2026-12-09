@@ -22,8 +22,7 @@ The daemon-HTTP half runs `npx playwright test` (`mise run playwright`), selecti
 `service-hub-<profile>` per profile subfolder; `runner/` as `service-runner`, a real runner host on the test's own mock
 hub with no setup; and `fleet/` as `service-fleet`, a real runner host enrolled in a tenant of the test's own on the
 shared real hub, with a `service-fleet-<profile>` for each subfolder named after a hub profile. One `service-*`
-selection reaches all of them; its authoring rules are [service-tests.md](../../service-tests.md). The existing Python
-half runs `BLIZZARD_SERVICE=1 uv run pytest -n auto tests/service/` (`mise run service-test`) and keeps only the cases
+selection reaches all of them; its authoring rules are [service-tests.md](../../service-tests.md). The Python half runs `BLIZZARD_SERVICE=1 uv run pytest -n auto tests/service/` (`mise run service-test`) and keeps only the cases
 whose subject is Python itself, in four kinds: store-file subjects (host graduation, host ingest), wire parity and the
 mock contract (wire parity, parity guard, host token, runner bindings, mock chunk findings, transcript segments, mock
 data seeding), external-tool bindings (OpenCode compatibility, harness health, credential renewal, runner self-test),
@@ -390,7 +389,7 @@ creates the feature branch on the provider's detached worktree. The unit-tier te
 `tests/unit/runner/loop/test_loop.py::test_advance_harvests_git_commits_from_every_bound_environment` pins that the
 harvest spans every bound environment — the loss a `bindings[0]` read makes silent.
 `tests/service/runner/runner.spec.ts::test_graph_scoped_artifact_reads_from_the_runners_own_pin_with_the_hub_unreachable`
-is the first service-tier exercise of a lease-token-authorized worker-lane read route: a `--scope graph` read resolves
+proves a lease-token-authorized worker-lane read route: a `--scope graph` read resolves
 from the runner's own mint-time mirror with the mock hub down while the same lease's node-scope read still 503s (the
 worker's call takes the spawn credential the mock harness recorded — `mock-claude-code` records the `BLIZZARD_*` lease
 token, lease id and runner URL its runner exported — not a minted one). A seeded chunk driven to `stopped` over
@@ -517,7 +516,7 @@ a chunk through the real fleet, then reads `GET /runners/{runner_id}/api/leases`
 `tool_output` populated, the `Bash` turn's output cross-checked against the real commit sha off the bare origin,
 unsatisfiable by a fixture.
 `tests/service/runner/runner.spec.ts::test_a_closed_leases_transcript_resolves_to_the_hub_through_the_runner_api` walks
-the route's three provenance homes against a real `build_hosted_app` daemon: `"local"` while the lease is open,
+the route's three provenance homes against a real `build_hosted_app_over_process` daemon: `"local"` while the lease is open,
 `"archived"` once the mock hub holds its segments — still `"archived"` after the local file is deleted mid-run — and
 `hub_unreachable: true` once the mock-hub subprocess is gone. That closed-lease walk is the only real-counterpart drive
 of the runner's outbound fleet-plane read; the unit tier binds a stubbed transport, and

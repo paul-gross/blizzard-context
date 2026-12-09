@@ -205,15 +205,15 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   keeps the value's line breaks, with no page error. It also mounts the actual urgency list and detail at 390px and
   320px: marked and unmarked rows retain their marks or labels, active and retired details and the list show their CLI
   guidance without write controls, and long names and commands do not cause horizontal overflow.
-- `project-link-panel.shell-sweep.spec.ts` checks project link names, details, branch overrides, badges, and actions at
-  390px and 1280px, including wrapping and overflow of long values.
+- `project-link-panel.shell-sweep.spec.ts` covers the Setup project link panel (`ProjectLinkPanel`), mounted with a long
+  repository name, detail and branch override, at 390px and 1280px: link names, details, branch overrides, badges, and
+  actions stay readable and bounded, link text wraps without horizontal overflow and keeps a readable width, the panel
+  stacks on the phone and shares a row with actions on desktop, a long override wraps while its badge stays readable
+  and within the row, and the panel never scrolls sideways.
 - `setup-shell.shell-sweep.spec.ts` covers Setup → Projects: the Setup shell's strip is the shorter, cyan-active sub
   strip with its counts in `--snow` — Changes counted by the change log's `total` — and the projects list and the opened
   project sit in two panels with a 6px gap. On All at 1280px the first project opens beside the list; at 390px the page
   stays on the list in its own panel.
-- `project-link-panel.shell-sweep.spec.ts` mounts `ProjectLinkPanel` at 390px and 1280px: link text stays readable
-  without horizontal overflow, stacks on the phone and shares a row with actions on desktop, and a long branch override
-  wraps while its badge remains readable and within the row.
 - `members-list.shell-sweep.spec.ts` covers the members page's card list (`MembersList`), mounted directly with a member
   whose name and email are one long unbroken string. At 1280px, 768px, 390px, 360px, and 320px neither the page nor the
   list scrolls sideways, the list stays inside the viewport, and each card's role select and revoke button stay on
@@ -255,7 +255,7 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   of 1.5px. The spec also requires a wrapped meta line, at least two boxes sized by their name row rather than their
   meta row, and a targeted resume rendered as `resume:<node>`. Proven able to fail by changing `.node-meta`'s font size
   in `graph-diagram-node-shape.css` without changing the measurer.
-- `kit-dialog.shell-sweep.spec.ts` covers `KitDialog`, the workspace's first modal shell: the scrim genuinely covers the
+- `kit-dialog.shell-sweep.spec.ts` covers `KitDialog`, the workspace's modal shell: the scrim genuinely covers the
   full viewport (`getBoundingClientRect` against `window.inner*`, not merely the panel's own box), the panel centres
   itself (near-equal left/right gaps) and its own `.p-body` scrolls a tall projection while the page behind it does not
   (`scrollTop` becomes positive on the body, stays `0` on `document.scrollingElement`), and
@@ -279,9 +279,10 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   real `Tab` walks the native controls in source order, Save on an invalid form sends nothing and focuses the first
   field in error, choosing the default makes `Tab` skip the disabled number input, and a long field error and form-line
   error wrap within the form at 390px and 320px with the action row fully visible.
-- `kit-accordion-section.shell-sweep.spec.ts` covers `KitAccordionSection`'s keyboard model: real `Tab` reaches the
-  headers, the arrow keys, `Home`, and `End` move between them, `Enter` and `Space` toggle a header with its panel
-  following, and a disabled header is reached but stays shut.
+- `kit-accordion-section.shell-sweep.spec.ts` covers `KitAccordionSection`'s keyboard model in real
+  Chromium: `Tab` reaches the headers, the arrow keys, `Home`, and `End` move between them, `Enter` and `Space` toggle a
+  header with the panel's computed display following, a soft-disabled header is reached but stays shut, and each
+  trigger is paired with its panel.
 - `kit-swatch.shell-sweep.spec.ts` covers `KitSwatch` across the whole project-color palette, read from the generated
   `ProjectColor` const: every name's swatch resolves a non-empty computed background, no two names resolve the same one,
   and each holds at least 3:1 contrast against `--surface-resting` and `--surface-selected`. It is the guard against
@@ -379,8 +380,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   not in list, and kept; Tab away after an edit that matched nothing restores the current value's text.
 - `board-column.shell-sweep.spec.ts` covers `BoardColumn`'s decorative reorder grip: READY and BACKLOG each render a
   token-coloured two-wide, six-row dot grid when reordering is armed, while a permission-withheld READY lane and the
-  non-ranked RUNNING lane render neither the grip nor a drag wrapper. The card wrapper remains the whole-card drag
-  target; the grip introduces no drag handle.
+  non-ranked RUNNING lane render neither the grip nor a drag wrapper. The card wrapper is the whole-card drag target;
+  the grip is no drag handle.
 - `board-list.shell-sweep.spec.ts` covers `BoardList`'s full-width rows with reordering armed: one live, two READY, one
   BACKLOG and one DONE row, at a wide centre column and at the narrowest the desktop board renders (a 768px viewport
   less the rail and gutters; below it the hub serves the mobile glance board). Every row and its measured cells
@@ -533,9 +534,6 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   keyboard model of a `KitTabGroup` holding a strip and its panels in real Chromium: Tab from a prior focusable lands on
   the selected tab and the next Tab leaves the strip, Left/Right/Home/End move focus and selection with `activeChange`
   following, and only the matching panel is visible with its content instantiated.
-- `kit-accordion-section.shell-sweep.spec.ts` covers the kit accordion group's keyboard model in real Chromium: Tab
-  reaches a header, Up/Down/Home/End move between headers, Enter and Space toggle with the panel's computed display
-  following, a soft-disabled header is reached but stays shut, and each trigger is paired with its panel.
 - `tenant-picker.shell-sweep.spec.ts` covers the hub's tenant picker (`TenantPicker`), mounted with a short, a long, and
   a one-letter tenant name: at 1280px, 390px, and 320px every option must share one width and left edge — rather than
   each its own (the widest name is not measured) — with every option's right edge inside the viewport and no horizontal
@@ -547,14 +545,10 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   stays inside the viewport, the badge text renders with a width and stays on screen, and the long-name row's project
   swatch sits beside its light. A wired project's light paints the `--green` token and a wanting project's the `--red`
   one.
-- `project-link-panel.shell-sweep.spec.ts` covers the Setup project link panel, mounted with a long repository name,
-  detail and branch override: at 390px and 1280px the override name and its badge stay readable inside the row.
 - `project-detail.shell-sweep.spec.ts` covers the Setup project detail page at 1280px and 390px: the empty pick prompt,
   no queue or empty revisions while their reads are in flight, the empty-revisions state once read, and no sideways
   scroll. It also checks the header swatch beside the name at both widths and, on desktop, the color picker dialog's
   palette chips horizontally bounded inside the dialog.
-- `project-link-panel.shell-sweep.spec.ts` covers the Setup project link panel at 1280px and 390px: a long override and
-  its badge stay readable and bounded, link content keeps a readable width, and the panel never scrolls sideways.
 - `side-nav.shell-sweep.spec.ts` covers the hub's desktop sidebar: expanded and collapsed it takes its declared widths,
   its brand block ends level with the header bar, the collapsed rail's label flyout shows beside a focused item and
   inside the viewport, and a switcher's panel opens beside the rail rather than over it.

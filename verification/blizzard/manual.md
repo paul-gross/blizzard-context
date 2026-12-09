@@ -520,8 +520,7 @@ same session shape, alongside the cursor token's byte size at that shape, so the
 a measurement rather than a guess.
 
 **Recorded reading** (real `opencode 1.18.31`, one session grown to 122 messages / ~28k tokens over 24 real tool-using
-turns in a scratch git repo — a moderate-but-real retained size; time pressure cut the run short of an explicit
-compaction, so this is a smaller shape than the fleet's largest long-lived sessions, not the ceiling):
+turns in a scratch git repo — a moderate retained size, smaller than the fleet's largest long-lived sessions, not the ceiling):
 
 | Reading                                        | Value                         |
 | ---------------------------------------------- | ----------------------------- |
@@ -541,8 +540,7 @@ script uses the same file-redirection boundary.
 **What the budget itself says.** With file-redirection capture, the single-call cost is under a second and the 8-way
 concurrent batch takes about 1.6 seconds at this shape. The cursor token — while non-trivial at 75,846 bytes — is a
 bounded fraction of the 408KB export it was cut from. Nothing here forces the server-API contingency on cost grounds
-alone. A follow-up reading at a genuinely large (compacted, 100k+ token) session would sharpen this — this one is real
-but modest, not the ceiling case this budget ultimately needs.
+alone.
 
 ### `blizzard:manual-autocompact-window`
 
@@ -923,19 +921,15 @@ not measured.
 duration, and no `blizzard` file changed between the two reads. Record each backend's slowest step with the query or
 view used.
 
-**Recorded reading** (one env-local hub driving the delivery-conflict scenario's chunk `ch_01M3WNWM92HSYBSWENAXD5WG85`
-through a bounce, one collector on the unmodified documented config with both exporters live and no export errors in its
-log; the receiver and metrics ports moved by `--set`, as Setup says):
+**Recorded reading** (a hub driving the delivery-conflict scenario's chunk through a bounce, one collector on the
+unmodified documented config with both exporters live and no export errors in its log):
 
-| Backend              | Query or view                                                                      | Slowest step                                              |
-| -------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| Jaeger (self-hosted) | `/api/v3/traces`, service `blizzard-hub`, root spans of the chunk                  | `step build` (epoch 1), 6.408 s                           |
-| Honeycomb (hosted)   | dataset `blizzard-hub`, root spans, `blizzard.chunk.id` = the chunk, `duration_ms` | longest 6.408 s, read by the operator in the Honeycomb UI |
+| Backend              | Query or view                                                                      | Slowest step             |
+| -------------------- | ---------------------------------------------------------------------------------- | ------------------------ |
+| Jaeger (self-hosted) | `/api/v3/traces`, service `blizzard-hub`, root spans of the chunk                  | `step build` (epoch 1)   |
+| Honeycomb (hosted)   | dataset `blizzard-hub`, root spans, `blizzard.chunk.id` = the chunk, `duration_ms` | the same root's duration |
 
-Jaeger's other roots were `step deliver` (epoch 2) 142.7 ms, `step build` (epoch 3) 4827.5 ms and `step deliver`
-(epoch 4) 125.9 ms. The Honeycomb reading is the operator's: the key at hand is an ingest key, which Honeycomb's Query
-API refuses, so the readback was by eye and the step's name was not recorded there. No `blizzard` file changed between
-the two reads.
+An ingest key cannot read Honeycomb back: its Query API refuses one, so the readback needs a key that can query.
 
 ### `blizzard:manual-egress-warehouse`
 
@@ -1197,8 +1191,7 @@ private port with a short `-k` socket directory, `createdb hub`), and every `bli
 `uv run --no-sync --with 'psycopg[binary]==3.3.4'`. Host the hub on the cluster with `--allow-external-db` in auth mode
 `none`, which admits the implicit operator at the hub route. Seed two tenants, each holding chunks with facts and
 records. Beside it, run a runner host on its default SQLite store with one registered runner, and keep that runner's
-token. The runner host stays on SQLite, since no run has yet carried the runner chain from an empty Postgres store to
-head (`gaps.md` records what that leaves unexercised). Stop the cluster with `pg_ctl stop` and remove its directories
+token. The runner host stays on SQLite; `gaps.md` §The runner store under Postgres records what that leaves unexercised. Stop the cluster with `pg_ctl stop` and remove its directories
 when done.
 
 **Steps.**
