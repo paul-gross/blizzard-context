@@ -77,9 +77,10 @@ verb set itself:
   `credential_unavailable`. The deprecated `secret_name` or `secret` field, given alone, resolves to the `github.token`
   credential reading that secret on the record's forge, created — slugged by the secret's name — when none acts as that
   authority; the write answers with a `Deprecation` header and a `warnings` entry and records a `config-old-field-used`
-  event. Given beside a `credential` it disagrees with, the write is refused `credential_conflict`. A work source names
-  only a binding its provider lists in `PROVIDER_BINDINGS` (`blizzard/src/blizzard/hub/domain/config/work_sources.py`),
-  any other refused `credential_binding_unsupported`.
+  event — on every door, a version-2 document's apply included, whose dry run answers but records nothing. Given beside
+  a `credential` it disagrees with, the write is refused `credential_conflict`. A work source names only a binding its
+  provider lists in `PROVIDER_BINDINGS` (`blizzard/src/blizzard/hub/domain/config/work_sources.py`), any other refused
+  `credential_binding_unsupported`.
 - **A record a project owns** — a scope, a routine, or a kind added beside them — is created in the project the call
   names — `--project` on the CLI, by id or slug — and a call naming none falls back or is refused as
   [../../domain/projects.md](../../domain/projects.md) §A call that needs a project states, the refusal
