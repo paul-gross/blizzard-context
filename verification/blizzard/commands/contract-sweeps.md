@@ -170,7 +170,8 @@ out at the pull request's same-named branch if it has one, else `master`. An unr
 rather than skipping silently. When one change spans two of these repositories, any run that reads one half beside the
 other repository's `master` can be red until both halves are there: every pull request in either repository with no
 same-named sibling branch, and the push-to-`master` run of the half merged first (in `blizzard` that also holds back
-`push.yml`'s `dev-image`). Re-run it once the second half lands.
+`push.yml`'s `dev-image`). Once the second half lands, update each stuck pull request's branch (merge or rebase onto
+`master`): a re-run keeps the original merge SHA, so it still reads the second-half repository's old `master`.
 
 Refresh a `new`/`stale` finding with `measure --write-sites`, which rewrites `sites[]` to the observed tree — never by
 hand — plus a `reason` on any new non-owner site. `measure --write-sites` refuses a partial scan (a file skipped as

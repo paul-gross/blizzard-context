@@ -10,7 +10,7 @@ Read [`../../blizzard.md`](../../blizzard.md) first for the short command and th
 ### blizzard:mutation
 
 `mise run mutation <scope> [--budget SECONDS] [--since REV] [--function PATH::[CLASS.]NAME]... [--fresh]` runs mutation
-testing (mutmut) over one [garden scope](../../../garden/architecture.md) of `src/blizzard`: `hub-daemon`,
+testing (mutmut) over one [garden scope](../../../garden/mutation-testing.md#scope) of `src/blizzard`: `hub-daemon`,
 `runner-daemon`, `shared-spine`, or `cli-surface`. `scripts/mutation.py`'s scope table is the one home for each slug's
 mutate globs and test selection — paths are not restated here. An unknown slug exits non-zero and lists the valid ones
 before any mutant tree is touched. The task runs in its own project environment (`.mutation-env`,

@@ -21,4 +21,4 @@ Each spoke owns one contract a spec author meets; descend to the one the questio
 | [`./service-tests/surfaces.md`](./service-tests/surfaces.md) | Building or reading state, and whether a store, a host directory, or a cold `init` may be touched, and when, or which credential a call made as a worker carries            |
 | [`./service-tests/profiles.md`](./service-tests/profiles.md) | A spec needs a hub or host configured differently — a setting, an environment variable, a harness, a bundle or stub, or a subscription sample                               |
 
-Grow this rulebook when a port settles a practice a capable service-test author would not discover independently.
+Grow this rulebook when a spec settles a practice a capable service-test author would not discover independently.

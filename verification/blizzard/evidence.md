@@ -108,7 +108,8 @@ change never opens.
 **Detect.** A plan whose inventory lists files and no claim, or a change to a default, a name, or a behavior whose plan
 carries no grep for the phrasing it retires.
 
-**Do.** Sweep the app side, then the harness side, whose path resolves via the workspace's `# Winter Extensions` block:
+**Do.** Sweep the app side, then the harness side, whose path resolves through `AGENTS.winter.md`'s
+`# Path notation resolution` list:
 
 ```bash
 grep -rn '<falsified phrasing>' src/ docs/ openapi/ web/
