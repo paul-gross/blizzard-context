@@ -931,6 +931,26 @@ class StubInterpreterTests(unittest.TestCase):
         nodes = drift._collect(interpreter, self.blizzard, "component")
         self.assertEqual(nodes, ["tests/test_b.py::test_y"])
 
+    def test_exemplar_only_node_is_collected_and_its_citation_resolves(self):
+        stub = self.blizzard / ".venv" / "bin" / "python"
+        stub.write_text(
+            "#!/usr/bin/env python3\n"
+            "import sys\n"
+            "if 'exemplars/python/tests/' in sys.argv:\n"
+            "    print('exemplars/python/tests/test_pattern.py::test_shape')\n"
+        )
+        (self.blizzard / "tests").mkdir()
+        _write(self.blizzard / "exemplars" / "python" / "tests" / "test_pattern.py", "def test_shape(): pass\n")
+        interpreter = drift._resolve_interpreter(self.blizzard)
+        nodes = drift._collect(interpreter, self.blizzard, "unit")
+        self.assertEqual(nodes, ["exemplars/python/tests/test_pattern.py::test_shape"])
+        findings = drift.check_A(
+            [("verification/x.md", "`exemplars/python/tests/test_pattern.py::test_shape`")],
+            {"blizzard": self.blizzard, "blizzard-mock": self.blizzard},
+            {"unit": nodes},
+        )
+        self.assertEqual(findings, [])
+
     def test_no_interpreter_resolves_to_none(self):
         empty = Path(self.tmp.name) / "no-venv-here"
         empty.mkdir()

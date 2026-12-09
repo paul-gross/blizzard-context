@@ -60,11 +60,12 @@ them: that weaker mode is the one the CI runner is in, having no workspace, and 
 contract, one seeded violation per check, and needs nothing installed.
 
 `blizzard-context:ci-workflows` is this repo's own workflow-lint method: `actionlint`, run from the repo root, scans
-`.github/workflows/` by default. It is local-only — run it by hand whenever a workflow file changes; it is not wired
-into `gate.yml` itself, so its pin lives only in the Commands table row above, not in any workflow file. This repo
-carries no `mise.toml`: it installs into a workspace as `.winter/ext/context/`, where a mise config would trip the
-workspace's per-worktree trust prompts, so `dprint`, `rumdl`, and `vale` — the tools `gate.yml` actually runs — are each
-installed and pinned inline in the workflow (`mise x <tool>@<version> --`) rather than declared as `[tools]`.
+`.github/workflows/` by default. It is local-only — [CONTRIBUTING.md](./CONTRIBUTING.md) §Pre-release expectations owns
+when it is owed; it is not wired into `gate.yml` itself, so its pin lives only in the Commands table row above, not in
+any workflow file. This repo carries no `mise.toml`: it installs into a workspace as `.winter/ext/context/`, where a
+mise config would trip the workspace's per-worktree trust prompts, so `dprint`, `rumdl`, and `vale` — the tools
+`gate.yml` actually runs — are each installed and pinned inline in the workflow (`mise x <tool>@<version> --`) rather
+than declared as `[tools]`.
 
 **Required checks on `master`.** The `pr.yml`/`push.yml` checks below are the set an operator applies and verifies via
 `blizzard:manual-branch-protection`. This repo's `pr.yml` has no `hotfix/` lane: every check is cheap, so a `hotfix/`
@@ -115,8 +116,8 @@ swept only when blizzard-context itself changes.
 
 ### `blizzard-context:manual-cold-eval`
 
-The cold-spawn behavioral eval `canon:cold-eval` owes for a rule addition, a trigger broadening, or a routing change. A
-copyedit that changes no claim owes no cold eval.
+The cold-spawn behavioral eval `canon:cold-eval` describes; [CONTRIBUTING.md](./CONTRIBUTING.md) §Pre-release
+expectations owns which changes owe it.
 
 Set the eval up by giving a fresh subagent only the cue and the production discovery chain. It declares each behavioral
 expectation as a scenario, spawns, and records `reached` and `behaved` per scenario; it passes when every expectation is
