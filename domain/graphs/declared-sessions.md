@@ -104,11 +104,10 @@ hand still admits it — an empty set admits any — and when that harness has l
 switching owners ([../humans/escalation.md](../humans/escalation.md) §What raises an escalation). A chunk with no prior
 owner selects as any fresh mint does. Neither is a continuation, which resumes its recorded session, or a node entry,
 which resolves its session and harness afresh. An adopted claim is a node entry rather than a recovery when the chunk's
-latest attempt ran a different node, or ran the node being adopted and its step transitioned — the chunk came back into
-this node, directly or by a gate sending it back, and a pause or a crash held up the entry. After an attempt here that
-failed, or whose step parked instead of transitioning, the adopted claim stays a recovery, as does every adopted claim
-at a restart entry. A member the fleet doesn't hold is still valid authored policy: which harnesses a runner actually
-binds is a runner-time fact, never a mint-validation concern, so authoring an id no runner yet binds mints cleanly. A
-single-harness set follows [Model preference](#model-preference), including its authored-tier resolution requirement; a
-multi-harness set requires strict per-harness resolution for any nonempty model preference list — a harness resolving
-none of it is skipped rather than falling back within it.
+latest attempt ran a different node, or ran the node being adopted and its step transitioned — the chunk moved into this
+node, or came back into it, and a pause or a crash held up the entry. Otherwise the adopted claim stays a recovery, as
+does every adopted claim at a restart entry. A member the fleet doesn't hold is still valid authored policy: which
+harnesses a runner actually binds is a runner-time fact, never a mint-validation concern, so authoring an id no runner
+yet binds mints cleanly. A single-harness set follows [Model preference](#model-preference), including its authored-tier
+resolution requirement; a multi-harness set requires strict per-harness resolution for any nonempty model preference
+list — a harness resolving none of it is skipped rather than falling back within it.
