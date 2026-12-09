@@ -4,12 +4,12 @@ A **lane** is a periodic pass or store-and-forward pass that moves facts toward 
 the `Sweep` driver is a lane. `SweepRoster` (`blizzard/src/blizzard/hub/domain/sweeps/`), registered once per process in
 `hub/domain/sweeps/wiring.py`, owns that roster — read it there for the members — and `Sweep.all`
 (`blizzard/src/blizzard/hub/app.py`) yields its timed members. On the runner, every pass that moves facts off the runner
-is one: `OutboundDrain`, `TranscriptDrain`, `LeaseTraceSweep`, and a registered host's own `HostLaneDrain`. The core
-phases (REAP, PULL, FILL, ADVANCE, RESUME), the samplers, and `Retention` are not lanes. `bzh:steppable-loop` in
-[`./crash-correctness.md`](./crash-correctness.md) governs loop phases; `bzh:probe-gated-pass` below governs the cost of
-converging and pruning passes, including `Retention`. Each rule follows the slot skeleton owned by
-`winter-canon:/rule-shape.md` (`canon:rule-shape`). [Known debt](#known-debt) lists the code these rules do not yet
-hold.
+is one: `OutboundDrain`, `TranscriptDrain`, `LeaseTraceSweep`, and a registered host's own `HostLaneDrain`. The loop's
+phases, the samplers, and `Retention` are not lanes. `bzh:steppable-loop` in
+[`./crash-correctness.md`](./crash-correctness.md) lists the loop's phases and governs them; `bzh:probe-gated-pass`
+below governs the cost of converging and pruning passes, including `Retention`. Each rule follows the slot skeleton
+owned by `winter-canon:/rule-shape.md` (`canon:rule-shape`). [Known debt](#known-debt) lists the code these rules do not
+yet hold.
 
 ## What a lane owes around its body (`bzh:lane-contract`)
 

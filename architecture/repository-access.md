@@ -4,7 +4,7 @@ These rules refine the dependency-inversion seam [`./clean-architecture.md`](./c
 (`bzh:dependency-inversion`): they govern who may hold which repository and what crosses the domain boundary. For read
 cost, see [`./read-cost.md`](./read-cost.md); for periodic-pass cadence, see [`./lanes.md`](./lanes.md). Each rule below
 uses the slot skeleton `winter-canon:/rule-shape.md` owns (`canon:rule-shape`), with its `bzh:` id carried in its
-heading.
+heading. [Known debt](#known-debt) lists the code these rules do not yet hold.
 
 ## Split every repository seam (`bzh:repository-split`)
 
@@ -242,9 +242,9 @@ adapter implementation or private helpers.
 **Why.** Adapter-to-adapter dependencies hide the domain operation and couple persistence implementations. A shared
 transaction lets each repository own its own facts without sacrificing atomicity.
 
-**Scope.** Three adapters are declared exceptions of `engineering:adapters-stay-apart`: `ConfigApplyStore`,
-`ConfigImportStore`, and `TenantAdminStore` each write their siblings' facts in one transaction. They are not a pattern
-for new cross-repository operations.
+**Scope.** Three adapters are declared exceptions of this rule: `ConfigApplyStore`, `ConfigImportStore`, and
+`TenantAdminStore` each write their siblings' facts in one transaction. They are not a pattern for new cross-repository
+operations.
 
 **Detect.** An adapter imports a sibling adapter or its private write helper to perform another repository's mutation.
 The `hub-store-adapter-imports` ast-grep rule (`blizzard:structural-gate`) gates the import of any `*_store` module
@@ -291,3 +291,12 @@ the controller resolves that chunk through a read repository first. Where no agg
 `TakeoverOpenScope` resolved there, never a bare `chunk_id`.
 
 **Don't.** `advance(chunk_id: str)`, loading the chunk inside the domain.
+
+## Known debt
+
+Each is a site a rule above names as a violation, standing until a change brings it under the rule:
+
+- **Hub read routes take their reads outside a snapshot** (`bzh:pass-reads-one-snapshot`). `ChunkDetailLoader` is the
+  only caller of `IHubReadUnits.read`, so no other read-only hub route opens a read unit: `list_chunks`
+  (`blizzard/src/blizzard/hub/api/chunks.py`), which serves the board list, reads its page of chunks and then their
+  facts through separate repository calls.

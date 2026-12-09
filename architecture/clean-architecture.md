@@ -250,8 +250,7 @@ The ast-grep rules in `blizzard/contracts/ast-grep/rules/` hold the boundary in 
 - `registry-child-open-confined` fails `$X.open_child(...)` outside `foundation/registry/` and its unit tests: a child
   scope opens only through the registry's `open_child`.
 - `runtime-owner-params` fails a parameter or field typed by `HostProcess` or `RunnerProcess`, bare, wrapped or quoted,
-  outside the lifecycle roots `runner/composition.py`, `runner/host_root.py`, `runner/app.py` and
-  `runner/cli/runtime.py`, and the runner lifecycle's `runner/hosting/ports.py` and `runner/hosting/reconcile.py`.
+  outside the lifecycle roots and the runner lifecycle's modules; `runtime-owner-params.yml`'s `ignores` owns the list.
 - `runner-cli-retired-entrypoints` fails, under `runner/cli/`, a call to or an import of a retired store-factory
   entrypoint, such as `read_stores` or `build_runner_transfer`.
 - `cli-httpx-confined` fails any httpx2 import under `cli/`, `hub/cli/` and `runner/cli/` other than
@@ -302,14 +301,22 @@ The runner host:
   lent no input for (`runner/hub/wiring.py`, `runner/leases/wiring.py`, `runner/status/wiring.py` among them).
   `runner/throttle/wiring.py` is the reference: it aliases the floor-clear write onto the usage-limit `Ref` and
   registers `SubscriptionFloorClearService`, or declares it absent.
-- `runner/edge_wiring.py` is the edge registrar, a permanent composition root: it registers the edge providers, which
-  live in `runner/composition.py` — those that read a `BuiltRunner`, its `RunnerConfig`, the `HostConfig` or the
-  `RunnerCompose` options, build a client, a thread pool or the harnesses, or join two areas' types — through the one
-  function each of the production and stand-in host graphs calls. A provider taking a role type `runner/loop_wiring.py`
-  defines lives there.
-- `runner/loop_wiring.py` holds the loop's providers: each runner child registers its `LoopContextFactory` and its
-  `RunnerStepper` at the runner lifetime. The factory takes the runner's long-lived capabilities in its constructor and
-  each pass's values as arguments of `LoopContextFactory.build`; the stepper is a resource of the child.
+- `runner/edge_wiring.py` is the edge registrar, a permanent composition root: it registers the edge providers through
+  the one function each of the production and stand-in host graphs calls. It admits a provider whose signature names an
+  edge input — a type of a top-level `runner/` module, as `BuiltRunner`, `RunnerConfig`, `HostConfig` and the
+  `RunnerCompose` options are, or of `runner/api/` — or two areas' types, and one that takes no parameter, as a provider
+  opening a thread pool does. Admission does not claim a provider for the registrar: an area's wiring registers its own
+  service over another area's port, as `runner/hosting/wiring.py` does `hub_noticed_retirement` over the hub area's, and
+  `runner/wiring.py` reads `HostConfig` for the host infrastructure. An edge provider is defined in
+  `runner/composition.py`, with two exceptions: one that builds or takes a type `runner/loop_wiring.py` defines is
+  defined there, and the registrar defines three itself — the host's runner reconcile and pass stepper
+  (`runner_reconcile`, `registered_host_pass_stepper`) and each child's store binding (`runner_store_binding`).
+- `runner/loop_wiring.py` holds the loop's providers, which the edge registrar registers on each runner child at the
+  runner lifetime: `loop_context_factory` builds its `LoopContextFactory`, `resume_marking` its restart-resume hooks and
+  `open_runner_stepper` its `RunnerStepper`, each a type the module defines, and `runner_status_service` takes that
+  stepper. The module imports `runner/composition.py`, so a provider there cannot name one of its types. The factory
+  takes the runner's long-lived capabilities in its constructor and each pass's values as arguments of
+  `LoopContextFactory.build`; the stepper is a resource of the child.
 - `runner/store/wiring.py` registers each runner child's bound connections and adapters over a bound role of their own,
   so an adapter never resolves the host's unbound connections. A new runner store is born there, through
   `_register_bound` or a factory over the bound connections, and the area owning its ports aliases them onto it in that
