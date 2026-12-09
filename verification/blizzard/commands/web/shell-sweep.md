@@ -208,8 +208,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
 - `project-link-panel.shell-sweep.spec.ts` covers the Setup project link panel (`ProjectLinkPanel`), mounted with a long
   repository name, detail and branch override, at 390px and 1280px: link names, details, branch overrides, badges, and
   actions stay readable and bounded, link text wraps without horizontal overflow and keeps a readable width, the panel
-  stacks on the phone and shares a row with actions on desktop, a long override wraps while its badge stays readable
-  and within the row, and the panel never scrolls sideways.
+  stacks on the phone and shares a row with actions on desktop, a long override wraps while its badge stays readable and
+  within the row, and the panel never scrolls sideways.
 - `setup-shell.shell-sweep.spec.ts` covers Setup → Projects: the Setup shell's strip is the shorter, cyan-active sub
   strip with its counts in `--snow` — Changes counted by the change log's `total` — and the projects list and the opened
   project sit in two panels with a 6px gap. On All at 1280px the first project opens beside the list; at 390px the page
@@ -255,9 +255,9 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   of 1.5px. The spec also requires a wrapped meta line, at least two boxes sized by their name row rather than their
   meta row, and a targeted resume rendered as `resume:<node>`. Proven able to fail by changing `.node-meta`'s font size
   in `graph-diagram-node-shape.css` without changing the measurer.
-- `kit-dialog.shell-sweep.spec.ts` covers `KitDialog`, the workspace's modal shell: the scrim genuinely covers the
-  full viewport (`getBoundingClientRect` against `window.inner*`, not merely the panel's own box), the panel centres
-  itself (near-equal left/right gaps) and its own `.p-body` scrolls a tall projection while the page behind it does not
+- `kit-dialog.shell-sweep.spec.ts` covers `KitDialog`, the workspace's modal shell: the scrim genuinely covers the full
+  viewport (`getBoundingClientRect` against `window.inner*`, not merely the panel's own box), the panel centres itself
+  (near-equal left/right gaps) and its own `.p-body` scrolls a tall projection while the page behind it does not
   (`scrollTop` becomes positive on the body, stays `0` on `document.scrollingElement`), and
   `CdkTrapFocus`/`cdkTrapFocusAutoCapture` keep focus inside the panel on open and across eight real `Tab` presses —
   layout and real focus-management claims jsdom cannot make.
@@ -279,10 +279,10 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   real `Tab` walks the native controls in source order, Save on an invalid form sends nothing and focuses the first
   field in error, choosing the default makes `Tab` skip the disabled number input, and a long field error and form-line
   error wrap within the form at 390px and 320px with the action row fully visible.
-- `kit-accordion-section.shell-sweep.spec.ts` covers `KitAccordionSection`'s keyboard model in real
-  Chromium: `Tab` reaches the headers, the arrow keys, `Home`, and `End` move between them, `Enter` and `Space` toggle a
-  header with the panel's computed display following, a soft-disabled header is reached but stays shut, and each
-  trigger is paired with its panel.
+- `kit-accordion-section.shell-sweep.spec.ts` covers `KitAccordionSection`'s keyboard model in real Chromium: `Tab`
+  reaches the headers, the arrow keys, `Home`, and `End` move between them, `Enter` and `Space` toggle a header with the
+  panel's computed display following, a soft-disabled header is reached but stays shut, and each trigger is paired with
+  its panel.
 - `kit-swatch.shell-sweep.spec.ts` covers `KitSwatch` across the whole project-color palette, read from the generated
   `ProjectColor` const: every name's swatch resolves a non-empty computed background, no two names resolve the same one,
   and each holds at least 3:1 contrast against `--surface-resting` and `--surface-selected`. It is the guard against

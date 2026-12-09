@@ -73,9 +73,9 @@ columns (type, nullability, default), primary key, foreign keys, unique constrai
 on SQLite each table's `AUTOINCREMENT`, read from its DDL.
 
 It is skipped without `BLIZZARD_STORE_BASELINE=1`, and skips and says so while no tree's base revision declares a
-`BASELINE_FLOOR`. `BLIZZARD_STORE_BASELINE_PG_URL` names the Postgres server
-the Postgres legs create a throwaway database on; unset, those legs skip and say why, and under `CI` unset fails. It
-downloads the floor's wheel, so it needs `gh` access (`GH_TOKEN`).
+`BASELINE_FLOOR`. `BLIZZARD_STORE_BASELINE_PG_URL` names the Postgres server the Postgres legs create a throwaway
+database on; unset, those legs skip and say why, and under `CI` unset fails. It downloads the floor's wheel, so it needs
+`gh` access (`GH_TOKEN`).
 
 **Seeded values.** A history seeds rows whose ids are minted from the clock and `os.urandom` and whose instants are
 stamped when they run, so no two runs agree. The baseline mints and stamps those afresh, and the comparison reads them

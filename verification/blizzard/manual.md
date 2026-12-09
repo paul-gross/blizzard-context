@@ -520,7 +520,8 @@ same session shape, alongside the cursor token's byte size at that shape, so the
 a measurement rather than a guess.
 
 **Recorded reading** (real `opencode 1.18.31`, one session grown to 122 messages / ~28k tokens over 24 real tool-using
-turns in a scratch git repo — a moderate retained size, smaller than the fleet's largest long-lived sessions, not the ceiling):
+turns in a scratch git repo — a moderate retained size, smaller than the fleet's largest long-lived sessions, not the
+ceiling):
 
 | Reading                                        | Value                         |
 | ---------------------------------------------- | ----------------------------- |
@@ -1191,8 +1192,8 @@ private port with a short `-k` socket directory, `createdb hub`), and every `bli
 `uv run --no-sync --with 'psycopg[binary]==3.3.4'`. Host the hub on the cluster with `--allow-external-db` in auth mode
 `none`, which admits the implicit operator at the hub route. Seed two tenants, each holding chunks with facts and
 records. Beside it, run a runner host on its default SQLite store with one registered runner, and keep that runner's
-token. The runner host stays on SQLite; `gaps.md` §The runner store under Postgres records what that leaves unexercised. Stop the cluster with `pg_ctl stop` and remove its directories
-when done.
+token. The runner host stays on SQLite; `gaps.md` §The runner store under Postgres records what that leaves unexercised.
+Stop the cluster with `pg_ctl stop` and remove its directories when done.
 
 **Steps.**
 
