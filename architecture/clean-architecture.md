@@ -215,15 +215,16 @@ each hub shape, each host shape, the host of one, and each selected command grap
 `tests/guards/test_hub_graph.py`, `test_host_graph.py`, `test_container_boundaries.py`, `test_command_graph.py`,
 `test_dev_command_graph.py`, `test_host_command_graph.py` and `test_worker_command_graph.py` hold the per-graph checks
 the enumerator does not: every route's `FromDishka` dependency resolves at the lifetime the route runs in (on the host,
-an async route takes only `HOST_EAGER` services, and the host-free graph resolves or refuses as absent every one); every
-registered verb's declared collaborators are registered; a runner-lifetime provider takes no unbound connections; a
-wiring module imports no other area's wiring and no adapter, other than an adapter package's own `wiring.py` naming its
-`internal/`, and a runner area's wiring only the registry interface and its own package; under `runner/`, only area
-wiring and the process roots import a registration name (`Registry`, `Ref`, `port`) or the registry interface module
-whole; dishka is imported only under `foundation/registry/internal/` and, from `dishka.integrations.fastapi`, under
-`hub/api/`, `runner/api/` and `runner/app.py`. The `*_imports.py` unit tests under `tests/unit/hub/cli/`,
-`tests/unit/runner/cli/` and `tests/unit/cli/` load each verb in a fresh interpreter and fail one that loads another
-group's module, another area's wiring, or a store, composition or guard module its path does not need.
+an async route takes only `HOST_EAGER` services, and the host-free graph resolves or refuses as absent every one; a
+served runner's route dependency stands in `_SERVED`); every registered verb's declared collaborators are registered; a
+runner-lifetime provider takes no unbound connections; a wiring module imports no other area's wiring and no adapter,
+other than an adapter package's own `wiring.py` naming its `internal/`, and a runner area's wiring only the registry
+interface and its own package; under `runner/`, only area wiring and the process roots import a registration name
+(`Registry`, `Ref`, `port`) or the registry interface module whole; dishka is imported only under
+`foundation/registry/internal/` and, from `dishka.integrations.fastapi`, under `hub/api/`, `runner/api/` and
+`runner/app.py`. The `*_imports.py` unit tests under `tests/unit/hub/cli/`, `tests/unit/runner/cli/` and
+`tests/unit/cli/` load each verb in a fresh interpreter and fail one that loads another group's module, another area's
+wiring, or a store, composition or guard module its path does not need.
 
 `tests/guards/test_layering.py` fails the unit tier on any of:
 
