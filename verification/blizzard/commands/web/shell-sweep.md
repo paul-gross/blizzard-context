@@ -109,7 +109,7 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
     `fleet-kit-panel`'s body clips horizontally (`overflow-x: hidden`), so no takeover CSS can widen the tab; the claim
     is the opposite — at 320px each over-wide command must be reachable by scrolling its own box (`scrollLeft`
     round-trips past 0), or the clip amputates the string the operator must paste whole. Proven able to fail per half by
-    dropping `overflow-x: auto` from `.takeover .cmd` and `.raw-fallback .cmd`.
+    dropping `overflow-x: auto` from `.takeover .cmd` and the raw fallback's `[data-testid="takeover-command-raw"]` box.
 - `chunk-artifacts-tab-layout.shell-sweep.spec.ts` covers the hub Artifacts tab's composed chain through a real router,
   proving the panel host's `flex: 1; min-height: 0` carries the flex chain to a definite height for the composed
   `fleet-kit-master-detail` split and an overflowing artifact nav list genuinely scrolls; proven able to fail by
