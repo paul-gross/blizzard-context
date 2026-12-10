@@ -83,8 +83,10 @@ worker node's judgement ([edges](../graphs/edges.md)).
   (the default), `linear` (no merge commits), or `single-commit` (one non-merge change commit). The rule applies to
   commits reachable from the submitted head but not its observed base, so a conforming head may be behind. It changes no
   forge setting and does not govern a person's merge, `fast-forward`, or `park`. A proven violation bounces immediately
-  with `non-linear` for merge commits or `multi-commit` for more than one commit under `single-commit`; findings name
-  the rule, count, and forge-allowed methods. Incomplete evidence waits rather than establishing conformance.
+  with `multi-commit` for more than one commit under `single-commit`, otherwise `non-linear` for merge commits; findings
+  name the rule, count, and forge-allowed methods. Incomplete evidence waits rather than establishing conformance,
+  though a proven excess count is enough to bounce. For a worker repairing a bounce, the
+  [feature delivery workflow](../../workflows/feature-delivery.md) routes to the node's repair instructions.
 - **Automatic method choice.** For GitHub `merge-on-checks` with `any`, the forge offers allowed methods in preference
   order: merge commit, rebase-merge, then squash. Strict history uses rebase-merge then squash, never a merge commit; if
   only merge commits are enabled it escalates as forge configuration. A method-specific incompatibility permits trying

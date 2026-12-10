@@ -35,6 +35,13 @@ landing. A worker that cannot finish just exits with its facts, and the platform
 - A human enters only where invited or where failure parks the chunk — asks, gate decisions, takeover
   ([../domain/humans.md](../domain/humans.md)).
 
+A worker returned from delivery for a `non-linear` or `multi-commit` finding follows its primed node and arrival prompts
+for the repair. The packaged guidance is in
+`blizzard/src/blizzard/hub/graphs/advanced-development-workflow/prompts/resolve.from-deliver.md` and its case 1 in
+`blizzard/src/blizzard/hub/graphs/advanced-development-workflow/prompts/resolve.md` for the advanced lane, and in
+`blizzard/src/blizzard/hub/graphs/basic-development-workflow/prompts/pre-release.from-deliver.md` or
+`blizzard/src/blizzard/hub/graphs/basic-harness-workflow/prompts/pre-release.from-deliver.md` for the basic lanes.
+
 ## Detect
 
 - A worker session merging into the base branch, merging its own pull request, pushing `master`, or opening its own pull
