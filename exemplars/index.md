@@ -37,6 +37,7 @@ Under `blizzard/exemplars/python/exemplar/`.
 | `hub/process_root.py`                                            | Composing a hub area into the process root, or reusing the hub's registration in a stand-in root                                                   |
 | `hub/cli/permits_wiring.py`, `hub/cli/permits.py`                | Registering a service a CLI command consumes                                                                                                       |
 | `hub/graphs/basic-development-workflow/prompts/`                 | Writing a worker node's prompt, its judgement, or an edge's addendum                                                                               |
+| `hub/delivery/actions/land_clean.py`                             | Writing a hub node's action — one pass over its inputs, every write through its sink                                                               |
 
 ## Runner
 
@@ -84,6 +85,7 @@ place `bzh:test-earns-its-place`'s ([test-weight.md](../verification/blizzard/te
 | `unit/hub/domain/permits/test_service.py`                 | Testing a use-case service                                       |
 | `component/hub/store/internal/test_permit_store.py`       | Testing a hub store adapter                                      |
 | `component/hub/api/test_permits.py`                       | Testing a route's HTTP contract                                  |
+| `component/hub/delivery/actions/test_land_clean.py`       | Testing a hub action's pass, and its re-run against its markers  |
 | `component/runner/disk/test_floor.py`                     | Testing a runner loop step across the moves it makes             |
 | `unit/runner/test_loop_wiring.py`                         | Proving a registration builds over borrowed values               |
 | `component/runner/api/test_disk.py`                       | Testing a host-root route through the served host app            |

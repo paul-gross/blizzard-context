@@ -25,10 +25,9 @@ What UTC-aware means at each boundary:
 - **Store** — columns use `UtcDateTime`, a `TypeDecorator` over `DateTime` that normalizes on write and re-attaches UTC
   on read, so reads and writes are aware. `UtcDateTime` stays inside [./persistence.md](./persistence.md)'s portable-SQL
   constraint (`bzh:sql-portable`).
-- **Domain** — comparisons coerce with `as_utc`, which is idempotent and is kept even once every column is
-  `UtcDateTime`-typed, because a domain function's inputs are not guaranteed to have come through the store. See
-  [../architecture/clean-architecture.md](../architecture/clean-architecture.md) `bzh:domain-core` for why `as_utc`
-  stays at the comparison site rather than being deleted once the store is typed.
+- **Domain** — comparisons coerce with the idempotent `as_utc`, because a domain function's inputs are not guaranteed to
+  have come through the store: the domain core is callable without one (`bzh:domain-core`,
+  [../architecture/clean-architecture.md](../architecture/clean-architecture.md)).
 - **Wire** — every wire timestamp is serialized with `iso_utc`, so the string always carries an explicit offset.
 - **TS consumer** — the frontend never clamps a large negative derived age to a confident zero: a bounded tolerance
   reads a few tens of seconds of benign clock skew as "now", and anything past that falls through to the source-of-truth

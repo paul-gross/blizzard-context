@@ -1,12 +1,15 @@
 # Frontend
 
-The enforceable toolchain and API-client rules for the Angular apps. The framework and library choices themselves are
-settled, readable from the code, and not revisited here. Every rule follows the slot skeleton owned by
-`winter-canon:/rule-shape.md` (`canon:rule-shape`) and carries its stable `bzh:` id in its heading.
+The enforceable toolchain, client, formatter, styling, removal and animation rules for the Angular apps. The framework
+and library choices themselves are settled, readable from the code, and not revisited here. Every rule follows the slot
+skeleton owned by `winter-canon:/rule-shape.md` (`canon:rule-shape`) and carries its stable `bzh:` id in its heading.
 
 What a change here owes as proof is the verification matrix's, not this file's: a change whose observable effect is
 visual is verified in a real render rather than by a jsdom green — `bzh:visual-change-needs-a-render` in
 [../verification/blizzard/tier-rules.md](../verification/blizzard/tier-rules.md).
+
+Restyling a part another component renders — the `::ng-deep` question — is `bzh:frontend-own-styles`'s, in
+[../architecture/frontend-structure/kit.md](../architecture/frontend-structure/kit.md).
 
 ## Toolchain (`bzh:frontend-toolchain`)
 
@@ -96,9 +99,8 @@ ladder; a raw `*_at` interpolation or `[title]` in a template (`web:lint` flags 
   `fleet/lib/host/subscription-pace.model.ts`'s `LAPSED_TONE`, `freshnessTone` and `sampleTone` (a subscription's
   condition). A label renders through `KitBadge`; a surface needing the bare colour instead binds `toneColor(tone)`
   (`fleet/lib/kit/kit-badge.ts`) rather than re-typing the ladder.
-- **Relative age** — `ageMs`, `formatAge`, and `formatSeenAgo` implement the bounded-skew clause of `./wire.md`'s
-  `bzh:utc-instants` once for every consumer: a derived age tolerates bounded clock skew, then falls through to the
-  backend-derived liveness — never clamping a large negative value to a confident zero.
+- **Relative age** — `ageMs`, `formatAge`, and `formatSeenAgo` (`fleet/lib/core/when.ts`); how a derived age treats
+  clock skew is `bzh:utc-instants`'s ([./wire.md](./wire.md)).
 
 **Don't.** `Date.now()` inside a `computed()` — the read is untracked, so the component freezes at whatever its input
 signals last produced instead of ticking; `injectNowSignal` closes exactly that gap. A raw `Date.now()` or zero-arg
@@ -146,3 +148,83 @@ surface (`fleet/src/entries/`) and the consuming app.
 
 **Don't.** A runner component declaring `selector: 'machine-detail'` — outside the configured prefix, so the project's
 own eslint config rejects it.
+
+## A removal takes its whole slice (`bzh:frontend-removal-slice`)
+
+**Rule.** Remove, in the same change that removes something a person sees, everything that existed only to feed it:
+
+- the template block and the view-model fields it read
+- the container's query or mutation injection
+- the mutation and its mutation key
+- the translate, domain, form and service code only it used
+- its stories and story-host fixtures
+- its specs
+- each input a parent still binds for it
+- each CSS rule no template still matches
+
+A wire field that only the removed surface read stays on the wire: the change's commit message names it, and trimming it
+from the response is a hub change of its own.
+
+**Why.** What a removal leaves behind either breaks the build at a distance — a story host calling a deleted create
+path, a parent binding an input that is gone — or stays as code that still fetches, compiles and is reviewed for a
+surface nobody sees.
+
+**Detect.** `web:typecheck` and `web:story-render` fail on the compile breaks: a binding to a deleted input, a story
+host importing a deleted symbol. Everything that still compiles is a review question, asked of each removed template
+block: which query, mutation, input, fixture and CSS rule had no other reader? An `inject…Query()` whose result no
+template or model reads, an `input()` no template reads, a selector matching nothing.
+
+**Do.** What removing a "revoke" button takes from an illustrative `grants` feature folder:
+
+```text
+grant-detail-view.html     the button's block
+grant-detail-view.ts       its `revoke` output and `canRevoke` input
+grant-detail.html          the `[canRevoke]` and `(revoke)` bindings
+grant-detail.ts            the revoke mutation's injection
+grants.mutations.ts        the revoke mutation and its key
+grants.mutations.spec.ts   the revoke cases
+grant-detail.spec.ts       the cases that click the button
+```
+
+**Don't.** A button deleted from the view while its container still calls `inject…Query()` for the data it showed; a
+host still binding `[showNext]` on a child whose template stopped reading it.
+
+## Animate on the compositor (`bzh:frontend-compositor-animation`)
+
+**Rule.** Give a repeating or scroll-concurrent animation keyframes that change only `transform` or `opacity`, on the
+outermost element that moves as a whole — a spinner's `<svg>`, never a `<path>` inside it — and a
+`prefers-reduced-motion: reduce` rule that stops it.
+
+**Why.** The browser's compositor applies a `transform` or `opacity` change to an element's own layer without running
+layout or paint; any other property, or either one on a part of a larger layer, repeats layout and paint on the main
+thread every frame, where it competes with scrolling.
+
+**Scope.** Binds an animation that loops, or that can run while its list scrolls. A one-shot transition on an element
+the person just acted on is outside it.
+
+**Detect.** A review question, asked of each `animation:` declaration that carries `infinite` or styles a row of a
+scrolling list: do its `@keyframes` name a property other than `transform` or `opacity`, does its selector match a child
+of the element that moves, and does the stylesheet stop it under `@media (prefers-reduced-motion: reduce)`?
+`web:shell-sweep` pins one site only, `KitSkeleton`'s shimmer.
+
+**Do.** `fleet/lib/chunk/chunk-card/lane-icon.css`, whose `.spinning` class sits on the icon's outer `<svg>`:
+
+```css
+.spinning {
+  transform-origin: 50% 50%;
+  animation: lane-icon-spin 1.6s linear infinite;
+}
+@keyframes lane-icon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinning {
+    animation: none;
+  }
+}
+```
+
+**Don't.** `animation: spin 1.6s linear infinite` on a `<path>` inside an SVG; an infinite loop over
+`background-position`, `width`, or a colour.

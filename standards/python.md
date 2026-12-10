@@ -68,8 +68,8 @@ same 120 even though `per-file-ignores` disables `E501` there — one ceiling ev
 change deletes (*"unlike the old X"*, *"as of this change"*); a process reference in any shape `bzh:comment-locality`'s
 Detect names ([`./comments.md`](./comments.md)), gated regardless of whether it would still resolve.
 
-**Do.** `src/blizzard/hub/runtime.py`'s module docstring: *"The `init` / `migrate` verbs run while the daemon is
-**down** — the only carve-out to 'only a daemon opens its own store'."*
+**Do.** `src/blizzard/hub/runtime.py`'s module docstring states its carve-out as a present fact: `init` and `migrate`
+run while the daemon is down, the one exception to a daemon alone opening its own store.
 
 **Don't.** The same fact framed as change narrative — *"migrations no longer run at startup; the verbs moved to the
 CLI"* — a docstring explaining the module by contrast with the code the change deleted.
