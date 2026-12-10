@@ -38,13 +38,14 @@ it; the row below exists for running the rule on its own.
 
 `mise run gate-full` (`./scripts/gate-full.sh`) reproduces the unconditional `pr` tiers locally: `blizzard:gate`
 (`./scripts/ci-gate.sh`), then `mise run service-test`, the FULL `mise run crash-sweep`, `mise run ui`,
-`mise run journey`, `mise run image-smoke` and `mise run compose-smoke`, serially, because the smokes bind fixed ports.
-A red tier does not stop the later ones: the run ends with a per-tier verdict and exits non-zero on any red.
-`GATE_FULL_TIERS` narrows it to the named tiers. CI runs every one of these tiers on each pull request, and a fleet node
-never runs this task: it binds the scoped row of each tier its change reaches (`bzh:ci-job-local-command`). The
-conditional checks are separate: for changed store revisions run `mise run store-baseline` (`blizzard:store-baseline`),
-and for a cut PR run `mise run rehearsal` (`blizzard:rehearsal`). Both need `gh` and Postgres. The task needs everything
-its tiers need: the sibling `blizzard-mock` worktree, Chromium, and a docker daemon with compose v2.
+`mise run journey`, `mise run image-smoke`, `mise run compose-smoke` and `mise run web-shell-sweep`, serially, because
+the smokes bind fixed ports. A red tier does not stop the later ones: the run ends with a per-tier verdict and exits
+non-zero on any red. `GATE_FULL_TIERS` narrows it to the named tiers. CI runs every one of these tiers on each pull
+request, and a fleet node never runs this task: it binds the scoped row of each tier its change reaches
+(`bzh:ci-job-local-command`). The conditional checks are separate: for changed store revisions run
+`mise run store-baseline` (`blizzard:store-baseline`), and for a cut PR run `mise run rehearsal` (`blizzard:rehearsal`).
+Both need `gh` and Postgres. The task needs everything its tiers need: the sibling `blizzard-mock` worktree, Chromium,
+and a docker daemon with compose v2.
 
 ### blizzard:process-ref-lint
 
@@ -196,6 +197,7 @@ gh api -X PUT repos/paul-gross/blizzard/branches/master/protection --input - <<'
       {"context": "upper-tiers / acceptance journey (blizzard:journey)"},
       {"context": "upper-tiers / hub image smoke (blizzard:image-smoke)"},
       {"context": "upper-tiers / reference compose smoke (blizzard:compose-smoke)"},
+      {"context": "upper-tiers / shell sweep (web:shell-sweep)"},
       {"context": "store baseline (blizzard:store-baseline)"},
       {"context": "upgrade rehearsal (release cut)"}
     ]
