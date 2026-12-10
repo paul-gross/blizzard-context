@@ -770,7 +770,7 @@ order:
    source `.env`'s when the source holds no row.
 2. Append the runner's `[[workspace]]`.
 3. Append its `[[subscription]]`.
-4. Copy the path files under `runners/<name>/` and append its `[[runner]]`.
+4. Copy the path files under `ingested/<runner-id>/`, keyed by the runner's hub-minted id, and append its `[[runner]]`.
 5. Remove its token from the source's `.env`, when it holds one.
 6. Delete its rows from the source — its `runner_hub_tokens` row and its hosting with them, in one transaction — only
    from the tables the source's schema has, and move a source left with no runner aside whole. A runner directory that
