@@ -38,6 +38,7 @@ run `mise run rehearsal`. From a fleet node: the linter-class rows over what cha
 | `upper-tiers / acceptance journey (blizzard:journey)`            | `mise run journey`                   |
 | `upper-tiers / hub image smoke (blizzard:image-smoke)`           | `mise run image-smoke`               |
 | `upper-tiers / reference compose smoke (blizzard:compose-smoke)` | `mise run compose-smoke`             |
+| `upper-tiers / shell sweep (web:shell-sweep)`                    | `mise run web-shell-sweep`           |
 | `store baseline (blizzard:store-baseline)`                       | `mise run store-baseline`            |
 | `upgrade rehearsal (release cut)`                                | `mise run rehearsal`                 |
 | `line provenance` (release-line base only)                       | `./scripts/check-line-provenance.sh` |

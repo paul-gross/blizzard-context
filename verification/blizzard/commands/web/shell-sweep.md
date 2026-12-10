@@ -21,9 +21,10 @@ width changes — most concretely a `:hover`/`:focus-visible` rule, which jsdom 
 real-browser mode (`--browsers=ChromiumHeadless`, backed by the `@vitest/browser-playwright` and `playwright` dev
 dependencies), where layout, container/media collapse, line-clamping, computed style, and hit-testing are genuine.
 
-No gate runs the sweep: it is in no CI workflow, in no `mise` task, and not in `blizzard:gate`, and its specs are
-excluded from `ng test` by design. Every run of it is therefore one you invoke — run it when a change owes render
-evidence, and re-run it over the roster whenever a swept surface moves, since nothing else will.
+The job `upper-tiers / shell sweep (web:shell-sweep)` runs the sweep on every pull request's full suite, through
+`mise run web-shell-sweep`, which is the same run as `npm run shell-sweep`. It starts one `ng test` per Angular project,
+carrying that project's specs, and reports which projects failed. It does not run on `push`, and the sweep is not in
+`blizzard:gate`. Run it yourself when a change owes render evidence before a pull request exists.
 
 Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is excluded from its project's default
 `ng test` run via `web/angular.json`'s per-project `test.exclude`, because jsdom cannot run it. The roster:
