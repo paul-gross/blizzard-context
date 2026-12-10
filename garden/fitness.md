@@ -35,8 +35,8 @@ swept whether or not it found anything:
    - `web:shell-sweep`
 
    And each scheduled workflow — one whose `on:` block carries a `schedule` trigger — whose latest completed scheduled
-   run on `master` failed. A run reads that result and does not dispatch the workflow; a finding stays open until a
-   scheduled run passes, whatever has merged since.
+   run on `master` failed. A run reads that result and does not dispatch the workflow; it keeps observing the finding
+   until a scheduled run passes, whatever has merged since.
 6. **Stale baselines.** A committed baseline or census that no longer matches the tree it measures —
    `blizzard/scripts/restated-invariants.json` is the shape.
 
