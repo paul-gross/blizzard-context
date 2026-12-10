@@ -84,9 +84,8 @@ the env with `tool:mock-data`'s `starter`, after the daemons are up —
    daemon reconciles its store every tick, and a panel correct only until then does not pass.
 5. Perform each changed gesture, confirm the rendered result, then read the effect back from the runner itself with
    `curl -fs "http://127.0.0.1:$BZ_RUNNER_PORT/runners/<id>/api/dashboard"`. Do not clear a seeded runner's local pause
-   as a gesture unless the pause control is what changed —
-   [`../../tooling/store-seeding.md`](../../tooling/store-seeding.md) §Seeding an env whose daemons are up owns what
-   that one click sets off.
+   as a gesture unless the pause control is what changed — the `blizzard-mock` repo's `fixtures/guide.md` §The env's own
+   runner owns what that one click sets off.
 6. For a visual change, check the changed surface at each width the claim names, in the render
    [`./tier-rules.md`](./tier-rules.md) (`bzh:visual-change-needs-a-render`) admits.
 7. Report what you verified, in words: the view's URL, the seed command, each stated observable and what rendered before

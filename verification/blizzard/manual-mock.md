@@ -842,8 +842,8 @@ tick.
    `flushed to hub`, the host page shows HUB `CONNECTED` and STATE `PAUSED HERE`, every panel above renders unchanged,
    and each chunk's status on the hub board at `http://localhost:${BZ_HUB_WEB_PORT}/` is unchanged.
 
-Do not clear the local pause from the panel — [`../../tooling/store-seeding.md`](../../tooling/store-seeding.md)
-§Seeding an env whose daemons are up owns why.
+Do not clear the local pause from the panel — the `blizzard-mock` repo's `fixtures/guide.md` §The env's own runner owns
+what lifting it sets off.
 
 **Passes when.** Every checked panel renders populated, still renders unchanged after the first tick apart from the
 pause report's ack, and the hub's chunk statuses are unchanged.
