@@ -44,8 +44,8 @@ Binds the same trees as `bzh:comment-locality`, and the seams it holds are each 
 - In a Protocol, wire-model, or schema docstring, a cross-boundary party's name followed by what that party does with
   this code.
 - Prose naming a symbol its module does not import — a `{@link}` target included — or naming a module that imports this
-  one: a weak signal, not a mechanical filter — measured against this rule's own findings, it recalls 3 of 13. Most
-  cross-boundary narration names its far-side party in plain language, with no symbol for an import graph to resolve.
+  one: a weak signal, not a mechanical filter. Most cross-boundary narration names its far-side party in plain language,
+  with no symbol for an import graph to resolve.
 - On an `InjectionToken`, an exported `interface`, or an `input()`/`output()` member, the name of the container, page,
   or spec that provides, binds, or overrides it, followed by what it does there — a test-override note is the commonest
   form.

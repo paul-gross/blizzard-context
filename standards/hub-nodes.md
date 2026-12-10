@@ -14,3 +14,4 @@ Parent: [./index.md](./index.md).
 | [outcome-protocol.md](./hub-nodes/outcome-protocol.md) | An action's pass must answer a routed choice, poll, or bounce the chunk                   |
 | [step-idempotence.md](./hub-nodes/step-idempotence.md) | An action's pass must be safe to re-run after a crash                                     |
 | [action-purity.md](./hub-nodes/action-purity.md)       | Writing or changing a hub action's own code — what it imports and what its pass is handed |
+| [delivery-markers.md](./hub-nodes/delivery-markers.md) | Recording or reading a delivery marker or a check observation — its name and content      |
