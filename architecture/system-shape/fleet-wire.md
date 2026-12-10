@@ -83,15 +83,17 @@ representation and the legacy fields.
 meaning, and cannot tell an unknown refusal from a known one.
 
 **Scope.** Refusals the CLI verbs, the proxy and the board read. A response outcome that is not a refusal (`202`, `410`
-on a deletion) keeps its status. A refusal whose `type` is absent comes from a hub, or a runner host, that predates
-problem types; the reader falls back to the legacy `detail.code` for that case only. Exactly four retained old-hub
-fallbacks may let a status stand in for an absent `type`: the invariant-check `409` in
+on a deletion) keeps its status. The hub CLI retains legacy `detail.code` discrimination when `type` is absent; the
+runner's hub adapter has no absent-type fallback. The runner CLI also retains `detail.code` discrimination for an
+untyped flag-off refusal from an older host in `blizzard/src/blizzard/runner/cli/daemon.py`, showing the host's words.
+Four retained old-hub exceptions use status when `type` is absent: the invariant-check `409` in
 `blizzard/src/blizzard/cli/dev.py`, the `401` login hint and the `403` forbidden in
 `blizzard/src/blizzard/hub/cli/context.py`, and the old-hub runner-add with no host ID in
-`blizzard/src/blizzard/hub/cli/runner.py`. Each keeps its reasoned `cli-refusal-body-confined` suppression;
-`blizzard/docs/versioning.md` owns their deprecation and removal. A new caller, a typed problem, or a new fallback stays
-forbidden. A route missing from an older host is not a refusal: the `404` from a host too old to serve `/api/flags`, in
-`blizzard/src/blizzard/runner/cli/flag_gate.py`, keeps its own reasoned suppression and is no fallback.
+`blizzard/src/blizzard/hub/cli/runner.py`. The invariant-check `409` also recognizes its known typed problem. Each keeps
+its reasoned `cli-refusal-body-confined` suppression. `blizzard/docs/versioning.md` owns the released refusal contract.
+A new caller or a new fallback stays forbidden. A route missing from an older host is not a refusal: the `404` from a
+host too old to serve `/api/flags`, in `blizzard/src/blizzard/runner/cli/flag_gate.py`, keeps its own reasoned
+suppression and is no fallback.
 
 **Detect.** `cli-refusal-body-confined` (`blizzard:structural-gate`) fails a CLI-tree read of `resp.json()["detail"]`, a
 status-code read of a response the function also passes to `refusal_of`, a status-code comparison on a response assigned
