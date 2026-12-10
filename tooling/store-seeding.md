@@ -49,10 +49,10 @@ argument.
 
 ## How a runner-store row is stamped
 
-Every row seeded into a runner store is stamped with its runner and sequenced, as the runner's own writes are
-(`bzh:runner-scoped-store`); without the sequencing, the runner's own release never closes a seeded binding. The
-`blizzard-mock` repo's `src/blizzard_mock/mock_data/README.md` §Design owns which rows take which runner id and `seq`,
-and the write a store refuses.
+A row seeded into a runner store is stamped with its runner where its table carries `runner_id`, and a sequenced table's
+row with its `seq`, as the runner's own writes are (`bzh:runner-scoped-store`); without the sequencing, the runner's own
+release never closes a seeded binding. The `blizzard-mock` repo's `src/blizzard_mock/mock_data/README.md` §Design owns
+which rows take which runner id and `seq`, and the write a store refuses.
 
 ## Seeding an env whose daemons are up
 
