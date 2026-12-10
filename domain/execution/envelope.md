@@ -17,6 +17,8 @@ reading its envelope is refused.
 - For a node declaring `produces:`, a generated required-artifacts table: each entry's kind and the fleet-protocol verb
   declaring it ([../../standards/worker-nodes/declarations.md](../../standards/worker-nodes/declarations.md)).
 - The runner's machine-local context: which environments the chunk holds and where they live on that machine.
+- Each targeted repository's captured effective base and required history, paired in the machine-local facts for every
+  session, including resumed sessions ([../projects.md](../projects.md#where-a-chunk-may-land)).
 
 ## Standing instructions
 

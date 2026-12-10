@@ -152,10 +152,10 @@ retry or a restart, so a reorder reaches the next visit, never one already under
 does for any chunk.
 
 A chunk starts from and lands into each repository's effective branch — its project's link branch, else the repository's
-— and captures it the first time anything needs it: at its claim, or at its first landing for a repository it had not
-captured. It keeps that branch across every lease, retry and restart, so a branch edit reaches only chunks that have not
-captured the repository. Chunks of any projects landing on one branch take turns; different branches of one repository
-land independently.
+— and captures it with the repository's required history the first time anything needs it: at its claim, or at its first
+landing for a repository it had not captured. It keeps both across every lease, retry and restart, so an edit reaches
+only chunks that have not captured the repository. Chunks of any projects landing on one branch take turns; different
+branches of one repository land independently.
 
 A runner starts the chunk's work on the same branches: each repository a chunk targets arrives on its branch, and every
 other repository on the runner's own. A branch the repository does not have keeps the chunk from being claimed, never
