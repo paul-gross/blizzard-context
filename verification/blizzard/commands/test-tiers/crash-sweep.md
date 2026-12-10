@@ -137,14 +137,6 @@ explains:
   stores. The bounded-CI representative is `ingest.after-config.before-removal`. The refusal of a re-run after the
   source ran in between is pinned at the component tier by `tests/component/runner/test_ingest.py`.
   `blizzard-context/architecture/crash-correctness/runner.md` owns the windows' ground.
-- `seed.`, a start's token import, is swept by `test_kill9_at_seed_crash_point` over both of its members —
-  `seed.after-token.before-settings` and `seed.after-runner.before-next-runner`. It is armed in an offline
-  `blizzard runner tick`, which runs the same import a start does, over a host of two runners added at a real hub, one
-  token in `.env` and one in `[hub_tokens]`. After the kill the first runner holds its one row, at revision 1, opening
-  to its source's token, and the second holds none; an unarmed tick of each completes the import, each runner holding
-  exactly one row at revision 1, and the invariants are green. The bounded-CI representative is
-  `seed.after-runner.before-next-runner`. `blizzard-context/architecture/crash-correctness/runner.md` owns the windows'
-  ground.
 - `hostrunner.`, a running host's add and retire of a runner, is swept by `test_kill9_at_hostrunner_crash_point` over
   all four of its members — `hostrunner.add.after-mint.before-rows`, `hostrunner.add.after-rows.before-start`,
   `hostrunner.retire.after-hub.before-fact` and `hostrunner.retire.after-fact.before-drain`. A host serving one runner,

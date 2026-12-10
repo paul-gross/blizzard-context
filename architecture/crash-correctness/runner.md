@@ -687,12 +687,13 @@ point.
 
 ## The `init` id write
 
-`runner init` writes the joined runner's id into the host file between the token and the identity row
-(`write_runner_id`, `blizzard/src/blizzard/runner/host_file.py`). Each file write is atomic: the token's `.env` and the
-host file are each written whole to a temporary file and renamed over the original, so a crash leaves the old file or
-the new one. A crash between any two steps leaves a state running `init` again completes, keeping the runner the token
-names; a stale configured id is rewritten only under `--allow-readd`, with a store that is fresh or names only that
-runner. Without that flag a held-token mismatch is refused. This is a **no-window** write.
+`runner init` writes the joined runner's id into the host file after the store transaction that records its identity row
+and hosting and seals an added runner's token as its `runner_hub_tokens` row (`write_runner_id`,
+`blizzard/src/blizzard/runner/host_file.py`). The host file write is atomic: it is written whole to a temporary file and
+renamed over the original, so a crash leaves the old file or the new one. A crash between the two steps leaves a state
+running `init` again completes: it finds the sealed token through the runner the store names, keeps that runner, and
+writes its id. A stale configured id is rewritten only under `--allow-readd`, with a store that is fresh or names only
+that runner. Without that flag a held-token mismatch is refused. This is a **no-window** write.
 
 ## The host store adoption
 
@@ -766,8 +767,9 @@ order:
 
 1. Copy the runner's rows into this host's store in one transaction that also appends its `host_ingests` row — the
    runner, the source, and the source's last `daemon_liveness` stamp — and seals its token under this host's key as its
-   `runner_hub_tokens` row, insert-where-absent. The token is the source's row opened under the source's key, or the
-   source `.env`'s when the source holds no row.
+   `runner_hub_tokens` row, insert-where-absent. The token is the source's row opened under the source's key. A source
+   from before sealed tokens holds no row, and its `.env` line is the only copy of the token, so that line is carried
+   across instead; this host's `.env` is never read.
 2. Append the runner's `[[workspace]]`.
 3. Append its `[[subscription]]`.
 4. Copy the path files under `ingested/<runner-id>/`, keyed by the runner's hub-minted id, and append its `[[runner]]`.
@@ -787,34 +789,27 @@ token does not remove its sealed token row, so the source may still be able to r
 other runners can also move its host-wide stamp, and the re-run then refuses; the recovery is `store reset --runner`
 here, then a fresh ingest.
 
-## The seed's token import
+## The seed's file runners
 
 Each host start and offline `tick` seeds its runners through the `HostedRunnerSeeder`
 (`blizzard/src/blizzard/runner/host_seeding.py`) it resolves from its own root, after the store write guard: a host
-start from its hosted root, an offline `tick` from its host of one. For each kept runner with an id, `import_hub_token`
-(`blizzard/src/blizzard/runner/hub/token_seed.py`) seals the token its deprecated sources hold — `BZ_HUB_TOKEN_<NAME>`,
-`[hub_tokens]`, then `.env` — at revision 1 in one transaction, insert-where-absent, so it never overwrites a row, one
-that does not open included. Then the runner's settings are seeded and it is projected over its stored token. Two
-windows are **real windows**, each an armed crash point. `seed.after-token.before-settings` falls after a runner's row
-is written and before its settings seed. `seed.after-runner.before-next-runner` falls after one runner is seeded whole
-and before the next one's import. A `kill -9` at either leaves each runner with its row or none, never a half row, and
-the next start completes the import: an imported runner keeps its row, and the deprecated source still holds the token
-of one not yet imported. A token row derives no cross-fact invariant, so it owes the invariant checker no assertion.
+start from its hosted root, an offline `tick` from its host of one. Each runner's settings are seeded and it is
+projected over its stored token, which the seed only reads; a runner with no row halts.
 
-Before that import, `HostFileRunners.host` (`blizzard/src/blizzard/runner/host_file_runners.py`) hosts every identified
+Before that, `HostFileRunners.host` (`blizzard/src/blizzard/runner/host_file_runners.py`) hosts every identified
 `[[runner]]` of the file that the store does not yet host — its hosted row and `added` fact — in one transaction, under
 the `seed` door, so a `kill -9` leaves every file runner hosted or none, and the next start writes the same transaction
 again. A `[[runner]]` naming a retired runner is not hosted again: the seed warns of it and skips it. It is a
 **no-window** write.
 
-## The add-then-write-token window
+## The add-then-seal-token window
 
-`runner init` joins a runner that holds no token, or one holding a token its hub does not know under `--allow-readd`.
+`runner init` joins a runner that holds no token, or one holding a token its hub does not know under `--allow-readd`. It
+readies the host's sealing key before it reaches the hub, so a key that cannot seal stops init with nothing added.
 `RunnerBootstrap.join` (`blizzard/src/blizzard/runner/hub/bootstrap.py`) adds the runner at the hub, which commits the
-new registration and its token hash before answering. It then writes the token the hub returns to the runtime dir's
-`.env`, the seed's import source, through `HubTokenFile.write`
-(`blizzard/src/blizzard/runner/hub/internal/token_file.py`). The token write itself is atomic, a fsynced temp file
-renamed over the original, so the file holds the old token or the new one, never half of either.
+new registration and its token hash before answering, and carries the issued token back. Init then seals it as the
+runner's `runner_hub_tokens` row in the transaction that records its identity row and hosting
+(`blizzard/src/blizzard/runner/store/internal/runner_admission_store.py`), so the store holds all three or none.
 
 A store belongs to the runner that wrote it, so a runner added in place of another never inherits its store. Under
 `--allow-readd` with a token the hub does not know, `join` sets the store aside through `IRunnerStoreAside.set_aside`
@@ -824,12 +819,11 @@ holding no token over a store whose identity row names a runner: init stops and 
 token, or no token, over a fresh store, and re-running init adds the runner afresh. The other order could leave a token
 the hub knows over a store naming another runner, which the identity check refuses until the store is reset.
 
-The window between the add and the write is a **real window**, and its loss is **accepted** and named. A `kill -9` or a
-failed write inside it leaves the hub holding a runner as never connected, under a token nobody holds, while `.env`
-keeps what it had. A failed write exits naming `blizzard hub runner retire <id> --hub-url <hub>`; after a crash the same
-runner shows as never connected in `hub runner list`, and retiring it by its id is the recovery either way. The loss is
-one inert registry row: it holds no route and claims nothing, and re-running init adds the runner afresh over the
-already fresh store. No crash point stands in for it.
+The window between the add and the sealing transaction is a **real window**, and its loss is **accepted** and named. A
+`kill -9` inside it leaves the hub holding a runner as never connected, under a token nobody holds, while the store
+keeps what it had. That runner shows as never connected in `hub runner list`, and retiring it by its id with
+`blizzard hub runner retire <id> --hub-url <hub>` is the recovery. The loss is one inert registry row: it holds no route
+and claims nothing, and re-running init adds the runner afresh. No crash point stands in for it.
 
 ## The hosted-runner add
 
