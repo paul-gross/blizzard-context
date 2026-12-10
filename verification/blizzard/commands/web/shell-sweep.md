@@ -79,7 +79,7 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   completed work — which stays ordered vertically; a card's work ref and short id share its head line at opposite ends,
   its long title is at most two line-heights tall, its node and runner hold one meta line without running into its cost
   or past its edge, and the board has no horizontal overflow or page error. A failed work line stays inside its card at
-  both widths.
+  both widths. A blocked row's marker stays on its meta line and inside its card at both widths.
 - `chunk-page-layout.shell-sweep.spec.ts` covers the hub chunk detail page's General and Transcripts tabs, both mounted
   standalone for layout cases, and the routed page under a height-capped stand-in for the app `.layout` for
   composed-chain cases. Its cases:
