@@ -72,15 +72,12 @@ verb set itself:
   [../../domain/projects.md](../../domain/projects.md#the-credential-a-source-or-repository-acts-with)'s; how a binding
   becomes what a forge client authenticates with, and what adding one takes, is `bzh:forge-authorization-boundary`'s
   ([./forge-access.md](./forge-access.md)).
-- **A repository and a work source** each name the credential they act with in `credential`, by id or slug. One of
-  another forge is refused `credential_forge_mismatch`; one unknown, or retired while the record is enabled,
-  `credential_unavailable`. The deprecated `secret_name` or `secret` field, given alone, resolves to the `github.token`
-  credential reading that secret on the record's forge, created — slugged by the secret's name — when none acts as that
-  authority; the write answers with a `Deprecation` header and a `warnings` entry and records a `config-old-field-used`
-  event — on every door, a version-2 document's apply included, whose dry run answers but records nothing. Given beside
-  a `credential` it disagrees with, the write is refused `credential_conflict`. A work source names only a binding its
-  provider lists in `PROVIDER_BINDINGS` (`blizzard/src/blizzard/hub/domain/config/work_sources.py`), any other refused
-  `credential_binding_unsupported`.
+- **A repository and a work source** each name the credential they act with in `credential`, by id or slug, and a create
+  naming none is refused at `credential`. One of another forge is refused `credential_forge_mismatch`; one unknown, or
+  retired while the record is enabled, `credential_unavailable`. A write sending the removed `secret_name` or `secret`
+  is refused `field_moved_to_credential` at that field on every door, a document's apply included, whether or not it
+  names a `credential` beside it. A work source names only a binding its provider lists in `PROVIDER_BINDINGS`
+  (`blizzard/src/blizzard/hub/domain/config/work_sources.py`), any other refused `credential_binding_unsupported`.
 - **A record a project owns** — a scope, a routine, or a kind added beside them — is created in the project the call
   names — `--project` on the CLI, by id or slug — and a call naming none falls back or is refused as
   [../../domain/projects.md](../../domain/projects.md) §A call that needs a project states, the refusal
@@ -289,8 +286,9 @@ naming a former slug is refused rather than taking the slug back ([../../domain/
 §Former slugs), and an entry of any kind a project owns acts in the project its `project` names, by id or slug, resolved
 as [../../domain/projects.md](../../domain/projects.md) §A call that needs a project states. Export writes each project
 by its slug, the `projects` section first, so applying an export back writes nothing. A legacy import links the sources
-and repositories it writes to the tenant's only project, and is refused when the tenant holds several. The runner host's
-settings document binds too: `POST /api/host/settings/apply` on the runner host
+and repositories it writes to the tenant's only project, and is refused when the tenant holds several; each names the
+`github.token` credential reading its secret on its forge, the one held or one the import creates beside the records.
+The runner host's settings document binds too: `POST /api/host/settings/apply` on the runner host
 (`blizzard/src/blizzard/runner/api/host_settings.py`) reconciles it through
 `blizzard/src/blizzard/runner/settings/apply.py`, refuses the whole document on any entry's refusal, commits in one
 transaction with door `apply` and one `apply_id`, and rolls a dry run back.
@@ -381,10 +379,9 @@ environment overrides declared for boot keys, remain process inputs.
 
 **Do.** A built object — an authenticated client, a work-source adapter, a resolver — is kept under
 `(kind, key, revision, credential_id, credential_revision, secret_name, secret_revision)`, `key` being the record's own
-key, and the secret being the credential's for a record naming one; before handing one out, the cache reads the current
-revisions in one indexed read, reuses the entry on a match, and otherwise builds a new object and closes the one it
-replaces. Each read is an indexed single-row read or a read of the active set (`bzh:live-set-read`,
-[../read-cost.md](../read-cost.md)).
+key, and the secret being the credential's; before handing one out, the cache reads the current revisions in one indexed
+read, reuses the entry on a match, and otherwise builds a new object and closes the one it replaces. Each read is an
+indexed single-row read or a read of the active set (`bzh:live-set-read`, [../read-cost.md](../read-cost.md)).
 
 **Don't.** A work-source registry built as a dict in the composition root — an edit to a source reaches nothing until
 the hub restarts, and a second hub process answers from a different dict.

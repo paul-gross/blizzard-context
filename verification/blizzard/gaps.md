@@ -405,11 +405,13 @@ store there. What stays unverified on Postgres:
   only, so whether Postgres's planner uses the project read indexes for it stays unproven, as
   [§The query-plan assertions never run under postgres](#the-query-plan-assertions-never-run-under-postgres) states for
   every index.
-- **The forge and secret keys.** A forge or secret retire, and every work-source or repository write naming one, declare
-  its `FORGE` or `SECRET` key in their domain unit before any read. That each verb declares its keys is asserted by unit
-  test (`tests/unit/hub/domain/config/test_record_verb_locks.py`), and that the shared key makes a retire and a
-  referrer's enable exclude each other under READ COMMITTED by `blizzard:postgres-uow-concurrency`'s forge and secret
-  pairs. The verbs themselves run on SQLite only, where the writer lock serializes the two whatever the key.
+- **The forge, credential and secret keys.** A forge or credential retire, and every work-source or repository write
+  naming one, declare its `FORGE` or `CREDENTIAL` key in their domain unit before any read; a secret is held in two
+  steps, a secret retire and a credential write naming it sharing the `SECRET` key. That each verb declares its keys is
+  asserted by unit test (`tests/unit/hub/domain/config/test_record_verb_locks.py`), and that the shared key makes a
+  retire and an enable exclude each other under READ COMMITTED by `blizzard:postgres-uow-concurrency`'s forge pair, its
+  secret retire against a credential enable, and its credential retire against a work-source enable. The verbs
+  themselves run on SQLite only, where the writer lock serializes the two whatever the key.
 
 Standing in for a tier: the slug-move and link tests on SQLite, and the portable SQL `bzh:sql-portable` holds each
 statement to. Each racing-write bullet leaves this entry in the change that adds a case racing its mechanism on the
@@ -686,8 +688,10 @@ characters.
 
 Every tier runs the revision adding the credential tables on SQLite only. It creates `credentials`,
 `credential_former_slugs`, and `credential_lifecycle_facts`, each tenant-keyed with its foreign keys, and adds a
-nullable `credential_id` to `repositories` and `work_sources`, and backfills nothing. On Postgres, foreign keys are
-enforced, DDL is transactional, and identifiers stop at 63 characters.
+nullable `credential_id` to `repositories` and `work_sources`, and backfills nothing. A later revision requires that
+column, keys it to `credentials` on `(tenant_id, credential_id)`, and drops `secret_name` from both tables, refusing a
+store holding a referrer whose credential is null, unknown, or another tenant's. On Postgres, foreign keys are enforced,
+DDL is transactional, and identifiers stop at 63 characters.
 
 - **What a hand run reached.** On a throwaway Postgres 16 cluster, an empty store reached head under
   `blizzard hub init`. A hub hosted over it held two tenants, each with a secret, a forge, a repository, and a
@@ -699,7 +703,8 @@ enforced, DDL is transactional, and identifiers stop at 63 characters.
   through the credential revisions, including the carry-over, and reads the journey's repository and work source and the
   credential each names through the routes, then ingests and lands with the carried-over credential.
 - **What no tier repeats.** No CI tier runs the invariant pass under Postgres, and none writes a credential, or a
-  referrer's `credential_id`, through the credential routes there.
+  referrer's `credential_id`, through the credential routes there, or walks the required, keyed column's revision up and
+  down there outside `blizzard:rehearsal`.
 
 Standing in for those: the revision's colocated migration test, `blizzard:store-contract`, and the credential
 invariants' component tests, all on SQLite, and the portable SQL `bzh:sql-portable` holds each statement to.
