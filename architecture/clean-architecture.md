@@ -195,10 +195,13 @@ each hub shape, each host shape, the host of one, and each selected command grap
 - **Parameter classification.** Every parameter is a registered or context key, or its type stands in the guard's
   classification table under its class above.
 - **Unregistered owned construction.** No module under `blizzard/src/blizzard/` hand-builds a class a graph owns outside
-  that class's own provider or the wiring that registers it.
+  that class's own provider or the wiring that registers it. A class registered under a generic key, as `HostRunnerSet`
+  is, counts as owned, and a subscripted construction of it is judged like a plain one.
 - **One adapter instance per port family.** No concrete adapter is the source of two owned registrations in one graph.
 - **Root registration.** No root in `PROCESS_ROOTS` but the edge registrar calls a registration verb.
-- **Edge-provider admission.** The edge registrar registers only a provider that takes an edge input or joins two areas.
+- **Edge-provider admission.** The edge registrar registers only a provider that takes an edge input or joins two areas,
+  and refuses a provider defined outside `runner/composition.py` and `runner/loop_wiring.py`, an `unsupplied`
+  declaration aside.
 - **Service bundle.** No registered or context key is a field-only record holding two or more registered keys unless the
   classification table names it, and no route or gate dependency returns such a record or tuple unless it is an
   `@inject_sync` function whose every parameter is a `FromDishka` key, another such dependency, or a request value.
@@ -310,9 +313,10 @@ The runner host:
   the clock. Admission does not claim a provider for the registrar: an area's wiring registers its own service over
   another area's port, as `runner/hosting/wiring.py` does `hub_noticed_retirement` over the hub area's, and
   `runner/wiring.py` reads `HostConfig` for the host infrastructure. An edge provider is defined in
-  `runner/composition.py`, with two exceptions: one that builds or takes a type `runner/loop_wiring.py` defines is
-  defined there, and the registrar defines three itself — the host's runner reconcile and pass stepper
-  (`runner_reconcile`, `registered_host_pass_stepper`) and each child's store binding (`runner_store_binding`).
+  `runner/composition.py`, or in `runner/loop_wiring.py` when it builds or takes a type that module defines; the
+  registrar defines none, and the host's runner reconcile and pass stepper (`runner_reconcile`,
+  `registered_host_pass_stepper`) and each child's store binding (`runner_store_binding`) are defined in
+  `runner/composition.py`.
 - `runner/loop_wiring.py` holds the loop's providers, which the edge registrar registers on each runner child at the
   runner lifetime: `loop_context_factory` builds its `LoopContextFactory`, `resume_marking` its restart-resume hooks and
   `open_runner_stepper` its `RunnerStepper`, each a type the module defines, and `runner_status_service` takes that
@@ -323,6 +327,9 @@ The runner host:
   so an adapter never resolves the host's unbound connections. A new runner store is born there, through
   `_register_bound` or a factory over the bound connections, and the area owning its ports aliases them onto it in that
   area's `register_runner_store_ports`.
+- One `HostRunnerSet` exists per attached root, each opened by the registered `HostRunnerSets` factory
+  (`runner/hosting/reconcile.py`); the first root binds the registered process-lifetime set, which the reconcile and the
+  per-runner accessors share, and a later root opens its own over the same roster.
 - `HostRunnerSet` (`runner/hosting/reconcile.py`) alone opens and closes runner children, one per start attempt, through
   the `IRunnerChildren` its `bind` hands it. `ScopedRunnerChildren` (`runner/composition.py`) implements it: it holds
   the process scope, opens each child, and resolves the child's eager types and its roster entry. The set stores and
