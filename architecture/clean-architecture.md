@@ -468,7 +468,8 @@ instead of the package's public surface, so the adapter can no longer change wit
 
 **Detect.** A module outside `<pkg>/` importing a module under `<pkg>/internal/`, by absolute, relative, or
 `from <pkg> import internal` form. `tests/guards/test_layering.py`'s generic check fails the unit tier on it, over every
-`internal/` under `blizzard/src/blizzard/`, naming the owner.
+`internal/` under `blizzard/src/blizzard/`, naming the owner. Ruff's `PLC0414` refuses an `X as X` re-export outside an
+`__init__.py`; no check sees an assignment such as `name = InternalClass`.
 
 **Do.** `blizzard/src/blizzard/foundation/store/batching.py` is the public home of the id-batching both daemons' stores
 share.
