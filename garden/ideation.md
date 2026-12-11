@@ -3,7 +3,7 @@
 The gardening axis that holds the product as built to the intent its charter declares, and asks what it could become. A
 spoke of the [garden registry](./index.md); the four fields below are the shape `canon:gardening-axes` requires. Each
 scope is a place to ideate — the surfaces a person drives, blizzard's structure, what the fleet uses, what the fleet
-spends — and each field below is stated per scope where they differ.
+spends, what blizzard can prove about itself — and each field below is stated per scope where they differ.
 
 ## Evaluates
 
@@ -52,16 +52,29 @@ sessions leave a trace of using:
 - Two graphs buying the same outcome at prices nothing about their work explains.
 - A tier or effort default that pays for more model than the step's work uses.
 
+**`verification`** — what the charter promises that blizzard cannot prove, proves only by hand, or cannot show to
+whoever judges a change, where a new capability would make it cheap:
+
+- Several declared gaps with one cause, which one mechanism would close together.
+- A manual method whose steps and pass condition need no person's judgement, so a tier, a mock lever, or a fixture could
+  carry it.
+- A state or sequence of events the charter promises to survive that the mock fleet cannot produce, so production is the
+  first place anyone sees it.
+- A situation a persona meets that no fixture holds, or that a fixture holds unconvincingly, so a change to the surface
+  showing it is judged without it.
+- A proof that exists but runs too late or too rarely to catch the fault it was built for.
+
 ## Scope
 
 One slug per place to ideate.
 
-| Slug           | Ground                                                                                                                                                                      |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `features`     | Blizzard's surfaces — the web board, the hub and runner command surfaces, and the hub's HTTP API — read one surface at a time against the personas they serve               |
-| `architecture` | Blizzard's structure as built — the hub, runner, shared spine, and web suite — together with the constraints [`../architecture/`](../architecture/index.md) declares for it |
-| `usage`        | The skills, agent types, agent-facing context files, and worker-executed graph nodes the workspace and blizzard declare, against the calls sessions make of them            |
-| `cost`         | The fleet's model spend, summed per node across every graph that declares it and per graph by each chunk's current graph pin                                                |
+| Slug           | Ground                                                                                                                                                                                                   |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `features`     | Blizzard's surfaces — the web board, the hub and runner command surfaces, and the hub's HTTP API — read one surface at a time against the personas they serve                                            |
+| `architecture` | Blizzard's structure as built — the hub, runner, shared spine, and web suite — together with the constraints [`../architecture/`](../architecture/index.md) declares for it                              |
+| `usage`        | The skills, agent types, agent-facing context files, and worker-executed graph nodes the workspace and blizzard declare, against the calls sessions make of them                                         |
+| `cost`         | The fleet's model spend, summed per node across every graph that declares it and per graph by each chunk's current graph pin                                                                             |
+| `verification` | The [verification matrix](../verification/blizzard.md) with its [gaps](../verification/blizzard/gaps.md) and manual methods, the test tiers it declares, and the mock fleet with its levers and fixtures |
 
 ## Criteria
 
@@ -74,8 +87,12 @@ product could become rather than a finding of drift.
 
 `features` reads the code and the charter and nothing else. `architecture` reads the code, the charter, and
 [`../architecture/`](../architecture/index.md) — the constraints are its subject, not its yardstick: a proposal here may
-argue for adding, changing, or retiring one. `usage` and `cost` read the fleet's own numbers through the runner's
-lease-scoped analytics surface; the summaries are the evidence, the transcripts behind them are not:
+argue for adding, changing, or retiring one. `verification` reads the charter, the matrix, and the code, tests, and CI
+workflows that show what a proof covers and when it runs. The matrix is its subject too: a declared gap is deliberate
+and [its file](../verification/blizzard/gaps.md) invites no tier around it, so a proposal to close one names the
+guarantee it leaves unproven, argues that proving it is worth what the mechanism costs, and answers any reason the entry
+gives against a tier. `usage` and `cost` read the fleet's own numbers through the runner's lease-scoped analytics
+surface; the summaries are the evidence, the transcripts behind them are not:
 
 | Scope   | Evidence                                                                                                                                                                      |
 | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -102,6 +119,10 @@ These bodies bound what counts as a gap:
   `architecture` holds is the opposite reading of the same ground — whether the constraints themselves, and the
   structure they shape, are the right ones — so a proposal there argues for a different rule or shape, never that the
   code breaks the current one.
+- For `verification`, what existing checks already show is out of range: a test that runs code without pinning it is the
+  [`mutation-testing`](./mutation-testing.md) axis's finding, and a declared check that is red or warning is the
+  [`fitness`](./fitness.md) axis's. What `verification` holds is the proof that is missing, made by hand, or made too
+  late, and the situation no fixture shows.
 - For `usage`, the [`agent-facing-context`](./agent-facing-context.md) axis's judgement of the harness's prose is out of
   range: what `usage` holds is only what the counts show, so a file every standard passes is still in range when the
   counts say no session opens it, and a file the counts show well read is out of range however its prose drifts.
@@ -122,3 +143,5 @@ Every run records, proposals or none:
     stop carrying something is meant to move.
   - `cost` — the share of the window's spend the run's proposals name, how much of what the fleet paid the run found a
     better use for.
+  - `verification` — how many blind spots the run's proposals would remove: each declared gap or manual method retired
+    whole, each guarantee newly proven that the matrix never listed as a gap, and each situation added to the fixtures.
