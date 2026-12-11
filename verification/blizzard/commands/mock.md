@@ -93,11 +93,11 @@ down it exits 2 naming the service and changes nothing; and the library's files 
 ### blizzard-mock:gate
 
 `mise run gate` (`[tasks.gate]`) runs the ordinary checks locally: ruff format --check, ruff check, pyright,
-`uv run pytest -m "not needs_blizzard"`, and the process-reference Vale rule. Run `mise run test -- -m needs_blizzard -n auto`
-with a synced sibling blizzard checkout for the separate parity proof; it is the command `gate.yml` runs, spread over one
-xdist worker per CPU (`-n 4` pins four). `gate.yml` runs the Vale rule as its own
-dedicated job, installing it through `jdx/mise-action` the same way the `quality` job already installs mise to run
-`mise run lint`/`typecheck`.
+`uv run pytest -m "not needs_blizzard"`, and the process-reference Vale rule. Run
+`mise run test -- -m needs_blizzard -n auto` with a synced sibling blizzard checkout for the separate parity proof; it
+is the command `gate.yml` runs, spread over one xdist worker per CPU (`-n 4` pins four). `gate.yml` runs the Vale rule
+as its own dedicated job, installing it through `jdx/mise-action` the same way the `quality` job already installs mise
+to run `mise run lint`/`typecheck`.
 
 ### blizzard-mock:process-ref-lint
 
