@@ -41,10 +41,10 @@ reads despite a large unchanged subtree.
 
 The same tier also binds a whole-CLI external-tool fake the mock fleet emits (`bzh:external-cli-fake-is-service-tier`).
 
-**Kept transition-era export**
-(`tests/service/hub/config-kept-export.spec.ts::test_a_kept_transition_era_export_applies_cleanly_and_exports_with_defaults`)
-applies a version-2 export kept from a hub that still took the forge address fields to a real hub, unrefused and
-unwarned, and checks it exports with current repository defaults.
+**Kept version-2 export**
+(`tests/service/hub/config-kept-export.spec.ts::test_a_kept_version_2_export_is_refused_naming_version_3_and_writes_nothing`)
+applies a version-2 export kept from a hub that still read it, its records naming secrets, to a real hub, and checks it
+is refused at its version, naming version 3, and writes nothing.
 
 When lease scratch is too long for Unix sockets, set `TMPDIR="$BLIZZARD_TMPDIR"` and `BLIZZARD_TEST_HOST_RUNTIME` to a
 unique private short directory for the Playwright host and scratch-host runtime directories. Keep logs, homes, fixture
