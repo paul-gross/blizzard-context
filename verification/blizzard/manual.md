@@ -1226,15 +1226,15 @@ with a routine's charge.
 - The hub holds no repository record — create none. With the env's mock forge, delivery resolves each cited commit
   against fixture origins that hold no real commit, and rejects every delta.
 - The verification runner has its own runtime directory, joined to the env-local hub with
-  `blizzard runner init <dir> --hub <env-local hub url>`, which adds it there and writes its token to `<dir>/.env`, for
-  its first start to seal in its host store. Then set the `[[runner]]`'s `name`, add the `[[workspace]]` its binding
-  names — `init` declares none — with `envs` set to the dedicated env, the runner's binding to `agents = 1`,
-  `[worker] path_prepend` to the mise shims, and `[opencode] enabled = false`, with `BZ_HARNESS_BINARY` set to the real
-  harness and `base_branch` set to the branch under test. It starts from a clean environment, never the env band, so no
-  mock fence reaches the real harness. The runner resets the dedicated env to `base_branch` on every acquire; a branch
-  already checked out in another env's worktree cannot be that base, so name a remote-tracking ref that only the
-  verification needs (`git update-ref refs/remotes/origin/<name> <sha>`). A repo that lacks the ref falls back to its
-  own main, so the ref is set only in the repo under test.
+  `blizzard runner init <dir> --hub <env-local hub url>`, which adds it there and seals its token in its host store.
+  Then set the `[[runner]]`'s `name`, add the `[[workspace]]` its binding names — `init` declares none — with `envs` set
+  to the dedicated env, the runner's binding to `agents = 1`, `[worker] path_prepend` to the mise shims, and
+  `[opencode] enabled = false`, with `BZ_HARNESS_BINARY` set to the real harness and `base_branch` set to the branch
+  under test. It starts from a clean environment, never the env band, so no mock fence reaches the real harness. The
+  runner resets the dedicated env to `base_branch` on every acquire; a branch already checked out in another env's
+  worktree cannot be that base, so name a remote-tracking ref that only the verification needs
+  (`git update-ref refs/remotes/origin/<name> <sha>`). A repo that lacks the ref falls back to its own main, so the ref
+  is set only in the repo under test.
 - The delta run needs a baseline that both carries the command under test and leaves changed functions with mutants. An
   older commit alone cannot: it may predate the command, or the range may change only functions the method cannot see.
   Build the base as an older commit with the command's own commit cherry-picked onto it, and confirm with a direct run
