@@ -301,10 +301,9 @@ The runner host:
   apart to seed between them. The caller closes what it opened; a stand-in root adds its area through the
   infrastructure's `extend` hook.
 - Each area's `wiring.py` registers its own host and runner services, and its share of the served graph; the host-free
-  graph composes the same area registrations, with `register_store_free` / `register_host_free` declaring what it is
-  lent no input for (`runner/hub/wiring.py`, `runner/leases/wiring.py`, `runner/status/wiring.py` among them).
-  `runner/throttle/wiring.py` is the reference: it aliases the floor-clear write onto the usage-limit `Ref` and
-  registers `SubscriptionFloorClearService`, or declares it absent.
+  graph composes the same area registrations, with `register_host_free` declaring what it is lent no input for
+  (`runner/hub/wiring.py`, `runner/leases/wiring.py`, `runner/status/wiring.py` among them). `runner/hub/wiring.py` is
+  the reference for an area that declares a service absent.
 - `runner/edge_wiring.py` is the edge registrar, a permanent composition root: it registers the edge providers through
   the one function each of the production and stand-in host graphs calls. It admits a provider whose signature names an
   edge input — a type of a top-level `runner/` module, as `BuiltRunner`, `RunnerConfig`, `HostConfig` and the
@@ -347,14 +346,13 @@ The runner host:
   service from the infrastructure scope's resolver.
 - A host service that exists only on some hosts is registered as `T | None` on every graph the app serves from, and the
   route that reaches it refuses by name. An app built without a host root serves from `open_host_free`, which opens a
-  runner child per served runner over leaf inputs only — the store engine when it has one, clocks, tracing settings and
-  hub clients lent to its process scope, and the child's own `BuiltRunner`, from which its store binding is built — and
-  composes it from the hosted child's area registrations. Over no engine, each store-backed area declares its keys
-  through its own `register_store_free`; an area whose host-only inputs it is not lent declares them through its own
+  runner child per served runner over leaf inputs only — the store engine, clocks, tracing settings and hub clients lent
+  to its process scope, and the child's own `BuiltRunner`, from which its store binding is built — and composes it from
+  the hosted child's area registrations. An area whose host-only inputs it is not lent declares them through its own
   `register_host_free`, as an owned `unsupplied` factory a test can replace, or registers a default where a route serves
-  without the host input (an empty `HarnessRegistry`, a `SelfTestService` reading its results store when it has one). An
-  unsupplied service answers `503` through `ServiceAbsent`. A test substitutes a service by registry replacement before
-  validation, through the `overrides` hook, never by handing a prebuilt service in.
+  without the host input (an empty `HarnessRegistry`, a `SelfTestService` reading its results store). An unsupplied
+  service answers `503` through `ServiceAbsent`. A test substitutes a service by registry replacement before validation,
+  through the `overrides` hook, never by handing a prebuilt service in.
 - A host-root route takes its services through `FromDishka[...]` under `@inject_sync` from the host's process scope
   (`host_request`); a `/runners/{id}` route from its runner's child (`bind_runner`). A host route reporting per runner
   takes `ServedRunners`. `app.state` holds only the classified lifecycle and bridge slots, read only by the bridge
