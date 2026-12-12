@@ -69,13 +69,17 @@ explains:
   the interrupted entry. The scenario asserts the worker is dead, the takeover ended, a fresh forced entry admitted and
   the invariant checker green.
 - `binding-recovery.`, the runner's mismatched-binding recovery windows, is swept by
-  `test_kill9_at_binding_recovery_crash_point` over `binding-recovery.after-intent`,
-  `binding-recovery.after-hub-release`, and `binding-recovery.after-binding-release`. The scenario replaces a running
-  chunk's local bindings with stale allocations while leaving its hub route intact, kills the runner at each boundary,
-  and checks the captured recovery intent. After an unarmed restart it checks completion, one lease closure, release of
-  the stale bindings without releasing the original route allocation, no duplicate lease or invocation, and invariants
-  at the kill and after recovery. The `after-hub-release` case also exercises a replacement route claimed before replay,
-  checking that the replacement route and its allocation survive. It is the bounded-CI representative.
+  `test_kill9_at_binding_recovery_crash_point`. The scenario replaces a running chunk's local bindings with two stale
+  allocations while leaving its hub route intact, kills the runner at each boundary, and checks the captured recovery
+  intent. After an unarmed restart it checks completion, one lease closure, release of the stale bindings without
+  releasing the original route allocation, no duplicate lease or invocation, and invariants at the kill and after
+  recovery. Its points, with what each adds:
+  - `binding-recovery.after-intent`.
+  - `binding-recovery.after-hub-release`, the bounded-CI representative: also exercises a replacement route claimed
+    before replay, checking that the replacement route and its allocation survive.
+  - `binding-recovery.after-first-binding-release`: at the kill, one stale binding is released, the other still held,
+    and the lease still open.
+  - `binding-recovery.after-binding-release`: at the kill, no stale binding is held and the lease is still open.
 - `release.`, the throttle-release windows armed on the runner, is swept by `test_kill9_at_release_crash_point`. For
   `release.binding-after-release`, the basic provider admits only one environment per claim, so the fixture explicitly
   creates a second basic allocation and seeds it into the running chunk's local bindings and hub route. The kill lands
