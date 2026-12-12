@@ -261,7 +261,10 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   (near-equal left/right gaps) and its own `.p-body` scrolls a tall projection while the page behind it does not
   (`scrollTop` becomes positive on the body, stays `0` on `document.scrollingElement`), and
   `CdkTrapFocus`/`cdkTrapFocusAutoCapture` keep focus inside the panel on open and across eight real `Tab` presses —
-  layout and real focus-management claims jsdom cannot make.
+  layout and real focus-management claims jsdom cannot make. After a refused save that disabled the focused control (a
+  `KitForm` Save, or a footer of plain kit buttons, including one left with every action disabled), focus is on the
+  ringless panel and a real `Escape` emits `closed`; a field the refusal names, or one clicked during the save, keeps
+  focus. Proven able to fail by removing `KitDialog`'s focus restore.
 - `kit-confirm-dialog.shell-sweep.spec.ts` covers `KitConfirmDialog`: Cancel and confirm controls share the dialog
   footer row, and repeated real `Tab` presses keep focus inside the composed confirmation prompt.
 - `kit-tooltip.shell-sweep.spec.ts` covers `KitTooltip`: a real pointer hover and a real keyboard `Tab` focus each open
