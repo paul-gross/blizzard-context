@@ -88,16 +88,17 @@ worker node's judgement ([edges](../graphs/edges.md)).
   though a proven excess count is enough to bounce. For a worker repairing a bounce, the
   [feature delivery workflow](../../workflows/feature-delivery.md) routes to the node's repair instructions.
 - **Automatic method choice.** For GitHub `merge-on-checks` with `any`, the forge offers allowed methods in preference
-  order: merge commit, rebase-merge, then squash. Strict history requires rebase-merge or squash, never a merge commit;
-  if neither is enabled it escalates as forge configuration. Even with an allowed method, an eligible unmerged strict
-  change escalates instead of merging: the forge merge interface cannot fence the checked base against a rewind. Already
-  merged changes can still be recovered. A method-specific incompatibility permits trying the next allowed method —
-  never for an unlandable head, which bounces (below); exhaustion, or no allowed method, answers `failure` at once with
-  the cause `method-refused`, the allowed set and reasons. A behind change uses a rebase update under strict history or
-  when merge commits are disabled. The updated head must be admitted and checked independently before landing: its
-  checks must pass or be neutral, or its successful empty check read must be permitted by `allow_no_ci`. Results from
-  the prior head are not reused. Rebase-merge and squash can produce a different landed revision, which is recorded
-  without another post-landing check. Repository method settings are distinct from adapter and credential capabilities.
+  order: merge commit, rebase-merge, then squash. `linear` uses only rebase-merge and `single-commit` only squash; if
+  the required method is disabled, delivery escalates as `forge-config`, naming the configured methods, without
+  fallback. Before a strict-history merge, the base is rechecked; a moved base waits for a fresh comparison. Already
+  merged changes can still be recovered. With `any`, a method-specific incompatibility permits trying the next allowed
+  method — never for an unlandable head, which bounces (below); exhaustion, or no allowed method, answers `failure` at
+  once with the cause `method-refused`, the allowed set and reasons. A behind change uses a rebase update under strict
+  history or when merge commits are disabled. The updated head must be admitted and checked independently before
+  landing: its checks must pass or be neutral, or its successful empty check read must be permitted by `allow_no_ci`.
+  Results from the prior head are not reused. Rebase-merge and squash can produce a different landed revision, which is
+  recorded without another post-landing check. Repository method settings are distinct from adapter and credential
+  capabilities.
 - **An unlandable head bounces at once.** The first effective method is the one the repository lands by, and no later
   method stands in for it on a head it cannot land. When that method is rebase-merge and the forge reads the change as
   not rebaseable — typically a head carrying merge commits — `merge-on-checks` answers `conflict` as soon as it reads
@@ -109,13 +110,13 @@ worker node's judgement ([edges](../graphs/edges.md)).
   to date by a method that lands; findings without them leave the repair to rebase, which every method lands.
 - **A refusal only the branch or settings can clear ends the attempt.** A merge refused by a linear-history rule on a
   branch carrying merge commits, or whose commits cannot be read in full, answers `conflict` at once; with no merge
-  commit it is a refusal of that method, and the next allowed method is tried; a forge that does not answer that read
-  leaves the attempt waiting as `forge-silent`. A signature rule, or any other or unrecognised protection rule, answers
-  `failure` at once; when the refusal names no rule, its cause names one only where the branch's rules say it could have
-  refused — linear history on a branch carrying a merge commit, else signatures — and is `branch-rule/other` otherwise.
-  A refusal naming only required checks or review, a stale head or base, or one the forge's answer cannot classify
-  waits, since the next poll can see something different; its cause is named if the poll times out. A refusal naming
-  several rules ends the attempt if any one would. Repositories already landed stay landed.
+  commit it is a refusal of that method, and under `any` the next allowed method is tried; a forge that does not answer
+  that read leaves the attempt waiting as `forge-silent`. A signature rule, or any other or unrecognised protection
+  rule, answers `failure` at once; when the refusal names no rule, its cause names one only where the branch's rules say
+  it could have refused — linear history on a branch carrying a merge commit, else signatures — and is
+  `branch-rule/other` otherwise. A refusal naming only required checks or review, a stale head or base, or one the
+  forge's answer cannot classify waits, since the next poll can see something different; its cause is named if the poll
+  times out. A refusal naming several rules ends the attempt if any one would. Repositories already landed stay landed.
 - **The policy is the repository's.** How a change lands is a fact about the repository it lands in: each repository
   record carries a landing policy, and the `land` action runs each repository's own. A policy is accepted only on a
   forge that offers its required capabilities. The policies are:
