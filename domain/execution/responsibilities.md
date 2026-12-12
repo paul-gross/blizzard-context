@@ -48,6 +48,9 @@ The entry also reports the version the runner last registered with and where the
 within the window, unversioned, or refused and why. A registration the window refuses still records that judgement, and
 the runner claims nothing until a later registration is admitted.
 
+During a hub-first upgrade, a supported older runner interprets a claim denial as the same outcome it would have before
+the hub upgrade, so the denial does not misdirect its work or strand it.
+
 The entry also reports why the runner is declining: one reason for each throttle saying no to new work right now — the
 throttle, the reading, the subscription it concerns, and when its hold expects to lift — and none while a brake holds
 the runner or when nothing says no. Like capabilities, it is the runner's own assertion, superseded whole on every
