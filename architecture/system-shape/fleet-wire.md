@@ -94,10 +94,11 @@ forbidden. A route missing from an older host is not a refusal: the `404` from a
 `blizzard/src/blizzard/runner/cli/flag_gate.py`, keeps its own reasoned suppression and is no fallback.
 
 **Detect.** `cli-refusal-body-confined` (`blizzard:structural-gate`) fails a CLI-tree read of `resp.json()["detail"]`, a
-status-code read of a response the function also passes to `refusal_of`, a status-code comparison on a response assigned
-from a runner-local send (`daemon.send`, `daemon.send_to_host`, `daemon.client`), and a `resp.json()` re-read inside a
-`refusal_of`-dispatching `if`; search the client trees for a status map or any other read of the refusal body outside
-the reader; compare each client-read refusal with the operation's declared problem variants and its observation test.
+status-code read of a response the function also passes to `refusal_of` or `daemon.refusal`, a status-code comparison on
+a response assigned from a runner-local send (`daemon.send`, `daemon.send_to_host`, `daemon.client`), and a
+`resp.json()` re-read inside an `if` that dispatches on either reading; search the client trees for a status map or any
+other read of the refusal body outside the reader; compare each client-read refusal with the operation's declared
+problem variants and its observation test.
 
 **Do.** A verb that acts on one refusal compares the reader's `type` with the registered URN.
 
