@@ -238,7 +238,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   line and entry line must genuinely stack with a real gap, proving `graph-detail-lifecycle.css`'s `:host` flex column
   supplies spacing within the container's single flex slot; proven able to fail by setting that `:host`'s `gap` to `0`.
 - `new-hub-item.shell-sweep.spec.ts` mounts the new hub item dialog on stubbed reads at 1280px and 320px. The panel
-  stays inside the viewport, and its title, body, urgency, and submit controls stay inside the panel.
+  stays inside the viewport, its title, body, urgency, and submit controls stay inside the panel, and the urgency
+  selection displays the active tenant default.
 - `questions-gates.shell-sweep.spec.ts` mounts the questions and gates views with domain inputs at 1280px, 390px, and
   320px, checking a rendered question option and gate origin, that their roots have no horizontal overflow, and that
   each row's right edge stays inside its root.
