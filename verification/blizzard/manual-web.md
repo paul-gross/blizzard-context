@@ -7,14 +7,13 @@ Full detail for the `web:` manual methods named in [`../blizzard.md`](../blizzar
 section per row, in that table's order. The `blizzard:` methods live in [`./manual.md`](./manual.md) and the
 `blizzard-mock:` methods in [`./manual-mock.md`](./manual-mock.md).
 
-The methods other than [`web:manual-form-adoption-census`](#webmanual-form-adoption-census), which reads the tree and
-runs gates rather than driving a page, are driven by a human, or a `frontend-verifier` agent through Chrome DevTools, in
-a real Chromium browser — the pass condition is a rendered view and a gesture's effect, and the evidence is the method's
-written report of what it verified, never a screenshot ([`./tier-rules.md`](./tier-rules.md),
-`bzh:visual-change-needs-a-render`). A caller dispatching `frontend-verifier` tells it to capture no screenshot and to
-report in words; these steps hold over the agent's own screenshot defaults. Every browser method starts, from the
-workspace root, from the same provisioned env with its services up and its shell vars sourced; the board and panel
-methods drive the env's daemons, and the workshop needs no daemon:
+The browser methods are driven by a human, or a `frontend-verifier` agent through Chrome DevTools, in a real Chromium
+browser — the pass condition is a rendered view and a gesture's effect, and the evidence is the method's written report
+of what it verified, never a screenshot ([`./tier-rules.md`](./tier-rules.md), `bzh:visual-change-needs-a-render`). A
+caller dispatching `frontend-verifier` tells it to capture no screenshot and to report in words; these steps hold over
+the agent's own screenshot defaults. Every browser method starts, from the workspace root, from the same provisioned env
+with its services up and its shell vars sourced; the board and panel methods drive the env's daemons, and the workshop
+needs no daemon:
 
 ```bash
 winter provision <env>
@@ -206,3 +205,28 @@ pull request or commit that claims this method — rather than in this file.
 **Passes when.** Every step-2 hit classifies under one of the four kinds, every bound template composes `KitField` over
 a schema and a domain draft, the structural gate passes with no exemption, the superseded inventory has no hits, and the
 three sweeps pass.
+
+### `web:manual-dependency-resolution`
+
+**Surface.** The web lockfile's reproducibility under ordinary npm peer resolution, the installed dependency paths, and
+the complete audit result. This is an ungated observation, not an audit policy.
+
+**Setup.** Provision the feature env, stop its web dev servers and workshop, and run from its `blizzard/web` directory.
+Record the revision and ensure the worktree's intended lockfile is present. Use ordinary npm peer resolution: do not use
+`legacy-peer-deps`, `force`, or equivalent configuration. Check the effective npm configuration and environment for
+these settings. Lock generation instructions live in `package.json`.
+
+**Steps.**
+
+1. Record `node --version`, `npm --version`, and `sha256sum package-lock.json`.
+2. Run `npm install`, recording its complete output and exit status, then hash `package-lock.json` again.
+3. Run `npm ci`, recording its complete output, exit status, and warnings.
+4. Run `npm ls --all` and record its complete output and exit status to capture dependency paths.
+5. Run `npm audit` and record its complete output and exit status, including advisories and suggested remedies.
+
+**Evidence.** Keep the revision, effective peer-resolution settings, commands, hashes, outputs, and exit statuses with
+the change under review. Run this method on the base and the changed tree when comparing a dependency update.
+
+**Passes when.** The install succeeds without changing the lockfile, the clean `npm ci` and `npm ls --all` succeed, and
+the dependency paths and complete audit result are recorded. The audit must complete, but advisories and their nonzero
+exit status do not fail this method.

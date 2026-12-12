@@ -228,6 +228,7 @@ under verification is to that claim — a probe whose steps merely pass through 
 | `web:manual-panel`                                        | The runner panel driven in a real browser against a running runner                    |
 | `web:manual-workshop`                                     | A part of the board or the panel judged on its own in the workshop                    |
 | `web:manual-form-adoption-census`                         | Kit input controls in app templates left off the shared forms path                    |
+| `web:manual-dependency-resolution`                        | The web dependency lock, peer resolution, dependency paths, and audit                 |
 | `blizzard-mock:manual`                                    | The winter-wired mock forge and an isolated persistent forge across restart and reset |
 | `blizzard-mock:manual-fixture-schema`                     | The offline fixture schema CLI and checked-in schema                                  |
 | `blizzard-mock:manual-fixture-apply`                      | File-based fixture check and apply against an isolated hub and forge                  |
