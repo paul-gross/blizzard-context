@@ -158,7 +158,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   and sets each runner's facts above its held chunks, every held chunk a finger-sized link, with no horizontal overflow.
   Connection, Subscription usage, Runners and Workspaces stack in that order inside the viewport. The host origin link
   uses the link role and retains a focus-role keyboard outline. At 390px and 1280px online and offline runner names use
-  emphasis, held chunk ids use the ref role, and versions use metadata.
+  emphasis, held chunk ids use the ref role, and versions use metadata. At both widths last-report, registered, and
+  added dates and the last-report secondary text use metadata, and the agents fact uses body.
 - `runner-instance-detail.shell-sweep.spec.ts` covers the runner view the phone's Fleet tab opens for a runner under a
   host: at 390px and 320px, with a long runner name, a long host name and the Pause/Resume button, its one-line title
   bar stays inside the viewport, the name truncates, and the button stays whole and clear of the title, for a running
@@ -171,7 +172,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   active one yet draws no outline, an arrow key then rings the newly active card and not the list, and blurring the list
   drops the ring. An idle runner's "holds no chunks" line starts on its own heading's line at 1280px and 390px. Proven
   able to fail by removing the card's focus ring, and by dropping the runner row's status-line padding reset. Online and
-  offline hostless runner names use emphasis at 390px and 1280px.
+  offline hostless runner names use emphasis at 390px and 1280px; at both widths their registered and added dates use
+  metadata and the workspace fact uses body.
 - `session-recovery-view.shell-sweep.spec.ts` covers `SessionRecoveryView`, which the runner app renders in place of the
   whole panel when a federation bounce could not complete silently: at 390px and 320px the view must have no horizontal
   overflow; proven able to fail by adding `white-space: nowrap` to `.detail`.
@@ -186,7 +188,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   narrow widths bind (`bzh:narrow-viewport-tier-rule`). On All with several projects the record header leads with its
   project's swatch, named for the project and on screen at 1280px, 390px, and 320px, and no swatch renders without a
   marker. The record, activity, and strategy panels sit in one panel stack, one equal non-zero gap apart, with no panel
-  body opening a scrollport of its own and no overflow at 1280px, 390px, and 320px.
+  body opening a scrollport of its own and no overflow at 1280px, 390px, and 320px. At 1280px and 390px the last-swept
+  and next dates use metadata, while the scope cell uses body and the cadence link remains present.
 - `scope-panel.shell-sweep.spec.ts` covers the gardening tab's scope panel (`FleetScopePanel`), stood up alone with
   `canEdit` on so Edit and Retire render, and with a related-routines list whose second entry is a long hyphenated
   routine name. At 1280px, 390px, and 320px the header's slug, state, Edit, and Retire must be on screen, a generated
@@ -195,7 +198,7 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   stay on screen at the same widths with no horizontal overflow of the dialog. Gardening sits in the hub's mobile bottom
   tab bar, so the narrow widths bind (`bzh:narrow-viewport-tier-rule`). With a project marker the header leads with the
   project's swatch, named for the project and on screen with no header overflow at 1280px, 390px, and 320px, and none
-  without one.
+  without one. At 1280px, 390px, and 320px the sweep date uses metadata and the description uses body.
 - `cadence-panel.shell-sweep.spec.ts` covers the gardening tab's cadence panel (`FleetCadencePanel`), stood up alone
   with `canEdit` on and a chore whose routine slug and scope list are long. At 1280px and 390px the facts, the attention
   list, and each chore must genuinely stack — distinct `top`s — with its one next moment listed, no horizontal overflow
@@ -207,7 +210,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   sits in the hub's mobile bottom tab bar, so the narrow width binds (`bzh:narrow-viewport-tier-rule`). At 1280px,
   390px, and 320px the cadence and chores panels sit in one panel stack a non-zero gap apart, with no panel body opening
   a scrollport of its own and no overflow; the chores form a divided list — no hairline above the first, one between
-  consecutive chores, and none drawn by a chore's own `article`.
+  consecutive chores, and none drawn by a chore's own `article`. At 1280px and 390px the unlinked last-run and due dates
+  and next moment use metadata, while the errand's first cell uses body and its Run control remains present.
 - `setup-config.shell-sweep.spec.ts` covers the Setup config surfaces' two layouts, mounting the presentational
   `ConfigRecordPanel` and `ConfigMaster` directly with the inputs each layout receives. At 1280px the detail must carry
   its write controls and no CLI command, and the list must offer New. At 390px and 320px the detail must render none of
@@ -324,7 +328,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   stack, the form's Run and Cancel buttons must sit side by side, Cancel after Run, with Cancel's right edge staying
   inside the panel's, and at 1024px the delta baseline block's finding-set-id line must sit above its per-repo
   landed-since lines — real CSS layout claims jsdom cannot make. The previously-swept marker renders as an uppercase
-  `--cyan` kit label inside its option row.
+  `--cyan` kit label inside its option row. At both widths the baseline date uses metadata, its paragraph uses body, and
+  its revision uses the ref role.
 - `garden-runs.shell-sweep.spec.ts` covers the gardening runs-and-findings tab's two presentational components, each
   mounted directly with plain inputs. `FleetRunList`'s escalated row, at 390px, must carry a genuinely different
   computed `background-color` from a normal row, while its `border-left-color` must equal the normal row's, since the
@@ -348,7 +353,9 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   is not measured and the panel is hidden on that bare route. A selected proposal with no findings has no evidence
   element and `.gp-layout` does not overflow horizontally. Over a tenant of two projects, at 1280px and 390px, each
   proposal row carries its own project's labelled swatch and a tint, the open proposal's header carries its swatch, and
-  the routine filter's options each carry their project's swatch; on a tenant of one project none renders.
+  the routine filter's options each carry their project's swatch; on a tenant of one project none renders. At 1280px and
+  390px the closure date uses metadata for passed, unlisted, accepted-minted, and accepted-declined proposals; the
+  accompanying paragraph uses dim metadata for unlisted and body for the others.
 - `gardening-proposal-pass-dialog.shell-sweep.spec.ts` covers the Pass dialog's own view, mounted directly with plain
   inputs: at 390px and 1024px the footer's Cancel/Pass buttons must genuinely sit side by side, with the submit button's
   right edge inside the dialog panel.
@@ -502,7 +509,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   Timeline `h4` must share computed `text-transform`, `letter-spacing` and `font-size`, and nothing may overflow
   horizontally. Proven able to fail by nesting the Markdown inside `.tx` in `kit-prose-block.html`. With a project
   marker the header leads with the project's swatch, named for the project, with no header overflow, and none without
-  one.
+  one. At 1280px, 390px, and 320px its three fact dates use metadata, the observed count uses body, and the revision
+  uses the ref role.
 - `gardening-findings-filters.shell-sweep.spec.ts` covers the findings tab, which spans every routine and every scope:
   at 390px and 320px the four filter dropdowns (routine, scope, class, state) must render with no filter-label column
   and no horizontal overflow of `.gf-filters`, the finding list's first row must start within the first screen, and an
