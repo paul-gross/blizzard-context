@@ -365,10 +365,10 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   must sit side by side without overlapping, with both edges inside the dialog panel.
 - `gardening-findings-triage.shell-sweep.spec.ts` covers the findings triage list (`FleetFindingList`), mounted directly
   with plain inputs. At 1400px, 390px, and 320px the list itself must carry no horizontal overflow. Separately, a
-  `gone`-flagged row must carry a genuinely different computed `background-color` from a plain row, while its
-  `border-left-color` must equal the plain row's, since the left edge belongs to selection alone — computed-style claims
-  no viewport width changes, since jsdom would accept the `fl-body--gone` class name without ever evaluating it against
-  `finding-list.css`. A project-marked row carries its project's labelled swatch and a tint genuinely different from an
+  `gone`-flagged row at 1400px and 390px must carry a `color-mix` of 10% `--c-warn` and transparent, genuinely different
+  from a plain row's computed `background-color`, while its `border-left-color` must equal the plain row's, since the
+  left edge belongs to selection alone — computed-style claims jsdom cannot establish by inspecting the `fl-body--gone`
+  class alone. A project-marked row carries its project's labelled swatch and a tint genuinely different from an
   unmarked row's, the unmarked row neither, with no row overflowing, at 1280px, 390px, and 320px. Gardening sits in the
   hub's mobile bottom tab bar, so the narrow widths bind (`bzh:narrow-viewport-tier-rule`).
 - `gardening-finding-triage-dialog.shell-sweep.spec.ts` covers the findings triage bulk-action dialog's own view,
