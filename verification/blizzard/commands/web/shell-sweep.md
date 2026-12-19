@@ -172,8 +172,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   active one yet draws no outline, an arrow key then rings the newly active card and not the list, and blurring the list
   drops the ring. An idle runner's "holds no chunks" line starts on its own heading's line at 1280px and 390px. Proven
   able to fail by removing the card's focus ring, and by dropping the runner row's status-line padding reset. Online and
-  offline hostless runner names use emphasis at 390px and 1280px; at both widths their registered and added dates use
-  metadata and the workspace fact uses body.
+  offline hostless runner names use emphasis at 390px and 1280px. At both widths a hostless runner's registered and
+  added dates use metadata and its workspace fact uses body.
 - `session-recovery-view.shell-sweep.spec.ts` covers `SessionRecoveryView`, which the runner app renders in place of the
   whole panel when a federation bounce could not complete silently: at 390px and 320px the view must have no horizontal
   overflow; proven able to fail by adding `white-space: nowrap` to `.detail`.
