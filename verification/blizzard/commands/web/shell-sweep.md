@@ -151,7 +151,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   Grouped under long-named hosts, the board rail and the phone overview keep every host heading, the phone's host link,
   and each host's environment strip inside the panel with no horizontal overflow at 390px and 320px; proven able to fail
   by dropping `minmax(0, 1fr)` from the overview's runner grid. The hosts form a divided list: no hairline above the
-  first host, exactly one between each pair, and no second border on a host group itself.
+  first host, exactly one between each pair, and no second border on a host group itself. At 1280px the unlinked board
+  rail host heading uses `--c-meta`; at 390px the mobile overview heading uses `--c-meta` and its link uses `--c-link`.
 - `host-detail.shell-sweep.spec.ts` covers the host detail the phone's Fleet tab opens full-screen: at 390px and 320px
   its `@container fleet-detail` breakpoint stacks the connection facts, keeps each environment line inside its section,
   and sets each runner's facts above its held chunks, every held chunk a finger-sized link, with no horizontal overflow.
