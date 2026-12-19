@@ -145,17 +145,19 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
 - `runner-view.shell-sweep.spec.ts` covers the board rail's compact runner panel (`RunnerPanelView`): at 390px and
   1280px the first runner's name line — light, name, pause glyphs and last contact — sits above its agent bar, with its
   name and cells on one line inside the panel with no overflow. A runner both locally and hub paused must render its
-  pause glyph in `--amber` and its stop glyph in `--red`, both on the name line, and every runner's light must sit in
-  one fixed-width column. At 390px and 320px a long runner name holds to one ellipsised line beside its whole seen tag,
-  and, where the phone's Fleet tab offers the hub brake, each runner's pause/resume toggle spans the runner at a
-  finger-sized height. Grouped under long-named hosts, the board rail and the phone overview keep every host heading,
-  the phone's host link, and each host's environment strip inside the panel with no horizontal overflow at 390px and
-  320px; proven able to fail by dropping `minmax(0, 1fr)` from the overview's runner grid. The hosts form a divided
-  list: no hairline above the first host, exactly one between each pair, and no second border on a host group itself.
+  pause and stop glyphs in `--c-warn`, both on the name line, and every runner's light must sit in one fixed-width
+  column. At 390px and 320px a long runner name holds to one ellipsised line beside its whole seen tag, and, where the
+  phone's Fleet tab offers the hub brake, each runner's pause/resume toggle spans the runner at a finger-sized height.
+  Grouped under long-named hosts, the board rail and the phone overview keep every host heading, the phone's host link,
+  and each host's environment strip inside the panel with no horizontal overflow at 390px and 320px; proven able to fail
+  by dropping `minmax(0, 1fr)` from the overview's runner grid. The hosts form a divided list: no hairline above the
+  first host, exactly one between each pair, and no second border on a host group itself.
 - `host-detail.shell-sweep.spec.ts` covers the host detail the phone's Fleet tab opens full-screen: at 390px and 320px
   its `@container fleet-detail` breakpoint stacks the connection facts, keeps each environment line inside its section,
   and sets each runner's facts above its held chunks, every held chunk a finger-sized link, with no horizontal overflow.
-  Connection, Subscription usage, Runners and Workspaces stack in that order inside the viewport.
+  Connection, Subscription usage, Runners and Workspaces stack in that order inside the viewport. The host origin link
+  uses the link role and retains a focus-role keyboard outline. At 390px and 1280px online and offline runner names use
+  emphasis, held chunk ids use the ref role, and versions use metadata.
 - `runner-instance-detail.shell-sweep.spec.ts` covers the runner view the phone's Fleet tab opens for a runner under a
   host: at 390px and 320px, with a long runner name, a long host name and the Pause/Resume button, its one-line title
   bar stays inside the viewport, the name truncates, and the button stays whole and clear of the title, for a running
@@ -167,7 +169,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   resolving to distinct computed colours, with aging also distinct from the root text colour. A clicked bare card is the
   active one yet draws no outline, an arrow key then rings the newly active card and not the list, and blurring the list
   drops the ring. An idle runner's "holds no chunks" line starts on its own heading's line at 1280px and 390px. Proven
-  able to fail by removing the card's focus ring, and by dropping the runner row's status-line padding reset.
+  able to fail by removing the card's focus ring, and by dropping the runner row's status-line padding reset. Online and
+  offline hostless runner names use emphasis at 390px and 1280px.
 - `session-recovery-view.shell-sweep.spec.ts` covers `SessionRecoveryView`, which the runner app renders in place of the
   whole panel when a federation bounce could not complete silently: at 390px and 320px the view must have no horizontal
   overflow; proven able to fail by adding `white-space: nowrap` to `.detail`.
@@ -219,7 +222,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   repository name, detail and branch override, at 390px and 1280px: link names, details, branch overrides, badges, and
   actions stay readable and bounded, link text wraps without horizontal overflow and keeps a readable width, the panel
   stacks on the phone and shares a row with actions on desktop, a long override wraps while its badge stays readable and
-  within the row, and the panel never scrolls sideways.
+  within the row, and the panel never scrolls sideways. The branch override uses the ref role and an ordinary value uses
+  the body role.
 - `setup-shell.shell-sweep.spec.ts` covers Setup → Projects: the Setup shell's strip is the shorter, cyan-active sub
   strip with its counts in `--snow` — Changes counted by the change log's `total` — and the projects list and the opened
   project sit in two panels with a 6px gap. On All at 1280px the first project opens beside the list; at 390px the page
@@ -333,7 +337,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   in the hub's mobile bottom tab bar, so the narrow widths bind (`bzh:narrow-viewport-tier-rule`). A project-marked
   `FleetRunList` row carries its project's labelled swatch and a tint genuinely different from an unmarked row's, the
   unmarked row neither, with no row overflowing, and `FleetRunDelta` leads its header with the project's swatch while
-  given a marker and none without one, at 1280px, 390px, and 320px.
+  given a marker and none without one, at 1280px, 390px, and 320px. At 1280px and 390px run subjects, refs, and
+  timestamps use emphasis, ref, and metadata roles respectively.
 - `gardening-proposals-page.shell-sweep.spec.ts` covers the garden proposal docket container's `.gp-layout`
   list-beside-panel split — its `fleet-kit-master-detail` host: the list and panel sit side by side at 1280px; at 740px,
   700px, 390px, and 320px the bare route shows only the docket, while a selected route shows only the detail and a
@@ -488,7 +493,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   composed `FleetFindingPanel` because the timeline is never reached bare in the app: at 390px and 320px a genuinely
   unbroken long note (an ordinary-prose fixture wraps at word boundaries regardless of `overflow-wrap: anywhere` and
   proves nothing) must stay in a row with no horizontal overflow (without measuring line wrapping) — gardening sits in
-  the hub's mobile bottom tab bar, so the narrow widths bind (`bzh:narrow-viewport-tier-rule`).
+  the hub's mobile bottom tab bar, so the narrow widths bind (`bzh:narrow-viewport-tier-rule`). At 390px an absorbing
+  finding id uses the ref role while its label uses dim metadata.
 - `finding-panel.shell-sweep.spec.ts` covers the finding detail panel's Summary and Note, each a `fleet-kit-prose-block`
   in its `markdown` format: at 1280px, 390px and 320px the rail and tick must sit beside both blocks, the Markdown
   paragraph's computed `white-space` must be `normal` rather than an inherited `pre-wrap`, the Summary label and the
@@ -578,7 +584,8 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
 - `project-detail.shell-sweep.spec.ts` covers the Setup project detail page at 1280px and 390px: the empty pick prompt,
   no queue or empty revisions while their reads are in flight, the empty-revisions state once read, and no sideways
   scroll. It also checks the header swatch beside the name at both widths and, on desktop, the color picker dialog's
-  palette chips horizontally bounded inside the dialog.
+  palette chips horizontally bounded inside the dialog. At both widths the unwired project callout uses warning roles
+  for its text, border, and background.
 - `side-nav.shell-sweep.spec.ts` covers the hub's desktop sidebar: expanded and collapsed it takes its declared widths,
   its brand block ends level with the header bar, the collapsed rail's label flyout shows beside a focused item and
   inside the viewport, and a switcher's panel opens beside the rail rather than over it. The active item's label and
@@ -588,7 +595,10 @@ Each spec is named `*.shell-sweep.spec.ts`, mounts a real component tree, and is
   menu on screen and hit-testable.
 - `hub-setting-field.shell-sweep.spec.ts` covers a hub setting's controls at 1280px, 390px, and 320px: the text, number
   and unit-select controls are 37px tall at `--fs-md` with `8px 12px` padding, the unit text is `--fs-md`, the select's
-  trigger button — not only its host — is at least 7rem wide and fills the host, and nothing overflows.
+  trigger button — not only its host — is at least 7rem wide and fills the host, and nothing overflows. With the
+  Settings view mounted at 1680px and 390px, default, custom, dirty, and invalid fields use their respective metadata,
+  accent, and bad roles. The current TOC link and edge use selection before and after scrolling; the TOC is hidden at
+  390px.
 - `account-view.shell-sweep.spec.ts` covers the account page's profile values at 1280px and 390px: each computes to the
   `--c-body` colour, never gold.
 - `kit-skeleton.shell-sweep.spec.ts` covers `KitSkeleton`'s shimmer: each running animation's keyframes hold only
