@@ -90,15 +90,15 @@ narrowed scope is read-only — `ScopedConnections` raises `NarrowedWrite` when 
 `TenantContainers`, which keeps one scope per tenant: a per-request `NarrowedReads` (`hub/scopes`) holds read ports of
 its own types, so a route cannot be handed the tenant's shared one. A view route — a person-facing tenant `GET` not
 gated across the tenant — reads what it returns, and assembles its view, through the `NarrowedReads` that
-`narrowed(verb)` (`hub/api/narrowed.py`; `Viewed` for `fleet:view`) opens over the projects its gate's verb counts in;
-for a caller who holds the verb across the tenant that is every project, whose statements stay as they were. A chunk's
-control verb answers from every project when its caller views the whole tenant, wherever they hold `chunk:control`. The
-read services of `hub/domain` a view returns from belong to it too. Domain services, sweeps and runner routes keep the
-tenant's ports and never hand theirs to a view. Services are resolved from one tenant's container scope, never from the
-unscoped process (`bzh:dependency-injection`). A write on a closed tenant's scope is refused inside its own transaction,
-on SQLite and Postgres alike, so a writer that opened its stores before the close cannot write behind the drain: it
-locks the tenant's row, then reads the deletion fact in a statement of its own, so a write that waited on a concurrent
-close sees that close's commit.
+`narrowed(verb)` (`hub/api/narrowed.py`; `Viewed` for `fleet:view`, `TranscriptsRead` for `transcript:read`) opens over
+the projects its gate's verb counts in; for a caller who holds the verb across the tenant that is every project, whose
+statements stay as they were. A chunk's control verb answers from every project when its caller views the whole tenant,
+wherever they hold `chunk:control`. The read services of `hub/domain` a view returns from belong to it too. Domain
+services, sweeps and runner routes keep the tenant's ports and never hand theirs to a view. Services are resolved from
+one tenant's container scope, never from the unscoped process (`bzh:dependency-injection`). A write on a closed tenant's
+scope is refused inside its own transaction, on SQLite and Postgres alike, so a writer that opened its stores before the
+close cannot write behind the drain: it locks the tenant's row, then reads the deletion fact in a statement of its own,
+so a write that waited on a concurrent close sees that close's commit.
 
 For the opener and locked-scope obligations of a domain unit of work, see `bzh:short-locked-unit`
 ([../repository-access.md](../repository-access.md)).

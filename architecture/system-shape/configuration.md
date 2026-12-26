@@ -295,7 +295,9 @@ operator takes on purpose — and so is any reference to a retired urgency anywh
 naming a former slug is refused rather than taking the slug back ([../../domain/projects.md](../../domain/projects.md)
 §Former slugs), and an entry of any kind a project owns acts in the project its `project` names, by id or slug, resolved
 as [../../domain/projects.md](../../domain/projects.md) §A call that needs a project states. Export writes each project
-by its slug, the `projects` section first, so applying an export back writes nothing. A legacy import links the sources
+by its slug, the `projects` section first, so applying an export back writes nothing. An export read without
+`fleet:view` across the tenant is narrowed, carries `omitted` naming the sections left empty, and is refused by every
+apply: a document that carries the key at all is a copy to read, never a declaration. A legacy import links the sources
 and repositories it writes to the tenant's only project, and is refused when the tenant holds several; each names the
 `github.token` credential reading its secret on its forge, the one held or one the import creates beside the records.
 `VERB_OF` in `blizzard/src/winter_fleet/hub/domain/config_apply/verbs.py` names the verb and area of every `RecordKind`;

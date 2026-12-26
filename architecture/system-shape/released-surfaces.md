@@ -91,8 +91,9 @@ the unknown branch lives.
 ## A field the server always sends is required in the schema (`bzh:wire-sent-is-required`)
 
 **Rule.** A response-only wire model subclasses `winter_fleet.wire.base.WireModel`, so its exported schema lists every
-field as required — a defaulted one included. "Response-only" means all three hold: no request body reaches the model,
-it is not an `SseFramePayload` (whose `to_payload` omits unset fields), and no route serves it with a
+field as required — a defaulted one included. A field with its own `exclude_if` is the one exception: the server leaves
+it out of some replies, so the schema lists it as optional. "Response-only" means all three hold: no request body
+reaches the model, it is not an `SseFramePayload` (whose `to_payload` omits unset fields), and no route serves it with a
 `response_model_exclude_*` flag. A model that fails one of them stays on `BaseModel`: marking a field required where the
 server can omit it misleads the client, and marking one required where a request parses it splits the schema into
 `-Input` and `-Output` components, which the released surface may not do (`bzh:released-surface-additive`).
@@ -101,16 +102,20 @@ server can omit it misleads the client, and marking one required where a request
 fallback, and the fallback re-derives a judgment the wire already made (`bzh:frontend-domain-boundary`).
 
 **Detect.** The `blizzard:unit-test` guard `tests/unit/wire/test_sent_is_required.py` derives the response-only schemas
-from both built apps and fails when one lists an optional property, or when an exclude-flagged model shows up split.
-`blizzard:compat` reports a split that slips past it as a deleted component schema.
+from both built apps and fails when one lists an optional property without an `exclude_if`, or a required one with it,
+or when an exclude-flagged model shows up split. `blizzard:compat` reports a split that slips past it as a deleted
+component schema.
 
 **Do.**
 
 - `class FleetSpendView(WireModel):` with `estimated_cost_usd: float | None = None` — the client reads
   `estimated_cost_usd: number | null`, always present.
+- `omitted: list[str] | None = Field(default=None, exclude_if=...)` on a configuration export — its absence says the
+  export is whole, so a `null` in its place would say something else.
 
 **Don't.**
 
+- An `exclude_if` whose absence tells the client nothing a `null` would not.
 - A defaulted field on a bare `BaseModel` response: the client types it `x?: T | null`, and a consumer writes
   `x ?? fallback`.
 - `WireModel` on a request body, an SSE payload, or a model under `response_model_exclude_none=True`.
