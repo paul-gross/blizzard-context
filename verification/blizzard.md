@@ -222,6 +222,7 @@ under verification is to that claim — a probe whose steps merely pass through 
 | `blizzard:manual-opencode-compatibility-rehearsal`        | The compatibility diagnostic rehearsed offline against a CLI artifact                 |
 | `blizzard:manual-opencode-export-budget`                  | `opencode export`'s wall-clock cost at concurrency                                    |
 | `blizzard:manual-autocompact-window`                      | A declared window compacting a real Claude Code or OpenCode session                   |
+| `blizzard:manual-sentinel-lockdown`                       | A live sentinel's tool access before first use and on each harness version change     |
 | `blizzard:manual-worker-deny-list`                        | A worker `permissions.deny` list closing off tools on a live harness                  |
 | `blizzard:manual-headless-permission-refusal`             | A headless worker's permission request, per harness and mode                          |
 | `blizzard:manual-claude-code-bundle`                      | An operator Claude Code bundle loaded by a real `claude`                              |
