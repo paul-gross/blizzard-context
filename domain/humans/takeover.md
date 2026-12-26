@@ -21,7 +21,8 @@ authorization holds but acceptance does not: an ask is refused, since nothing wo
 submission, since nothing would publish it. A git-commit declaration is accepted, riding no completion.
 
 The person acts on the hub with their own sign-in: a taken-over session, its subagents included, holds neither the
-fleet's mark nor a hub credential the fleet handed it.
+fleet's mark ([../execution/envelope.md](../execution/envelope.md#access-to-the-hub)) nor a hub credential the fleet
+handed it.
 
 ## Forced entry
 

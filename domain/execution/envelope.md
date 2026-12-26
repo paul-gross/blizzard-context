@@ -31,6 +31,19 @@ one way replaces whichever stood before. A workspace stating none has no standin
 returns it to exactly that: nothing stands behind a workspace's prompt to fall back to. An edit needs no restart, and
 reaches every session started after the host takes it up.
 
+## Access to the hub
+
+While the `agent-access` flag is on, everything launched for a step — its worker, judge and resumed sessions, and its
+checks — is marked as the fleet's and is handed no hub credential or address the runner's machine or its operator's
+settings hold, so a step does not act on the hub as whoever is signed in there. While the flag is off, nothing is marked
+or withheld.
+
+A subagent's session is held to the same. Where the harness starts it before the runner can reach it, its first commands
+run unmarked, with whatever sign-in the machine holds, until the runner does.
+
+The values an operator adds to a runner's worker sessions may state neither the mark (`WR_FLEET`) nor the hub credential
+(`WH_TOKEN`), whatever the flag says: only the runner decides either.
+
 ## Two phases, one session
 
 Prompting is two-phase: the envelope instructs the work; when the worker declares done, the judgement prompt is

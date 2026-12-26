@@ -52,7 +52,8 @@ The facets:
   chunk's work. Mint refuses it on a hub-executed node, a shell node and a gate, and refuses a graph where a marked node
   can share a session with an unmarked one ([./declared-sessions.md](./declared-sessions.md#sharing-and-acts_on_hub)).
   While the `agent-access` flag is off, such a graph mints with a warning naming the flag, and the envelope serves the
-  node as unmarked; the graph read still shows the authored value. No runner reads it yet.
+  node as unmarked; the graph read still shows the authored value. The runner resumes no session opened by a step whose
+  value differs.
 - **`retries`** — the bounded failure budget — crashes, verdict-less exits, reaps — and where exhaustion escalates; a
   judged failure edge never consumes it, the budget is per visit — a node re-entered through an edge starts it afresh —
   and neither does a verdict-less exit the runner classifies as its harness hitting a usage limit — that one parks the
