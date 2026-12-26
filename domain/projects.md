@@ -201,9 +201,9 @@ names its own, and a runner that prepared on branches the chunk no longer target
 ## A call that needs a project
 
 Creating something a project owns — a scope, a routine, an operator's garden proposal, a link, a hub item — and finding
-a scope or routine by its name each need a project. A call that names none uses the tenant's project when the tenant
-holds exactly one; otherwise it is refused, and the refusal lists the tenant's projects. A listing that names no project
-reads the whole tenant.
+a scope or routine by its name each need a project. A call that names none uses the only project its caller sees; when
+they see several, or none, it is refused, and the refusal lists the ones they see. A listing that names no project reads
+the whole tenant.
 
 ## Runners serve the projects they declare
 
@@ -253,6 +253,12 @@ They read chunks, the queue, the backlog, flows, questions and decisions this wa
 
 A person who sees the whole tenant reads all of it. Every change, and every rule the hub decides, still sees the whole
 tenant.
+
+A refusal keeps to the same wall. What a rule found in a hidden project may still refuse the act, but the refusal says
+only that a chunk in another project stands in the way, never which one or how many: the chunk that already holds a work
+item, or those that wait on a chunk being deleted. The projects and work sources it lists are the visible ones, and
+naming a hidden work source, repository, or finding is refused as naming one that does not exist. A person who sees the
+whole tenant is told everything.
 
 ## The lens
 
