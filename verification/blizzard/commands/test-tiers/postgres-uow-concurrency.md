@@ -49,6 +49,7 @@ guard are the code under test. Cases run on it, each reporting `PASS` or `FAIL` 
   | A question and its chunk's stop, either order              | Ask first, both land; stop first, the question is rejected and not written.                                            |
   | Two slug moves onto one slug, of projects and work sources | The first takes it; the second is refused as slug-taken, and no former-slug row holds the slug.                        |
   | A slug move onto a slug being left, of both kinds          | Both land; the slug names its new holder alone.                                                                        |
+  | Two projects reversing their interleaved queue entries     | Both reversals persist in the original project slots, including on the ranking key alone.                              |
 
   The two admins' removals meet at the identity lock, which an identity unit takes before its tenant's row. Every other
   scoped write locks its tenant's row first, so under the production guard that row orders each pair. Where a narrower
