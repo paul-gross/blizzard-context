@@ -48,6 +48,11 @@ The facets:
   instead of judged, up to the node's count per attempt, and each exited worker spends at most one. An omitted `nudges`
   takes the runner's nudge setting (default one) at lease mint; `0` judges such an exit at once, and so does an exit
   past the attempt's time limit.
+- **`acts_on_hub`** — true or false, default false: marks a step whose agent acts on the hub rather than only on its
+  chunk's work. Mint refuses it on a hub-executed node, a shell node and a gate, and refuses a graph where a marked node
+  can share a session with an unmarked one ([./declared-sessions.md](./declared-sessions.md#sharing-and-acts_on_hub)).
+  While the `agent-access` flag is off, such a graph mints with a warning naming the flag, and the envelope serves the
+  node as unmarked; the graph read still shows the authored value. No runner reads it yet.
 - **`retries`** — the bounded failure budget — crashes, verdict-less exits, reaps — and where exhaustion escalates; a
   judged failure edge never consumes it, the budget is per visit — a node re-entered through an edge starts it afresh —
   and neither does a verdict-less exit the runner classifies as its harness hitting a usage limit — that one parks the
@@ -74,10 +79,10 @@ limit. Minting needs neither a matching definition nor an available runner. The 
 the [two outcomes](./edges.md#shell-outcomes). Its sole output is the implicit
 [check report](../artifacts/series.md#shell-reports).
 
-The node accepts no `prompt`, `session`, `checks_cwd`, `produces` or `nudges`, no judgement prompt or `requires_checks`,
-no `time_limit_seconds`, and no hub fields (`action`, `with`, `run`, `poll_interval`, `poll_timeout`, `stuck_after`,
-`park_poll_floor_seconds`, `action_timeout_seconds`). An edge cannot add an arrival prompt to it, and no session may
-resume from it.
+The node accepts no `prompt`, `session`, `checks_cwd`, `produces`, `nudges` or `acts_on_hub`, no judgement prompt or
+`requires_checks`, no `time_limit_seconds`, and no hub fields (`action`, `with`, `run`, `poll_interval`, `poll_timeout`,
+`stuck_after`, `park_poll_floor_seconds`, `action_timeout_seconds`). An edge cannot add an arrival prompt to it, and no
+session may resume from it.
 
 The runner checks the chunk's actual edits in its first held environment. Repository commands start at their worktree
 roots and workspace commands at the environment root. The runner determines eligibility before any command runs:
