@@ -25,6 +25,11 @@ one just promoted by two incomparable clocks, an ordering with no meaning to an 
 
 A reorder of one list never repositions a chunk that belongs to the other.
 
+With tenant-wide `queue:reorder`, an operator arranges the whole list. With that permission in specific projects, the
+operator arranges their chunks among the places those projects already hold. Other projects keep their places, even when
+positions tie. The placements below apply within that set: two chunks can be neighbours with another project's chunk
+between them. A reorder returns the list the operator can view, numbered from zero in that view.
+
 ## Placing a chunk within its list
 
 An operator moves one chunk to a new place in the list it rests in by naming that place relative to other chunks of the
@@ -44,7 +49,7 @@ A placement naming a chunk outside the list, the moving chunk as its own anchor,
 So is a **between** whose second bound ranks ahead of its first, and a **gap** whose edges are no longer neighbours — a
 place chosen from a view of the list that has since changed. A refused placement moves nothing.
 
-Placing a chunk changes only that chunk's rank: every other chunk in the list keeps its order relative to the rest.
+The other chunks the operator can reorder keep their order relative to one another.
 
 ## Promotion and demotion after rank
 
@@ -55,6 +60,10 @@ before a promotion is never undone by it.
 Demotion always stamps an explicit position in the backlog — the tail, the requested head, or just after a named anchor
 — so the mint-instant fallback never ranks a demoted chunk. Both acts refuse a placement naming an anchor and the head
 together.
+
+For both acts, `chunk:control` determines the projects whose places the operator can use. The incoming chunk adds a
+place at the tail before the requested placement takes effect. With control in one project, the head is therefore the
+first place that project holds, or the tail if it held none.
 
 ## Claim order is not a third ranked list
 
