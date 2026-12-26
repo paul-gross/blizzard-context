@@ -240,6 +240,17 @@ repositories, graphs and urgencies this way. Such a reader finds a hidden record
 exist, sees a work source or a repository without its forge or credential, counts under an urgency only the open chunks
 of the projects they see, and is told that the fleet filed an item but not which runner did.
 
+They read chunks, the queue, the backlog, flows, questions and decisions this way too:
+
+- **What they see is numbered as if it were all there is.** Positions in the queue, the backlog, and a flow's line run
+  without gaps, and nothing counts a hidden chunk.
+- **A line is judged whole, then filtered.** A submission behind a hidden one shows as waiting, never as next, and a
+  hidden chunk's turn, verdict, landing, and record entries are left out.
+- **A wait on a hidden chunk shows only as blocked elsewhere.** The prerequisite is neither named nor counted, and a
+  chunk's neighborhood holds visible chunks alone.
+- **Nothing says where work runs.** No runner, workspace, environment, or host is named on a chunk, a question, or a
+  decision, nor in an escalation's takeover command.
+
 What happened is read the same way. Events, activity, configuration changes, spend, analytics and transcripts show the
 rows of the projects a person sees, to the last row of a streamed answer. A row that belongs to no project or chunk, and
 asking for one runner's events, take sight of the whole tenant. An event never tells anyone else which runner it came
