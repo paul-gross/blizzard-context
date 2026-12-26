@@ -41,10 +41,19 @@ values, then `[worker] env` over them. `SessionEnvironment.capture` reads it onc
 session keeps the values it launched with. Neither source may state a name the runner writes into a worker itself: the
 refused set is the union of the writing layers, each imported from the module that writes it (`PATH`, the worker shell,
 OpenCode's config names, the trace carrier, the receiver telemetry names, every worker identity name under both its
-`WR_` and its deprecated `BLIZZARD_` spelling, and the `BLIZZARD_*` and `WINTER_OTEL_*` families), plus the
-`ANTHROPIC_MODEL` family. A refused name in `env` is a refused write; an unreadable `env_file`, or a refused name in it,
-fails the launch naming the file and line. While runner tracing is on, an `OTEL_*` name in the layer is dropped with a
-warning at launch; `env_passthrough` drops `OTEL_*` and `ANTHROPIC_MODEL` family names with a startup warning.
+`WR_` and its deprecated `BLIZZARD_` spelling, the fleet mark and the hub credential, and the `BLIZZARD_*` and
+`WINTER_OTEL_*` families), plus the `ANTHROPIC_MODEL` family. A refused name in `env` is a refused write; an unreadable
+`env_file`, or a refused name in it, fails the launch naming the file and line. While runner tracing is on, an `OTEL_*`
+name in the layer is dropped with a warning at launch; `env_passthrough` drops `OTEL_*` and `ANTHROPIC_MODEL` family
+names with a startup warning.
+
+What a step launches also takes the fleet profile while the `agent-access` flag is on: `ChildEnv.for_fleet_session()`
+sets `WR_FLEET` and removes the hub credential and address in every spelling. It applies last, after the identity and
+the worker-only layer, so neither can put a name back. A session takes it through `SessionSettings.for_step`; an inline
+check and a shell step through `StepToolProfile`, which asks the flag at each launch. A self-test, and the runner's own
+`git`, `winter` and probe children, belong to no step and stay unmarked. A harness that keeps a session's environment on
+its own service, as OpenCode 2 does, must give the turn's environment to every subagent session too, and a takeover must
+replace the whole tree's.
 
 **Don't.** `env=os.environ`, or a bare `env=dict(os.environ)` — either hands the child the host's token
 (`WR_HOST_TOKEN`), the host's key (`WR_HOST_SECRET_KEY`), and every other daemon secret. Don't give a tool child the

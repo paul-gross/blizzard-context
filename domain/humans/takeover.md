@@ -20,6 +20,10 @@ closed, without minting or reopening one. A closed reference lease rides no furt
 authorization holds but acceptance does not: an ask is refused, since nothing would forward it, and so is an artifact
 submission, since nothing would publish it. A git-commit declaration is accepted, riding no completion.
 
+The person acts on the hub with their own sign-in: a taken-over session, its subagents included, holds neither the
+fleet's mark ([../execution/envelope.md](../execution/envelope.md#access-to-the-hub)) nor a hub credential the fleet
+handed it.
+
 ## Forced entry
 
 A forced entry into a still-worked chunk kills the live worker and fences the attempt's epoch, so the displaced worker's

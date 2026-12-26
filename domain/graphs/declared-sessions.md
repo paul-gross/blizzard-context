@@ -32,6 +32,10 @@ A longer chain needs no rule of its own, since the link where it changes value i
 graph's own edges, so it cannot see a chunk that arrives from another graph, or one an operator restarts onto a node
 that runs no agent.
 
+The runner therefore checks again at entry, for every form of resume: where the session it would resume was opened by a
+step with the other value, the node starts a fresh one. It looks only at that session, never past it to an older one, so
+a chunk migrated to a marked node and back starts fresh each way.
+
 ## Model preference
 
 The model preference is an ordered list of opaque strings — namespaced capability tiers (`blizzard:frontier`,
