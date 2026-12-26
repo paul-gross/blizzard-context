@@ -18,6 +18,20 @@ downstream members stay on that lineage.
 A pool holds one session at a time, scoped to one chunk on one runner; a chunk picked up elsewhere starts with empty
 pools.
 
+## Sharing and `acts_on_hub`
+
+Nodes that can share a session either all set `acts_on_hub` ([./nodes.md](./nodes.md)) or none does; mint refuses the
+rest, naming each pair that differs. Two nodes can share one where:
+
+- both name the same declared session, by `fresh:` or `resume:`;
+- one names the other, by `resume:<node>`;
+- one resumes plainly, which takes the chunk's latest session, and the other runs an agent and has a path to it through
+  only nodes that run none: hub-executed nodes, shell nodes and gates.
+
+A longer chain needs no rule of its own, since the link where it changes value is one of these pairs. Mint judges the
+graph's own edges, so it cannot see a chunk that arrives from another graph, or one an operator restarts onto a node
+that runs no agent.
+
 ## Model preference
 
 The model preference is an ordered list of opaque strings — namespaced capability tiers (`blizzard:frontier`,
