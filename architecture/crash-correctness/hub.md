@@ -277,12 +277,13 @@ CLI or test build over shared stores cannot end a live daemon's turn.
 
 `TenantAdministration.create` (`blizzard/src/winter_fleet/hub/domain/tenancy/administration.py`) writes a tenant's
 `tenants` row, its packaged graphs, its `hub` work-ref sequence, its default project, its `standard` urgency with its
-position, the tenant's settings naming `standard` as the default, and, when one is named, its first admin's membership,
-inside one identity unit of work (`blizzard/src/winter_fleet/hub/auth/identity_transaction.py`). The tenant's writes
-join the unit's own connection through `ScopedConnections.founding` (`blizzard/src/winter_fleet/hub/store/scoped.py`),
-which opens by inserting the scope's `tenants` row where every other scoped write locks it, so each later write in the
-unit locks the row just inserted. No window: a crash ahead of the commit loses the tenant and everything minted into it
-together, and the in-memory open-tenant set is refreshed only after the commit.
+position, the tenant's settings naming `standard` as the default urgency and `default` as the default graph, and, when
+one is named, its first admin's membership, inside one identity unit of work
+(`blizzard/src/winter_fleet/hub/auth/identity_transaction.py`). The tenant's writes join the unit's own connection
+through `ScopedConnections.founding` (`blizzard/src/winter_fleet/hub/store/scoped.py`), which opens by inserting the
+scope's `tenants` row where every other scoped write locks it, so each later write in the unit locks the row just
+inserted. No window: a crash ahead of the commit loses the tenant and everything minted into it together, and the
+in-memory open-tenant set is refreshed only after the commit.
 
 ## Mark icons: graph mint, report, and upload
 

@@ -70,3 +70,5 @@ urgent chunk waiting on a less urgent one is passed over or held at, as acquisit
 - [./chunk.md](./chunk.md) — the chunk that carries an urgency.
 - [../../architecture/system-shape/configuration.md](../../architecture/system-shape/configuration.md) — the urgency's
   and the tenant settings' departures from the shared configured-record verb set.
+- [../graphs/identity.md](../graphs/identity.md#retiring-every-mint-of-a-name) — the tenant settings' other field, the
+  default graph work ingested without one lands on.

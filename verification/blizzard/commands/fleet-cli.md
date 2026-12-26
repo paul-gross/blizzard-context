@@ -91,9 +91,10 @@ installs nothing. A runner-only host follows `workers` onward with no hub client
 For binding changes, follow `commands` in `projects/{hub,runner}-cli/bindings.json` to the pinned method, path and
 operation ID in `operations`. The build generates a port for each concept and a request shape and response contract for
 each bound operation. `adapters` records the named convenience calls. `legacy_empty_object` names the bodyless
-operations where Click still sends `{}`. `compatible_read_schema` lets the legacy config export use the same decoder as
-`/api/config/export/full`. Check that only a plain 404 triggers the legacy request. A typed or legacy-coded refusal must
-stop the export.
+operations where Click still sends `{}`. `compatible_read_schema` lets the two older config exports use the same decoder
+as `/api/config/export/complete`. `older_peer_omits` names, per response model, each field a supported older peer does
+not send: the client reads it as absent, while the OpenAPI document keeps it required. Check that only a plain 404
+triggers the legacy request. A typed or legacy-coded refusal must stop the export.
 
 Use `Client::with_transport` to exercise command bindings, credentials and decoding in memory. The Hub
 `authority_tests.rs` fixture checks that unbound and malformed requests never reach `Transport::send`. Keep URL

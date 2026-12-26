@@ -111,7 +111,11 @@ verb set itself:
   `PATCH /api/settings`, with no `{key}`, since the tenant the request resolved is the key, and no create, retire, or
   enable, since a tenant always holds its settings. Its change rows, of kind `tenant_settings`, are keyed by the tenant
   id and name no project. Its `default_urgency` refuses an explicit `null`, and an urgency the tenant does not hold or
-  has retired with `422 urgency_unknown` or `422 urgency_retired`.
+  has retired with `422 urgency_unknown` or `422 urgency_retired`. Its `default_graph` is a graph name, not a reference:
+  it is checked only for a name's shape, and `null` returns it to `default`, the packaged triage graph's name
+  ([../../domain/graphs/identity.md](../../domain/graphs/identity.md#retiring-every-mint-of-a-name)). The model lives in
+  `blizzard/src/winter_fleet/hub/domain/urgency/settings.py`; the ingest edge reads it through
+  `blizzard/src/winter_fleet/hub/api/default_graph.py`, since the graph package does not import the urgency package.
 - **The hub-wide settings** are one singleton shared by all tenants, not a tenant's settings. They take show and edit at
   `GET` and `PATCH /api/admin/settings`, document apply at `POST /api/admin/settings/apply`, and history at
   `GET /api/admin/settings/changes`, and export at `GET /api/admin/settings/export`; they have no create, retire, or

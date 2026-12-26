@@ -91,10 +91,16 @@ takes as no change.
 
 ## Retiring every mint of a name
 
-Work ingested naming no graph lands on the newest enabled mint of the default name. When no mint of that name has ever
-existed, an ingest a person drives — a work-item create, a chunk ingest by token, or a garden proposal accept — first
-mints the packaged default and lands on it. With every mint of that name retired, such an ingest is refused rather than
-minting again over the brake. Reconciling a name whose every mint is retired mints a new, enabled graph when the
-definition changed — a new definition is a new graph, so the brake lifts — and mints nothing when it is unchanged, as
-[§Comparison at reconciliation](#comparison-at-reconciliation) judges it — which also states the one case that neither
-mints nor reads as unchanged, a stored definition that no longer parses.
+Work ingested naming no graph lands on the newest enabled mint of the default name — the name the tenant's settings give
+the default graph, `default` unless the tenant names another. The setting is a name, not a reference to a graph: naming
+one no mint has had is accepted. When no mint of that name has ever existed, an ingest a person drives — a work-item
+create, a chunk ingest by token, or a garden proposal accept — first mints the packaged triage graph under that name,
+once however many ingests race, and lands on it. With every mint of that name retired, such an ingest is refused, naming
+the setting, rather than minting again over the brake. Changing the setting moves no chunk; it decides only where work
+lands from then on. Reconciling the packaged set reconciles the packaged triage graph under the configured name, so it
+never adds a second default graph beside the one the tenant ingests onto. When the configured name is another packaged
+graph's, that graph keeps its own packaged definition and the triage graph is not reconciled. Reconciling a name whose
+every mint is retired mints a new, enabled graph when the definition changed — a new definition is a new graph, so the
+brake lifts — and mints nothing when it is unchanged, as [§Comparison at reconciliation](#comparison-at-reconciliation)
+judges it — which also states the one case that neither mints nor reads as unchanged, a stored definition that no longer
+parses.

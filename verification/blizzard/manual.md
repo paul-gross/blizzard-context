@@ -800,7 +800,7 @@ Part (a), the precedence probe:
 Part (b), through a real runner, with `blizzard:manual-live-node`'s setup. Give the worker a scratch user scope:
 `CLAUDE_CONFIG_DIR` and `CLAUDE_CODE_OAUTH_TOKEN`, holding the current access token, which cannot refresh, in
 `[worker] env_passthrough`. Mapping every tier to `haiku` in `[models.aliases]` and ingesting an already-satisfied item
-into `default-delivery` ends the chunk after the one `triage` node.
+into the default graph ends the chunk after the one `triage` node.
 
 8. Run one node with `harness_telemetry` on and no operator destination in the worker settings. The sink holds Claude
    Code metrics, logs, and spans under `blizzard-claude-code`, each stamped with the node's chunk, lease, and runner;
